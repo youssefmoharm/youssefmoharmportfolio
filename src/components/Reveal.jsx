@@ -59,10 +59,10 @@ export function Title({ top, bottom, align = "left", as = "h2", className = "" }
       } ${className}`}
     >
       <span className="block">
-        <Words text={top} />
+        <Words key={top} text={top} />
       </span>
       <span className="block">
-        <Words text={bottom} wordClass="grad-text" delay={0.12} />
+        <Words key={bottom} text={bottom} wordClass="grad-text" delay={0.12} />
       </span>
     </Tag>
   );

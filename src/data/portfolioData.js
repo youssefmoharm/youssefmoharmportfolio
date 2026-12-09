@@ -1,29 +1,3 @@
-import {
-  FaPython,
-  FaReact,
-  FaGitAlt,
-  FaDatabase,
-  FaGithub,
-  FaLinkedin,
-  FaJava,
-} from "react-icons/fa";
-import {
-  SiTensorflow,
-  SiPytorch,
-  SiPandas,
-  SiNumpy,
-  SiScikitlearn,
-  SiStreamlit,
-  SiOpencv,
-  SiJupyter,
-  SiTailwindcss,
-  SiFlask,
-  SiMysql,
-  SiCplusplus,
-  SiJavascript,
-  SiKeras,
-} from "react-icons/si";
-import { TbBrain, TbMail } from "react-icons/tb";
 
 export const NAV_LINKS = [
   { label: "Home", href: "#home" },
@@ -39,17 +13,14 @@ export const SOCIAL_LINKS = [
   {
     label: "GitHub",
     href: "https://github.com/youssefmoharm",
-    icon: FaGithub,
   },
   {
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/youssefmoharm",
-    icon: FaLinkedin,
   },
   {
     label: "Email",
     href: "mailto:youssefmoharm74@gmail.com",
-    icon: TbMail,
   },
 ];
 
@@ -58,50 +29,50 @@ export const SKILLS = [
   {
     category: "Languages & Core",
     items: [
-      { name: "Python", icon: FaPython, level: "Expert" },
-      { name: "Algorithms & DSA", icon: TbBrain, level: "Expert" },
-      { name: "Java", icon: FaJava, level: "Proficient" },
-      { name: "C++", icon: SiCplusplus, level: "Proficient" },
-      { name: "JavaScript", icon: SiJavascript, level: "Familiar" },
+      { name: "Python", level: "Expert" },
+      { name: "Algorithms & DSA", level: "Expert" },
+      { name: "Java", level: "Proficient" },
+      { name: "C++", level: "Proficient" },
+      { name: "JavaScript", level: "Familiar" },
     ],
   },
   {
     category: "Machine Learning",
     items: [
-      { name: "Machine Learning", icon: TbBrain, level: "Expert" },
-      { name: "Deep Learning", icon: TbBrain, level: "Proficient" },
-      { name: "Scikit-learn", icon: SiScikitlearn, level: "Expert" },
-      { name: "TensorFlow", icon: SiTensorflow, level: "Proficient" },
-      { name: "Keras", icon: SiKeras, level: "Proficient" },
-      { name: "PyTorch", icon: SiPytorch, level: "Proficient" },
+      { name: "Machine Learning", level: "Expert" },
+      { name: "Deep Learning", level: "Proficient" },
+      { name: "Scikit-learn", level: "Expert" },
+      { name: "TensorFlow", level: "Proficient" },
+      { name: "Keras", level: "Proficient" },
+      { name: "PyTorch", level: "Proficient" },
     ],
   },
   {
     category: "Data Science & NLP",
     items: [
-      { name: "Pandas", icon: SiPandas, level: "Expert" },
-      { name: "NumPy", icon: SiNumpy, level: "Expert" },
-      { name: "NLP", icon: TbBrain, level: "Proficient" },
-      { name: "Jupyter", icon: SiJupyter, level: "Expert" },
-      { name: "OpenCV", icon: SiOpencv, level: "Proficient" },
+      { name: "Pandas", level: "Expert" },
+      { name: "NumPy", level: "Expert" },
+      { name: "NLP", level: "Proficient" },
+      { name: "Jupyter", level: "Expert" },
+      { name: "OpenCV", level: "Proficient" },
     ],
   },
   {
     category: "Backend & Databases",
     items: [
-      { name: "Flask", icon: SiFlask, level: "Proficient" },
-      { name: "MySQL", icon: SiMysql, level: "Proficient" },
-      { name: "SQL", icon: FaDatabase, level: "Proficient" },
-      { name: "RESTful APIs", icon: SiFlask, level: "Proficient" },
+      { name: "Flask", level: "Proficient" },
+      { name: "MySQL", level: "Proficient" },
+      { name: "SQL", level: "Proficient" },
+      { name: "RESTful APIs", level: "Proficient" },
     ],
   },
   {
     category: "Tools & Frontend",
     items: [
-      { name: "Streamlit", icon: SiStreamlit, level: "Expert" },
-      { name: "React", icon: FaReact, level: "Familiar" },
-      { name: "Tailwind CSS", icon: SiTailwindcss, level: "Familiar" },
-      { name: "Git & GitHub", icon: FaGitAlt, level: "Proficient" },
+      { name: "Streamlit", level: "Expert" },
+      { name: "React", level: "Familiar" },
+      { name: "Tailwind CSS", level: "Familiar" },
+      { name: "Git & GitHub", level: "Proficient" },
     ],
   },
 ];
@@ -121,7 +92,7 @@ export const PROJECTS = [
     ],
     tech: ["Python", "PyTorch", "RoBERTa", "NLP", "Scikit-learn"],
     impact:
-      "The project reports 0.9733 accuracy, precision, recall, and F1 on WELFake; real-news recall improved from 0.97 to 0.99 against its RoBERTa baseline.",
+      "The fine-tuned RoBERTa baseline reaches 0.9733 accuracy, precision, recall and F1 on WELFake; the gated hybrid improved real-news recall from 0.97 to 0.99.",
     github: "https://github.com/youssefmoharm/Detecting-Misinformation-in-News-Articles",
     demo: null,
     accent: "primary",

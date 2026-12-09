@@ -138,6 +138,11 @@ const COLORS = [
   [34, 199, 232],
   [139, 110, 246],
 ];
+const COLORS_LIGHT = [
+  [37, 99, 235],
+  [8, 145, 178],
+  [109, 40, 217],
+];
 
 export default function ParticleField() {
   const ref = useRef(null);
@@ -186,7 +191,7 @@ export default function ParticleField() {
         const b = el.getBoundingClientRect();
         if (b.top <= mid && b.bottom >= mid) {
           state.shape = el.dataset.field;
-          state.x = parseFloat(el.dataset.fieldX || "0");
+          state.x = parseFloat(el.dataset.fieldX || "0") * (document.documentElement.dir === "rtl" ? -1 : 1);
           state.y = parseFloat(el.dataset.fieldY || "0");
           state.scale = parseFloat(el.dataset.fieldScale || "1");
           state.alpha = ALPHA[state.shape] ?? 1;
@@ -238,7 +243,9 @@ export default function ParticleField() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
+      const light = document.documentElement.dataset.theme === "light";
+      const palette = light ? COLORS_LIGHT : COLORS;
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
       for (let i = 0; i < N; i++) {
         const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
         const x1 = x * cy - z * sy;
@@ -250,8 +257,8 @@ export default function ParticleField() {
         const py = oy + y1 * S * p;
         if (px < -4 || py < -4 || px > w + 4 || py > h + 4) continue;
         const depth = Math.max(0.15, Math.min(1, 0.75 - z2 * 0.45));
-        const c = COLORS[tint[i]];
-        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(depth * 0.85 * view.alpha).toFixed(3)})`;
+        const c = palette[tint[i]];
+        ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(depth * (light ? 0.55 : 0.85) * view.alpha).toFixed(3)})`;
         const s = (0.7 + depth * 1.1) * p;
         ctx.fillRect(px, py, s, s);
       }

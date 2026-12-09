@@ -3,6 +3,25 @@
 @tailwind utilities;
 
 @layer base {
+  :root,
+  [data-theme="dark"] {
+    --night: 3 8 23;
+    --ink: 255 255 255;
+    --cyan: 34 199 232;
+    --glass-a: rgba(20, 32, 78, 0.55);
+    --glass-b: rgba(8, 14, 40, 0.55);
+    --glass-line: rgba(120, 160, 255, 0.14);
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    --night: 243 245 251;
+    --ink: 12 18 44;
+    --cyan: 8 132 168;
+    --glass-a: rgba(255, 255, 255, 0.78);
+    --glass-b: rgba(236, 241, 252, 0.7);
+    --glass-line: rgba(40, 70, 160, 0.14);
+    color-scheme: light;
+  }
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -14,7 +33,7 @@
     scroll-behavior: auto !important;
   }
   body {
-    @apply bg-night text-ink font-sans antialiased;
+    @apply bg-night text-ink font-sans antialiased transition-colors duration-500;
     background-image:
       radial-gradient(1200px 700px at 85% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
       radial-gradient(900px 600px at -10% 40%, rgba(124, 58, 237, 0.08), transparent 60%);
@@ -22,7 +41,13 @@
   }
   ::selection {
     background: rgba(34, 199, 232, 0.35);
-    color: #fff;
+  }
+  [dir="rtl"] .eyebrow,
+  [dir="rtl"] .stat-line {
+    letter-spacing: 0;
+  }
+  [dir="rtl"] .mirror {
+    transform: scaleX(-1);
   }
   :focus-visible {
     outline: 2px solid #22c7e8;
@@ -60,11 +85,11 @@
     @apply font-display text-[11px] font-semibold uppercase tracking-[0.32em] text-cyan;
   }
   .stat-line {
-    @apply flex items-center gap-4 font-display text-[11px] uppercase tracking-[0.28em] text-muted;
+    @apply flex items-center gap-4 font-display text-[11px] uppercase tracking-[0.28em] text-ink/55;
   }
   .stat-line::before {
     content: "";
-    @apply block h-px w-8 bg-white/30;
+    @apply block h-px w-8 bg-ink/30;
   }
   .btn-grad {
     @apply relative inline-flex items-center gap-3 rounded-full px-8 py-3.5 font-display text-[15px] tracking-[0.06em] text-white;
@@ -77,11 +102,11 @@
     transform: translateY(-1px);
   }
   .btn-ghost {
-    @apply inline-flex items-center gap-3 rounded-full border border-white/40 px-7 py-3 font-display text-[15px] tracking-[0.06em] text-white transition-colors hover:border-white hover:bg-white/5;
+    @apply inline-flex items-center gap-3 rounded-full border border-ink/40 px-7 py-3 font-display text-[15px] tracking-[0.06em] text-ink transition-colors hover:border-ink hover:bg-ink/5;
   }
   .glass {
-    background: linear-gradient(180deg, rgba(20, 32, 78, 0.55), rgba(8, 14, 40, 0.55));
-    border: 1px solid rgba(120, 160, 255, 0.14);
+    background: linear-gradient(180deg, var(--glass-a), var(--glass-b));
+    border: 1px solid var(--glass-line);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
@@ -109,7 +134,7 @@
     background-position: 100% 100%;
   }
   .field {
-    @apply w-full border-0 border-b border-white/20 bg-transparent px-0 pb-3 pt-1 font-sans text-[15px] text-white placeholder:text-white/70 transition-colors focus:border-cyan focus:outline-none focus:ring-0;
+    @apply w-full border-0 border-b border-ink/20 bg-transparent px-0 pb-3 pt-1 font-sans text-[15px] text-ink placeholder:text-ink/60 transition-colors focus:border-cyan focus:outline-none focus:ring-0;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;

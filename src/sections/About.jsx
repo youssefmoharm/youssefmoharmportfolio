@@ -3,12 +3,14 @@ import { animate, motion, useInView, useReducedMotion, useScroll, useTransform }
 import { Fade, Title } from "../components/Reveal";
 import { SKILLS } from "../data/portfolioData";
 import profileImg from "../assets/profile.jpg";
+import { usePrefs } from "../lib/prefs";
+import { CATEGORY_AR } from "../data/ar";
 
 const FACTS = [
-  { n: 500, suffix: "+", label: "Hours of AI / ML training at ITI" },
-  { n: 500, suffix: "+", label: "Training datasets refined for Outlier AI" },
-  { n: 150, suffix: "+", label: "Students reached through IEEE workshops" },
-  { n: 2027, suffix: "", label: "B.Sc. Computer Science, AIU" },
+  { n: 500, suffix: "+", label: "fact.iti" },
+  { n: 500, suffix: "+", label: "fact.outlier" },
+  { n: 150, suffix: "+", label: "fact.ieee" },
+  { n: 2027, suffix: "", label: "fact.degree" },
 ];
 
 function Count({ n, suffix }) {
@@ -30,6 +32,7 @@ function Count({ n, suffix }) {
 }
 
 export default function About() {
+  const { t, lang } = usePrefs();
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -50,33 +53,26 @@ export default function About() {
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent" />
-              <p className="absolute bottom-4 left-5 font-display text-[12px] uppercase tracking-[0.28em] text-white/80">
-                Alexandria, Egypt
+              <p className="absolute bottom-4 start-5 font-display text-[12px] uppercase tracking-[0.28em] text-white/85 rtl:tracking-normal">
+                {t("city")}
               </p>
             </div>
           </div>
         </Fade>
 
         <div>
-          <Title top="Engineer" bottom="first" />
-          <Fade delay={0.15} className="mt-8 space-y-5 font-display text-[clamp(1rem,1.3vw,1.12rem)] leading-[1.85] text-white/85">
-            <p>
-              I’m Youssef, a Computer Science student at Alamein International University, graduating in 2027. I treat every
-              course as a reason to build something that works end to end, not just to hand in an assignment.
-            </p>
-            <p className="text-white/65">
-              Alongside university I completed ITI’s six-month AI and machine learning programme, refined training data for
-              Outlier AI across vision, NLP and reasoning, and help run AI workshops at IEEE. I’m getting genuinely good at the
-              unglamorous parts of ML engineering: data quality, evaluation and shipping something reliable.
-            </p>
+          <Title top={t("about.top")} bottom={t("about.bottom")} />
+          <Fade delay={0.15} className="mt-8 space-y-5 font-display text-[clamp(1rem,1.3vw,1.12rem)] leading-[1.85] text-ink/85">
+            <p>{t("about.p1")}</p>
+            <p className="text-ink/65">{t("about.p2")}</p>
           </Fade>
-          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/10 pt-8">
+          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-ink/10 pt-8">
             {FACTS.map((f, i) => (
               <Fade key={f.label} delay={0.1 + i * 0.07}>
-                <p className="font-display text-[clamp(2rem,3.6vw,3rem)] font-bold leading-none text-white">
+                <p className="font-display text-[clamp(2rem,3.6vw,3rem)] font-bold leading-none text-ink">
                   <Count n={f.n} suffix={f.suffix} />
                 </p>
-                <p className="mt-2 max-w-[13rem] text-[13px] leading-snug text-white/55">{f.label}</p>
+                <p className="mt-2 max-w-[13rem] text-[13px] leading-snug text-ink/55">{t(f.label)}</p>
               </Fade>
             ))}
           </div>
@@ -86,18 +82,18 @@ export default function About() {
       {/* toolkit */}
       <div className="shell mt-28 md:mt-36">
         <Fade>
-          <p className="eyebrow">Toolkit</p>
+          <p className="eyebrow">{t("about.toolkit")}</p>
         </Fade>
         <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {SKILLS.map((g, i) => (
             <Fade key={g.category} delay={i * 0.06}>
-              <p className="border-b border-white/10 pb-3 font-display text-[15px] font-semibold text-white">{g.category}</p>
+              <p className="border-b border-ink/10 pb-3 font-display text-[15px] font-semibold text-ink">{lang === "ar" ? CATEGORY_AR[g.category] || g.category : g.category}</p>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {g.items.map((s) => (
                   <li
                     key={s.name}
                     className={`rounded-full border px-3 py-1 text-[12.5px] ${
-                      s.level === "Expert" ? "border-cyan/40 bg-cyan/10 text-white" : "border-white/15 text-white/60"
+                      s.level === "Expert" ? "border-cyan/40 bg-cyan/10 text-ink" : "border-ink/15 text-ink/60"
                     }`}
                   >
                     {s.name}
@@ -107,8 +103,8 @@ export default function About() {
             </Fade>
           ))}
         </div>
-        <p className="mt-8 flex items-center gap-2 text-[12px] text-white/45">
-          <span className="inline-block h-2.5 w-5 rounded-full border border-cyan/40 bg-cyan/10" aria-hidden /> Daily drivers
+        <p className="mt-8 flex items-center gap-2 text-[12px] text-ink/45">
+          <span className="inline-block h-2.5 w-5 rounded-full border border-cyan/40 bg-cyan/10" aria-hidden /> {t("about.daily")}
         </p>
       </div>
     </section>

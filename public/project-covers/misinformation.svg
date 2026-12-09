@@ -53,7 +53,7 @@
 
 </g>
 <rect x="60" y="560" width="300" height="74" rx="14" fill="#0b1330" stroke="#fff" stroke-opacity="0.15"/>
-<text x="80" y="590" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#22c7e8" opacity="0.9">F1 ON WELFAKE</text>
+<text x="80" y="590" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#22c7e8" opacity="0.9">ROBERTA BASELINE F1</text>
 <text x="80" y="620" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#fff">0.9733</text>
 <rect x="380" y="560" width="300" height="74" rx="14" fill="#0b1330" stroke="#fff" stroke-opacity="0.15"/>
 <text x="400" y="590" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#22c7e8" opacity="0.9">REAL-NEWS RECALL</text>
