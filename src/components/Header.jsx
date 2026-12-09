@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { setSound, soundOn, subscribeSound } from "../lib/sound";
+import { Link } from "../lib/router";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import Logo from "./Logo";
 import { SOCIAL_LINKS } from "../data/portfolioData";
@@ -30,8 +32,24 @@ function ThemeIcon({ theme }) {
   );
 }
 
+function SoundIcon({ on }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
+      {on ? (
+        <path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10" />
+      ) : (
+        <path d="M3 12h18" />
+      )}
+    </svg>
+  );
+}
+
+const ICON_BTN =
+  "grid h-10 w-10 place-items-center rounded-full border border-ink/15 text-ink/80 transition hover:border-ink/40 hover:text-ink";
+
 export default function Header({ go, isHome }) {
   const { t, theme, toggleTheme, toggleLang, lang } = usePrefs();
+  const snd = useSyncExternalStore(subscribeSound, soundOn, () => false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
@@ -75,6 +93,28 @@ export default function Header({ go, isHome }) {
       {/* thin scroll rail on the left edge */}
       <div aria-hidden className="pointer-events-none fixed start-6 top-0 z-40 hidden h-screen w-px bg-ink/[0.06] md:start-[60px] lg:block">
         <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-violet via-azure to-cyan" />
+      </div>
+
+      {/* bottom-start dock: terminal mode and sound */}
+      <div className="fixed bottom-6 start-5 z-50 flex flex-col gap-2 md:start-[38px]">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("ym:terminal"))}
+            aria-label={t("ui.terminal")}
+            title={`${t("ui.terminal")} ( \` )`}
+            className={`${ICON_BTN} glass font-mono text-[12px]`}
+          >
+            &gt;_
+          </button>
+          <button
+            type="button"
+            onClick={() => setSound(!snd)}
+            aria-label={snd ? t("ui.soundOff") : t("ui.soundOn")}
+            aria-pressed={snd}
+            className={`${ICON_BTN} glass`}
+          >
+            <SoundIcon on={snd} />
+          </button>
       </div>
 
       <header className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
@@ -218,6 +258,26 @@ export default function Header({ go, isHome }) {
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <Link to="/now" onClick={() => setOpen(false)} className="hover:text-ink">
+                      {t("now.title")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/uses" onClick={() => setOpen(false)} className="hover:text-ink">
+                      {t("uses.title")}
+                    </Link>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => (setOpen(false), window.dispatchEvent(new Event("ym:terminal")))} className="font-mono hover:text-ink">
+                      &gt;_ terminal
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={() => setSound(!snd)} className="hover:text-ink">
+                      {snd ? t("ui.soundOff") : t("ui.soundOn")}
+                    </button>
+                  </li>
                   <li>
                     <a href="/Youssef-Moharm-resume.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
                       {t("resume")} ↗

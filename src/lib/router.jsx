@@ -31,6 +31,8 @@ export function matchRoute(path) {
   if ((m = p.match(/^\/work\/([\w-]+)$/))) return { name: "case", id: m[1] };
   if ((m = p.match(/^\/notes\/([\w-]+)$/))) return { name: "note", id: m[1] };
   if (p === "/notes") return { name: "notes" };
+  if (p === "/now") return { name: "now" };
+  if (p === "/uses") return { name: "uses" };
   if (p === "/") return { name: "home" };
   return { name: "missing" };
 }

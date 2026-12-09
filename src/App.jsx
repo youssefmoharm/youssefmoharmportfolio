@@ -8,6 +8,11 @@ import Chat from "./components/Chat";
 import Intro from "./components/Intro";
 import PageCurtain from "./components/PageCurtain";
 import Marquee from "./sections/Marquee";
+import Attention from "./sections/Attention";
+import Testimonials from "./sections/Testimonials";
+import Terminal from "./components/Terminal";
+import TrainGame from "./components/TrainGame";
+import { sound } from "./lib/sound";
 import Hero from "./sections/Hero";
 import Statement from "./sections/Statement";
 import Showcase from "./sections/Showcase";
@@ -26,6 +31,8 @@ const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 const NotesIndex = lazy(() => import("./pages/NotesIndex"));
 const NotePage = lazy(() => import("./pages/NotePage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Now = lazy(() => import("./pages/Now"));
+const Uses = lazy(() => import("./pages/Uses"));
 
 function Home({ go }) {
   const { t } = usePrefs();
@@ -36,9 +43,11 @@ function Home({ go }) {
       <Marquee />
       <Statement />
       <Showcase />
+      <Attention />
       <Work />
       <About />
       <Experience />
+      <Testimonials />
       <GitHub />
       <Notes />
       <Certificates />
@@ -52,6 +61,12 @@ export default function App() {
   const pending = useRef(null);
   const path = usePath();
   const route = matchRoute(path);
+
+  useEffect(() => {
+    const onClick = (e) => e.target.closest?.("a, button") && sound.click();
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -115,6 +130,8 @@ export default function App() {
   else if (route.name === "case") page = <CaseStudy id={route.id} />;
   else if (route.name === "notes") page = <NotesIndex />;
   else if (route.name === "note") page = <NotePage slug={route.id} />;
+  else if (route.name === "now") page = <Now />;
+  else if (route.name === "uses") page = <Uses />;
   else page = <NotFound />;
 
   return (
@@ -137,6 +154,8 @@ export default function App() {
       <Chat />
       <PageCurtain path={path} />
       <Intro />
+      <Terminal />
+      <TrainGame />
       <Analytics />
     </>
   );

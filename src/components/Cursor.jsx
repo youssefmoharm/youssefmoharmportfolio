@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { sound } from "../lib/sound";
 
 /** A small trailing ring that swells over anything clickable. Mouse only. */
 export default function Cursor() {
@@ -41,6 +42,7 @@ export default function Cursor() {
       }
       if (!!hit !== big) {
         big = !!hit;
+        if (big) sound.hover();
         ring.current?.classList.toggle("is-big", big);
       }
     };
