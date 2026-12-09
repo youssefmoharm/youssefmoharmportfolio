@@ -23,7 +23,7 @@ export default function Contact() {
       <div className="shell pt-28 md:pt-40 pb-10">
         <div className="grid grid-cols-12 gap-5 label !text-paper/55 pb-10">
           <span className="col-span-6 md:col-span-3">
-            <span className="text-paper">(05)</span> Contact
+            <span className="text-paper">(06)</span> Contact
           </span>
           <span className="col-span-6 md:col-span-9 md:text-right">Replies usually within a day or two</span>
         </div>
@@ -42,7 +42,7 @@ export default function Contact() {
               className="group inline-flex items-baseline gap-3 text-[clamp(1.4rem,3.6vw,3.2rem)] tracking-[-0.03em] break-all"
             >
               <span className="link-u">{EMAIL}</span>
-              <span className="text-signal transition-transform duration-500 ease-out group-hover:translate-x-1 group-hover:-translate-y-1">
+              <span className="text-[#B8601C] transition-transform duration-500 ease-out group-hover:translate-x-1 group-hover:-translate-y-1">
                 ↗
               </span>
             </a>
@@ -57,9 +57,9 @@ export default function Contact() {
               </button>
             </div>
           </div>
-          <ul className="col-span-12 md:col-span-4 border-t border-white/15">
+          <ul className="col-span-12 md:col-span-4 border-t border-paper/15">
             {SOCIAL_LINKS.filter((s) => s.label !== "Email").map((s) => (
-              <li key={s.label} className="border-b border-white/15">
+              <li key={s.label} className="border-b border-paper/15">
                 <a
                   href={s.href}
                   target="_blank"
@@ -71,7 +71,7 @@ export default function Contact() {
                 </a>
               </li>
             ))}
-            <li className="border-b border-white/15">
+            <li className="border-b border-paper/15">
               <a href="/Youssef-Moharm-resume.pdf" download="Youssef-Moharm-Resume.pdf" className="group flex justify-between py-3 text-lg">
                 Download résumé
                 <span className="text-paper/50 group-hover:text-signal transition-colors">↓</span>
@@ -80,7 +80,7 @@ export default function Contact() {
           </ul>
         </Fade>
 
-        <footer className="mt-28 md:mt-40 grid grid-cols-12 gap-5 border-t border-white/15 pt-5 font-mono text-[11px] uppercase tracking-[0.08em] text-paper/55">
+        <footer className="mt-28 md:mt-40 grid grid-cols-12 gap-5 border-t border-paper/15 pt-5 font-mono text-[11px] uppercase tracking-[0.08em] text-paper/55">
           <span className="col-span-6 md:col-span-3">© {new Date().getFullYear()} Youssef Moharm</span>
           <span className="col-span-6 md:col-span-3 text-right md:text-left">
             Alexandria — <LocalTime />

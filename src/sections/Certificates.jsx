@@ -19,7 +19,7 @@ export default function Certificates() {
   return (
     <section id="certificates" className="shell pt-28 md:pt-44 pb-28 md:pb-44">
       <SectionHead
-        index="04"
+        index="05"
         label="Certificates"
         title={
           <>

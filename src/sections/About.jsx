@@ -28,8 +28,8 @@ export default function About() {
   return (
     <section id="about" className="shell pt-28 md:pt-44">
       <SectionHead
-        index="02"
-        label="About"
+        index="03"
+        label="Background"
         title={
           <>
             Engineer first,{" "}

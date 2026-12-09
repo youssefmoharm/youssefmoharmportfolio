@@ -4,13 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: "#EDEAE3",
-        "paper-2": "#E4E0D7",
-        ink: "#111111",
-        "ink-2": "#1B1B1B",
-        muted: "#6E6A62",
-        line: "rgba(17,17,17,0.14)",
-        signal: "#E0451F",
+        // Dark-first: "paper" is the page, "ink" is the text.
+        paper: "#07141D",
+        "paper-2": "#0C1E2A",
+        "paper-3": "#11293A",
+        ink: "#ECE6DA",
+        muted: "#8C9AA6",
+        line: "rgba(236,230,218,0.13)",
+        signal: "#F0A35E",
+        ok: "#7FD1A8",
+        bad: "#F07A6A",
       },
       fontFamily: {
         sans: ['"Inter Tight"', "system-ui", "sans-serif"],

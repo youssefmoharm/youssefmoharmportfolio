@@ -17,22 +17,62 @@ const ORDER = [
   "image-enhancement-web",
   "computer-network",
 ];
-const WORK = ORDER.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean);
+const ALL = ORDER.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean);
+const FEATURED = ALL.slice(0, 3);
+const WORK = ALL.slice(3);
+
+const status = (p) => (p.demo ? "Live" : "Source on GitHub");
+
+function FeaturedCard({ project, index }) {
+  const href = project.demo || project.github;
+  return (
+    <Fade delay={index * 0.08} as="article" className="group flex flex-col">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="block">
+        <div className="aspect-[4/3] overflow-hidden border border-line">
+          <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+            <Plate project={project} index={index} />
+          </div>
+        </div>
+      </a>
+      <div className="mt-4 flex items-center justify-between label">
+        <span className="flex items-center gap-2">
+          <span className={`h-1.5 w-1.5 rounded-full ${project.demo ? "bg-ok" : "bg-signal"}`} aria-hidden />
+          {status(project)}
+        </span>
+        <span>{project.discipline}</span>
+      </div>
+      <h3 className="mt-3 text-2xl leading-[1.1] tracking-[-0.02em]">{project.title}</h3>
+      <p className="mt-3 text-sm text-muted leading-relaxed">{project.impact}</p>
+      <div className="mt-4 flex gap-5 text-sm">
+        {project.github && (
+          <a href={project.github} target="_blank" rel="noopener noreferrer" className="link-u">
+            Source ↗
+          </a>
+        )}
+        {project.demo && (
+          <a href={project.demo} target="_blank" rel="noopener noreferrer" className="link-u">
+            Visit site ↗
+          </a>
+        )}
+      </div>
+    </Fade>
+  );
+}
 
 const pad = (n) => String(n).padStart(2, "0");
 
 function Plate({ project, index }) {
   if (project.cover) {
-    return <img src={project.cover} alt="" className="h-full w-full object-cover" />;
+    return <img src={project.cover} alt="" className="h-full w-full object-cover" loading="lazy" />;
   }
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-ink p-5 text-paper">
-      <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-paper/60">
+    <div className="flex h-full w-full flex-col justify-between bg-paper-3 p-5 text-ink">
+      <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
         <span>{pad(index + 1)}</span>
         <span>{project.discipline}</span>
       </div>
       <p className="font-serif italic text-[2.1rem] leading-[0.95]">{project.title}</p>
-      <div className="flex flex-wrap gap-x-3 font-mono text-[10px] uppercase tracking-[0.08em] text-paper/60">
+      <div className="flex flex-wrap gap-x-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
         {project.tech.slice(0, 4).map((t) => (
           <span key={t}>{t}</span>
         ))}
@@ -43,7 +83,7 @@ function Plate({ project, index }) {
 
 export default function Work() {
   const [hovered, setHovered] = useState(null);
-  const [open, setOpen] = useState(WORK[0]?.id ?? null);
+  const [open, setOpen] = useState(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 260, damping: 30, mass: 0.6 });
@@ -60,7 +100,7 @@ export default function Work() {
   return (
     <section id="work" className="shell pt-24 md:pt-36">
       <SectionHead
-        index="01"
+        index="02"
         label="Selected work"
         title={
           <>
@@ -68,8 +108,16 @@ export default function Work() {
             <span className="font-serif italic font-normal whitespace-nowrap">2023 – now</span>
           </>
         }
-        aside={`${WORK.length} projects across ML, NLP, systems and product. Open any row for the details.`}
+        aside={`${ALL.length} projects across ML, NLP, systems and product. Three to start with, the rest below.`}
       />
+
+      <div className="grid gap-x-5 gap-y-14 md:grid-cols-3 pb-20 md:pb-28">
+        {FEATURED.map((p, i) => (
+          <FeaturedCard key={p.id} project={p} index={i} />
+        ))}
+      </div>
+
+      <p className="label pb-6">More projects</p>
 
       {/* Column labels */}
       <div className="hidden md:grid grid-cols-12 gap-5 label pb-3">
@@ -92,7 +140,7 @@ export default function Work() {
                 aria-controls={`work-${p.id}`}
                 className="group grid w-full grid-cols-12 items-baseline gap-x-5 gap-y-1 py-5 md:py-6 text-left"
               >
-                <span className="col-span-2 md:col-span-1 font-mono text-xs text-muted">{pad(i + 1)}</span>
+                <span className="col-span-2 md:col-span-1 font-mono text-xs text-muted">{pad(i + 4)}</span>
                 <span className="col-span-10 md:col-span-5 text-[clamp(1.4rem,2.6vw,2.4rem)] leading-[1.05] tracking-[-0.03em] transition-transform duration-500 ease-out md:group-hover:translate-x-3">
                   {p.title}
                   {p.demo && (
@@ -130,7 +178,7 @@ export default function Work() {
                     <div className="grid grid-cols-12 gap-x-5 gap-y-8 pb-10 pt-2">
                       <div className="col-span-12 md:col-span-4 md:col-start-2">
                         <div className="aspect-[5/3] overflow-hidden border border-line">
-                          <Plate project={p} index={i} />
+                          <Plate project={p} index={i + 3} />
                         </div>
                       </div>
                       <div className="col-span-12 md:col-span-4">
@@ -191,7 +239,7 @@ export default function Work() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="h-[200px] w-[320px] overflow-hidden shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]"
             >
-              <Plate project={WORK[hoveredIndex]} index={hoveredIndex} />
+              <Plate project={WORK[hoveredIndex]} index={hoveredIndex + 3} />
             </motion.div>
           )}
         </AnimatePresence>

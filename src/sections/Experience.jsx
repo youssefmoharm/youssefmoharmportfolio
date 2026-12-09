@@ -8,7 +8,7 @@ export default function Experience() {
   return (
     <section id="experience" className="shell pt-28 md:pt-44">
       <SectionHead
-        index="03"
+        index="04"
         label="Experience"
         title={
           <>

@@ -20,7 +20,7 @@ export default function Hero() {
         {/* Meta row */}
         <Fade className="grid grid-cols-12 gap-5 label pb-6 md:pb-10">
           <p className="col-span-6 md:col-span-3">
-            <span className="text-ink">AI / ML Engineer</span>
+            <span className="text-ink">AI Engineer</span>
             <br />
             Portfolio — 2026
           </p>
@@ -65,7 +65,7 @@ export default function Hero() {
                   src={profileImg}
                   alt="Portrait of Youssef Moharm in Alexandria"
                   style={{ y: imgY, scale: 1.75, transformOrigin: "50% 28%" }}
-                  className="absolute inset-0 h-[115%] w-full object-cover object-[50%_28%] grayscale-[35%] contrast-[1.05] transition-[filter] duration-700 hover:grayscale-0"
+                  className="absolute inset-0 h-[115%] w-full object-cover object-[50%_28%] grayscale-[25%] brightness-[0.92] contrast-[1.05] transition-[filter] duration-700 hover:grayscale-0"
                   loading="eager"
                 />
               </div>
@@ -78,14 +78,26 @@ export default function Hero() {
 
           <Fade delay={0.45} className="col-span-12 md:col-span-5 md:col-start-5 order-1 md:order-2">
             <p className="text-[clamp(1.35rem,2.3vw,2.05rem)] leading-[1.18] tracking-[-0.02em]">
-              I design and build machine-learning systems, from data pipelines and model
-              training to the interfaces people actually use, with a bias for{" "}
-              <em className="font-serif text-[1.08em]">things that work outside the notebook</em>.
+              I build AI systems where a model’s output is{" "}
+              <em className="font-serif text-[1.08em]">checked before it reaches anyone</em>: language
+              models over real databases, NLP pipelines, and classical ML that holds up outside the
+              notebook.
             </p>
-            <p className="mt-6 max-w-md text-muted leading-relaxed">
-              Classical ML, deep learning, applied NLP and graph algorithms. Recently:
-              permission-aware text-to-SQL, and transformer-based misinformation detection.
-            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="#method"
+                className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm text-paper transition-colors hover:bg-signal"
+              >
+                See how I build
+                <span className="transition-transform duration-500 ease-out group-hover:translate-y-0.5">↓</span>
+              </a>
+              <a
+                href="#work"
+                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm transition-colors hover:border-ink"
+              >
+                Selected work
+              </a>
+            </div>
           </Fade>
 
           <Fade delay={0.55} className="col-span-12 sm:col-span-6 md:col-span-3 order-3 md:col-start-10 self-end">

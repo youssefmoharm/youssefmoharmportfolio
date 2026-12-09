@@ -3,10 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import LocalTime from "./LocalTime";
 
 const LINKS = [
+  { label: "Method", href: "#method" },
   { label: "Work", href: "#work" },
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Certificates", href: "#certificates" },
+  { label: "Background", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -42,8 +41,9 @@ export default function Header() {
         }`}
       >
         <div className="shell flex items-center justify-between py-4 md:py-5 text-[13px]">
-          <a href="#top" className="font-medium tracking-tight">
-            Youssef Moharm
+          <a href="#top" className="leading-tight">
+            <span className="font-medium tracking-tight">Youssef Moharm</span>
+            <span className="hidden sm:inline opacity-60"> — AI engineer</span>
           </a>
 
           <nav className="hidden md:flex items-center gap-7">
