@@ -4,24 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Dark-first: "paper" is the page, "ink" is the text.
-        paper: "#07141D",
-        "paper-2": "#0C1E2A",
-        "paper-3": "#11293A",
-        ink: "#ECE6DA",
-        muted: "#8C9AA6",
-        line: "rgba(236,230,218,0.13)",
-        signal: "#F0A35E",
-        ok: "#7FD1A8",
-        bad: "#F07A6A",
+        night: "#030817",
+        "night-2": "#071029",
+        "night-3": "#0c1838",
+        glass: "rgba(18,28,66,0.55)",
+        ink: "#ffffff",
+        soft: "rgba(255,255,255,0.72)",
+        muted: "rgba(255,255,255,0.52)",
+        line: "rgba(255,255,255,0.12)",
+        cyan: "#22c7e8",
+        azure: "#3b82f6",
+        violet: "#8b5cf6",
+        ok: "#4ade9a",
+        bad: "#f87171",
       },
       fontFamily: {
-        sans: ['"Inter Tight"', "system-ui", "sans-serif"],
-        serif: ['"Instrument Serif"', "Georgia", "serif"],
+        display: ["Sora", "system-ui", "sans-serif"],
+        sans: ["Poppins", "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
-      },
-      letterSpacing: {
-        tightest: "-0.055em",
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.22, 1, 0.36, 1)",

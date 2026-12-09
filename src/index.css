@@ -4,25 +4,39 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
   body {
-    @apply bg-paper text-ink font-sans antialiased;
-    font-feature-settings: "ss01", "cv11";
-    text-rendering: optimizeLegibility;
+    @apply bg-night text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(1200px 700px at 85% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
+      radial-gradient(900px 600px at -10% 40%, rgba(124, 58, 237, 0.08), transparent 60%);
+    background-attachment: fixed;
   }
   ::selection {
-    @apply bg-ink text-paper;
+    background: rgba(34, 199, 232, 0.35);
+    color: #fff;
   }
   :focus-visible {
-    outline: 2px solid #f0a35e;
+    outline: 2px solid #22c7e8;
     outline-offset: 3px;
+    border-radius: 6px;
+  }
+  @media (pointer: fine) {
+    .has-cursor,
+    .has-cursor a,
+    .has-cursor button {
+      cursor: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -34,35 +48,91 @@
 
 @layer components {
   .shell {
-    @apply mx-auto w-full max-w-[1440px] px-5 md:px-10;
+    @apply mx-auto w-full max-w-[1320px] px-6 md:px-14;
   }
-  .label {
-    @apply font-mono text-[11px] uppercase tracking-[0.08em] text-muted;
+  .grad-text {
+    background: linear-gradient(92deg, #8b5cf6 0%, #5b7cf7 45%, #22c7e8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .rule {
-    @apply border-t border-line;
+  .eyebrow {
+    @apply font-display text-[11px] font-semibold uppercase tracking-[0.32em] text-cyan;
   }
-  /* Underline that draws in from the left on hover */
-  .link-u {
+  .stat-line {
+    @apply flex items-center gap-4 font-display text-[11px] uppercase tracking-[0.28em] text-muted;
+  }
+  .stat-line::before {
+    content: "";
+    @apply block h-px w-8 bg-white/30;
+  }
+  .btn-grad {
+    @apply relative inline-flex items-center gap-3 rounded-full px-8 py-3.5 font-display text-[15px] tracking-[0.06em] text-white;
+    background: linear-gradient(90deg, #2563eb 0%, #22c7e8 100%);
+    box-shadow: 0 10px 40px -10px rgba(34, 199, 232, 0.55);
+    transition: box-shadow 0.4s, transform 0.4s;
+  }
+  .btn-grad:hover {
+    box-shadow: 0 14px 50px -8px rgba(34, 199, 232, 0.8);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-3 rounded-full border border-white/40 px-7 py-3 font-display text-[15px] tracking-[0.06em] text-white transition-colors hover:border-white hover:bg-white/5;
+  }
+  .glass {
+    background: linear-gradient(180deg, rgba(20, 32, 78, 0.55), rgba(8, 14, 40, 0.55));
+    border: 1px solid rgba(120, 160, 255, 0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .glow-edge {
+    position: relative;
+  }
+  .glow-edge::before {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(34, 199, 232, 0.9), transparent);
+  }
+  .u-line {
     background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
+    background-size: 100% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .link-u:hover,
-  .link-u:focus-visible {
-    background-size: 100% 1px;
+  .u-line:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+  .field {
+    @apply w-full border-0 border-b border-white/20 bg-transparent px-0 pb-3 pt-1 font-sans text-[15px] text-white placeholder:text-white/70 transition-colors focus:border-cyan focus:outline-none focus:ring-0;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
   }
 }
 
-/* Fine film grain so flat colour doesn't feel digital */
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+.cursor-ring.is-big {
+  width: 56px;
+  height: 56px;
+  left: -28px;
+  top: -28px;
+  background-color: rgba(34, 199, 232, 0.08);
+  border-color: rgba(34, 199, 232, 0.5);
+}
+
+@keyframes drip {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
 }

@@ -1,128 +1,114 @@
-import SectionHead from "../components/SectionHead";
-import { Fade } from "../components/Reveal";
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { Fade, Title } from "../components/Reveal";
 import { SKILLS } from "../data/portfolioData";
-
-const PRINCIPLES = [
-  {
-    title: "Systems over models",
-    text: "Every model is part of a system. Before tuning anything I want to understand the data, the constraints, and what “good” actually means for the problem.",
-  },
-  {
-    title: "Code meant to be reread",
-    text: "Clear structure, sensible naming, and evaluation that catches problems early — written for me in three months, or a teammate tomorrow.",
-  },
-  {
-    title: "Measured, then shipped",
-    text: "I want to apply ML to real, measurable problems, on a team that cares about evaluation rigour and deployment as much as the newest architecture.",
-  },
-];
+import profileImg from "../assets/profile.jpg";
 
 const FACTS = [
-  { value: "500+", label: "Hours of AI/ML training at ITI" },
-  { value: "500+", label: "Training datasets refined for Outlier AI" },
-  { value: "150+", label: "Students reached through IEEE workshops" },
-  { value: "’27", label: "B.Sc. Computer Science, AIU" },
+  { n: 500, suffix: "+", label: "Hours of AI / ML training at ITI" },
+  { n: 500, suffix: "+", label: "Training datasets refined for Outlier AI" },
+  { n: 150, suffix: "+", label: "Students reached through IEEE workshops" },
+  { n: 2027, suffix: "", label: "B.Sc. Computer Science, AIU" },
 ];
 
-export default function About() {
+function Count({ n, suffix }) {
+  const ref = useRef(null);
+  const seen = useInView(ref, { once: true });
+  const reduce = useReducedMotion();
+  const [v, setV] = useState(reduce ? n : n > 1000 ? n - 6 : 0);
+  useEffect(() => {
+    if (!seen || reduce) return;
+    const c = animate(n > 1000 ? n - 6 : 0, n, { duration: 1.6, ease: [0.22, 1, 0.36, 1], onUpdate: (x) => setV(Math.round(x)) });
+    return () => c.stop();
+  }, [seen, n, reduce]);
   return (
-    <section id="about" className="shell pt-28 md:pt-44">
-      <SectionHead
-        index="03"
-        label="Background"
-        title={
-          <>
-            Engineer first,{" "}
-            <span className="font-serif italic font-normal">ML by focus.</span>
-          </>
-        }
-      />
+    <span ref={ref}>
+      {v}
+      {suffix}
+    </span>
+  );
+}
 
-      <div className="grid grid-cols-12 gap-x-5 gap-y-10">
-        <Fade className="col-span-12 md:col-span-6 md:col-start-4">
-          <p className="text-[clamp(1.3rem,2vw,1.75rem)] leading-[1.25] tracking-[-0.015em]">
-            I’m a Computer Science student at Alamein International University in
-            Alexandria, graduating in 2027. I treat every course as a reason to build
-            something that works end to end, not just to hand in an assignment.
-          </p>
-        </Fade>
+export default function About() {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-6%", "6%"]);
 
-        <Fade className="col-span-12 md:col-span-3 md:col-start-4 text-muted leading-relaxed space-y-4" delay={0.1}>
-          <p>
-            That habit produced real work: a forward-chaining medical diagnosis system
-            with MYCIN certainty factors, a transport optimiser for Greater Cairo built on
-            Dijkstra, A* and dynamic programming, and a fraud-detection pipeline
-            benchmarking four classifiers.
-          </p>
-        </Fade>
-        <Fade className="col-span-12 md:col-span-3 text-muted leading-relaxed space-y-4" delay={0.18}>
-          <p>
-            Alongside university I completed ITI’s six-month AI/ML programme, refined
-            training data for Outlier AI, and help run workshops at IEEE.
-          </p>
-          <p>
-            I’m trying to get genuinely good at the unglamorous parts of ML engineering:
-            data quality, evaluation, and shipping something reliable.
-          </p>
-        </Fade>
-      </div>
-
-      {/* Facts */}
-      <div className="mt-20 md:mt-28 grid grid-cols-2 md:grid-cols-4 rule">
-        {FACTS.map((f, i) => (
-          <Fade
-            key={f.label}
-            delay={i * 0.06}
-            className={`py-6 md:py-8 pr-4 border-b border-line md:border-b-0 ${
-              i % 2 === 1 ? "pl-4 border-l border-line" : ""
-            } ${i > 0 ? "md:pl-5 md:border-l md:border-line" : ""}`}
-          >
-            <p className="text-[clamp(2.6rem,5vw,4.5rem)] leading-none tracking-tightest font-medium">
-              {f.value}
-            </p>
-            <p className="mt-3 text-sm text-muted max-w-[14rem]">{f.label}</p>
-          </Fade>
-        ))}
-      </div>
-
-      {/* Principles */}
-      <div className="mt-20 md:mt-28 grid grid-cols-12 gap-x-5">
-        <p className="col-span-12 md:col-span-3 label pb-6">How I work</p>
-        <ol className="col-span-12 md:col-span-9 rule">
-          {PRINCIPLES.map((p, i) => (
-            <Fade as="li" key={p.title} delay={i * 0.06} className="grid grid-cols-9 gap-x-5 gap-y-2 border-b border-line py-6">
-              <span className="col-span-1 font-mono text-xs text-muted pt-2">0{i + 1}</span>
-              <h3 className="col-span-8 md:col-span-3 text-2xl tracking-[-0.02em]">{p.title}</h3>
-              <p className="col-span-8 col-start-2 md:col-start-auto md:col-span-5 text-muted leading-relaxed">
-                {p.text}
+  return (
+    <section id="about" ref={ref} data-field="ring" data-field-x="-0.24" data-field-scale="0.75" className="relative py-28 md:py-40">
+      <div className="shell grid items-center gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
+        <Fade className="relative mx-auto w-full max-w-[420px]">
+          <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-violet/30 via-azure/10 to-cyan/30 blur-3xl" aria-hidden />
+          <div className="glass relative overflow-hidden rounded-[2rem] p-2">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem]">
+              <motion.img
+                src={profileImg}
+                alt="Youssef Moharm"
+                style={{ y: imgY, scale: 1.7, transformOrigin: "50% 28%" }}
+                className="absolute inset-0 h-full w-full object-cover object-[50%_28%]"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-night/70 via-transparent to-transparent" />
+              <p className="absolute bottom-4 left-5 font-display text-[12px] uppercase tracking-[0.28em] text-white/80">
+                Alexandria, Egypt
               </p>
-            </Fade>
-          ))}
-        </ol>
+            </div>
+          </div>
+        </Fade>
+
+        <div>
+          <Title top="Engineer" bottom="first" />
+          <Fade delay={0.15} className="mt-8 space-y-5 font-display text-[clamp(1rem,1.3vw,1.12rem)] leading-[1.85] text-white/85">
+            <p>
+              I’m Youssef, a Computer Science student at Alamein International University, graduating in 2027. I treat every
+              course as a reason to build something that works end to end, not just to hand in an assignment.
+            </p>
+            <p className="text-white/65">
+              Alongside university I completed ITI’s six-month AI and machine learning programme, refined training data for
+              Outlier AI across vision, NLP and reasoning, and help run AI workshops at IEEE. I’m getting genuinely good at the
+              unglamorous parts of ML engineering: data quality, evaluation and shipping something reliable.
+            </p>
+          </Fade>
+          <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/10 pt-8">
+            {FACTS.map((f, i) => (
+              <Fade key={f.label} delay={0.1 + i * 0.07}>
+                <p className="font-display text-[clamp(2rem,3.6vw,3rem)] font-bold leading-none text-white">
+                  <Count n={f.n} suffix={f.suffix} />
+                </p>
+                <p className="mt-2 max-w-[13rem] text-[13px] leading-snug text-white/55">{f.label}</p>
+              </Fade>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Toolkit */}
-      <div className="mt-20 md:mt-28 grid grid-cols-12 gap-x-5">
-        <p className="col-span-12 md:col-span-3 label pb-6">Toolkit</p>
-        <div className="col-span-12 md:col-span-9 grid grid-cols-2 lg:grid-cols-5 gap-x-5 gap-y-10 rule pt-6">
-          {SKILLS.map((group, i) => (
-            <Fade key={group.category} delay={i * 0.05}>
-              <p className="label text-ink mb-4">{group.category}</p>
-              <ul className="space-y-1.5 text-[15px]">
-                {group.items.map((s) => (
-                  <li key={s.name} className="flex items-center gap-2">
+      {/* toolkit */}
+      <div className="shell mt-28 md:mt-36">
+        <Fade>
+          <p className="eyebrow">Toolkit</p>
+        </Fade>
+        <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          {SKILLS.map((g, i) => (
+            <Fade key={g.category} delay={i * 0.06}>
+              <p className="border-b border-white/10 pb-3 font-display text-[15px] font-semibold text-white">{g.category}</p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {g.items.map((s) => (
+                  <li
+                    key={s.name}
+                    className={`rounded-full border px-3 py-1 text-[12.5px] ${
+                      s.level === "Expert" ? "border-cyan/40 bg-cyan/10 text-white" : "border-white/15 text-white/60"
+                    }`}
+                  >
                     {s.name}
-                    {s.level === "Expert" && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-signal" title="Primary tool" aria-label="primary tool" />
-                    )}
                   </li>
                 ))}
               </ul>
             </Fade>
           ))}
         </div>
-        <p className="col-span-12 md:col-span-9 md:col-start-4 mt-8 label flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden /> Daily drivers
+        <p className="mt-8 flex items-center gap-2 text-[12px] text-white/45">
+          <span className="inline-block h-2.5 w-5 rounded-full border border-cyan/40 bg-cyan/10" aria-hidden /> Daily drivers
         </p>
       </div>
     </section>
