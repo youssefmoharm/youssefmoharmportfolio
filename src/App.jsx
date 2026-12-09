@@ -3,8 +3,11 @@ import Lenis from "lenis";
 import { Analytics } from "@vercel/analytics/react";
 import Header from "./components/Header";
 import Cursor from "./components/Cursor";
-import ParticleField from "./components/ParticleField";
+const ParticleField = lazy(() => import("./components/ParticleField"));
 import Chat from "./components/Chat";
+import Intro from "./components/Intro";
+import PageCurtain from "./components/PageCurtain";
+import Marquee from "./sections/Marquee";
 import Hero from "./sections/Hero";
 import Statement from "./sections/Statement";
 import Showcase from "./sections/Showcase";
@@ -30,6 +33,7 @@ function Home({ go }) {
   return (
     <>
       <Hero go={go} />
+      <Marquee />
       <Statement />
       <Showcase />
       <Work />
@@ -121,7 +125,9 @@ export default function App() {
       >
         {t("skip")}
       </a>
-      <ParticleField key={route.name + (route.id || "")} />
+      <Suspense fallback={null}>
+        <ParticleField key={route.name + (route.id || "")} />
+      </Suspense>
       <Cursor />
       <Header go={go} isHome={route.name === "home"} />
       <main id="main" className="relative z-10 overflow-x-clip">
@@ -129,6 +135,8 @@ export default function App() {
         <Contact go={go} />
       </main>
       <Chat />
+      <PageCurtain path={path} />
+      <Intro />
       <Analytics />
     </>
   );

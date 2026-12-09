@@ -24,6 +24,10 @@ export const STRINGS = {
     city: "Alexandria, Egypt",
     skip: "Skip to content",
 
+    "intro.loading": "Loading",
+    "intro.name": "Youssef Moharm",
+    "marquee.a": "LLM systems|Guardrails|Text-to-SQL|NLP pipelines",
+    "marquee.b": "Evaluation|MLOps|Fraud detection|Misinformation",
     "hero.eyebrow": "Youssef Moharm · AI Engineer",
     "hero.h1": "Youssef Moharm, AI engineer",
     "hero.a": "Models",
@@ -217,6 +221,10 @@ export const STRINGS = {
     city: "الإسكندرية، مصر",
     skip: "انتقل إلى المحتوى",
 
+    "intro.loading": "جارٍ التحميل",
+    "intro.name": "يوسف محرم",
+    "marquee.a": "أنظمة النماذج اللغوية|ضوابط الأمان|تحويل النص إلى SQL|معالجة اللغة",
+    "marquee.b": "التقييم|عمليات تعلّم الآلة|كشف الاحتيال|كشف التضليل",
     "hero.eyebrow": "يوسف محرم · مهندس ذكاء اصطناعي",
     "hero.h1": "يوسف محرم، مهندس ذكاء اصطناعي",
     "hero.a": "نماذج",

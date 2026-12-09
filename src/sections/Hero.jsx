@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useIntroDone } from "../lib/intro";
 import { Arrow } from "../components/Header";
 import { usePrefs } from "../lib/prefs";
 
@@ -16,40 +17,99 @@ function useCairoTime() {
   return t;
 }
 
+/* Headline that rises letter by letter (word by word in Arabic, where
+   splitting letters would break the joined script). */
+const STOPS = [
+  [139, 92, 246],
+  [91, 124, 247],
+  [34, 199, 232],
+];
+function tone(f) {
+  const x = Math.min(0.999, Math.max(0, f)) * (STOPS.length - 1);
+  const a = STOPS[Math.floor(x)];
+  const b = STOPS[Math.floor(x) + 1];
+  const m = x - Math.floor(x);
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * m)).join(",")})`;
+}
+
+function Kinetic({ text, className = "", delay = 0, play, lang, gradient = false }) {
+  const reduce = useReducedMotion();
+  const words = text.split(" ");
+  const total = lang === "ar" ? words.length : text.replace(/ /g, "").length;
+  let k = 0;
+  return (
+    <span className={"block " + className}>
+      {words.map((w, wi) => {
+        const parts = lang === "ar" ? [w] : [...w];
+        return (
+          <span key={wi} className="inline-block whitespace-nowrap">
+            {parts.map((ch, ci) => {
+              const i = k++;
+              return (
+                <span key={ci} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                  <motion.span
+                    className="inline-block will-change-transform"
+                    style={gradient ? { color: tone(total > 1 ? i / (total - 1) : 0) } : undefined}
+                    initial={reduce ? false : { y: "115%", rotate: 10 }}
+                    animate={play ? { y: "0%", rotate: 0 } : undefined}
+                    transition={{ duration: 1.1, ease: EASE, delay: delay + i * 0.035 }}
+                  >
+                    {ch}
+                  </motion.span>
+                </span>
+              );
+            })}
+            {wi < words.length - 1 && <span className="inline-block">&nbsp;</span>}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 export default function Hero({ go }) {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
   const reduce = useReducedMotion();
   const time = useCairoTime();
+  const play = useIntroDone();
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const lift = useTransform(scrollYProgress, [0, 1], [0, -160]);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const blur = useTransform(scrollYProgress, [0, 0.8], ["blur(0px)", "blur(10px)"]);
   const rise = (d) => ({
     initial: reduce ? false : { opacity: 0, y: 40, filter: "blur(8px)" },
-    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+    animate: play ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined,
     transition: { duration: 1.3, ease: EASE, delay: d },
   });
 
   return (
-    <section id="home" data-field="ring" data-field-x="0.04" data-field-y="0.02" data-field-scale="0.9" className="relative flex min-h-[100svh] flex-col">
-      <div className="shell relative flex flex-1 flex-col justify-end pb-28 pt-36 md:pb-32">
+    <section id="home" data-field="galaxy" data-field-x="0.24" data-field-y="-0.06" data-field-scale="1.12" ref={ref} className="relative flex min-h-[100svh] flex-col">
+      <motion.div
+        style={reduce ? undefined : { y: lift, opacity: fade, filter: blur }}
+        className="shell relative flex flex-1 flex-col justify-end pb-24 pt-32 md:pb-28"
+      >
         <h1 className="sr-only">{t("hero.h1")}</h1>
         <motion.p {...rise(0.2)} className="eyebrow mb-6">
           {t("hero.eyebrow")}
         </motion.p>
-        <motion.p
-          {...rise(0.35)}
+        <p
           aria-hidden
-          className="font-display text-[clamp(3rem,8.4vw,7.4rem)] font-semibold leading-[0.98] tracking-[-0.025em]"
+          className="font-display text-[clamp(3.6rem,10.6vw,10rem)] font-semibold leading-[0.92] tracking-[-0.045em] rtl:leading-[1.15] rtl:tracking-normal"
         >
-          <span className="grad-text">{t("hero.a")}</span> {t("hero.b")}
-        </motion.p>
+          <Kinetic text={t("hero.a")} gradient play={play} lang={lang} delay={0.1} />
+          <Kinetic text={t("hero.b")} play={play} lang={lang} delay={0.3} />
+        </p>
         <motion.p
-          {...rise(0.5)}
-          className="mt-3 font-display text-[clamp(1.55rem,3.3vw,2.9rem)] font-light leading-[1.1] tracking-[-0.01em] text-ink/70"
+          {...rise(0.7)}
+          className="mt-6 font-display text-[clamp(1.4rem,2.6vw,2.4rem)] font-light leading-[1.1] tracking-[-0.01em] text-ink/70"
         >
           {t("hero.sub")}
         </motion.p>
-        <motion.p {...rise(0.65)} className="mt-8 max-w-[33rem] text-[17px] leading-[1.75] text-ink/75">
+        <motion.p {...rise(0.85)} className="mt-6 max-w-[33rem] text-[17px] leading-[1.75] text-ink/75">
           {t("hero.body")}
         </motion.p>
-        <motion.div {...rise(0.8)} className="mt-10 flex flex-wrap items-center gap-4">
+        <motion.div {...rise(1)} className="mt-9 flex flex-wrap items-center gap-4">
           <a href="/#contact" onClick={(e) => (e.preventDefault(), go("contact"))} className="btn-grad group">
             {t("hero.cta")}
             <Arrow className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -61,7 +121,7 @@ export default function Hero({ go }) {
 
         {/* status card, bottom right */}
         <motion.div
-          {...rise(1)}
+          {...rise(1.2)}
           className="glass glow-edge mt-14 w-fit rounded-2xl px-6 py-5 md:absolute md:bottom-32 md:end-14 md:mt-0"
         >
           <p className="flex items-center gap-3 font-display text-[15px] text-ink">
@@ -75,7 +135,7 @@ export default function Hero({ go }) {
             {t("hero.local", { time })}
           </p>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* scroll cue */}
       <div aria-hidden className="absolute bottom-0 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-4 md:flex">

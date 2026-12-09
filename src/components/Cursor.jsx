@@ -11,12 +11,34 @@ export default function Cursor() {
     const p = { x: -100, y: -100 };
     const q = { x: -100, y: -100 };
     let big = false;
+    let mag = null;
+    const MAG = ".btn-grad, .btn-ghost, [data-magnetic]";
+    const release = () => {
+      if (!mag) return;
+      mag.classList.remove("is-pulling");
+      mag.style.setProperty("--mx", "0px");
+      mag.style.setProperty("--my", "0px");
+      mag = null;
+    };
     let raf = 0;
 
     const move = (e) => {
       p.x = e.clientX;
       p.y = e.clientY;
       const hit = e.target.closest?.("a, button, [role='button'], input, textarea, select, label");
+      const m = e.target.closest?.(MAG);
+      if (m !== mag) {
+        release();
+        if (m) {
+          mag = m;
+          m.classList.add("magnetic", "is-pulling");
+        }
+      }
+      if (mag) {
+        const b = mag.getBoundingClientRect();
+        mag.style.setProperty("--mx", `${((e.clientX - (b.left + b.width / 2)) * 0.32).toFixed(1)}px`);
+        mag.style.setProperty("--my", `${((e.clientY - (b.top + b.height / 2)) * 0.4).toFixed(1)}px`);
+      }
       if (!!hit !== big) {
         big = !!hit;
         ring.current?.classList.toggle("is-big", big);
@@ -34,6 +56,7 @@ export default function Cursor() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
+      release();
       document.documentElement.classList.remove("has-cursor");
     };
   }, []);
