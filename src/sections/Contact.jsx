@@ -1,235 +1,96 @@
-import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaPaperPlane, FaCheckCircle } from "react-icons/fa";
-import SectionWrapper from "../components/SectionWrapper";
-import SectionHeading from "../components/SectionHeading";
-import Card from "../components/Card";
-import FormField from "../components/FormField";
+import { useState } from "react";
+import { Line, Fade } from "../components/Reveal";
+import LocalTime from "../components/LocalTime";
 import { SOCIAL_LINKS } from "../data/portfolioData";
 
-const initialValues = { name: "", email: "", message: "" };
-
-const openEmailComposer = (subject, body) => {
-  const recipient = "youssefmoharm74@gmail.com";
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const composeWindow = window.open(gmailUrl, "_blank");
-
-  if (composeWindow) {
-    composeWindow.opener = null;
-  } else {
-    window.location.assign(mailtoUrl);
-  }
-};
-
-function validate(values) {
-  const errors = {};
-  if (!values.name.trim()) {
-    errors.name = "Please enter your name.";
-  } else if (values.name.trim().length < 2) {
-    errors.name = "Name must be at least 2 characters.";
-  }
-  if (!values.email.trim()) {
-    errors.email = "Please enter your email.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Please enter a valid email address.";
-  }
-  if (!values.message.trim()) {
-    errors.message = "Please write a short message.";
-  }
-  return errors;
-}
+const EMAIL = "youssefmoharm74@gmail.com";
 
 export default function Contact() {
-  const formRef = useRef(null);
-  const [values, setValues] = useState(initialValues);
-  const [touched, setTouched] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
+  const [copied, setCopied] = useState(false);
 
-  const errors = validate(values);
-  const hasErrors = Object.keys(errors).length > 0;
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
-    if (submitError) setSubmitError(null);
-  };
-
-  const handleBlur = (e) => {
-    const { name } = e.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setTouched({ name: true, email: true, message: true });
-    if (hasErrors) return;
-
-    const emailBody = [
-      `Name: ${values.name}`,
-      `Email: ${values.email}`,
-      "",
-      values.message,
-    ].join("\n");
-
-    const subject = `Portfolio Contact from ${values.name}`;
-    openEmailComposer(subject, emailBody);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
   };
 
   return (
-    <SectionWrapper id="contact">
-      <SectionHeading
-        eyebrow="Get In Touch"
-        title="Let's build something"
-        subtitle="Have a role, project, or idea in mind? I'd love to hear about it."
-      />
+    <section id="contact" className="bg-ink text-paper">
+      <div className="shell pt-28 md:pt-40 pb-10">
+        <div className="grid grid-cols-12 gap-5 label !text-paper/55 pb-10">
+          <span className="col-span-6 md:col-span-3">
+            <span className="text-paper">(05)</span> Contact
+          </span>
+          <span className="col-span-6 md:col-span-9 md:text-right">Replies usually within a day or two</span>
+        </div>
 
-      <div className="grid md:grid-cols-5 gap-10 items-start">
-        {/* Contact info */}
-        <motion.div
-          initial={{ opacity: 0, x: -24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="md:col-span-2 flex flex-col gap-6"
-        >
-          <p className="text-text-muted leading-relaxed">
-            Whether you're hiring for an AI/ML role, exploring a
-            collaboration, or just want to talk about a project — my inbox is
-            open. I usually reply within a day or two.
-          </p>
+        <h2 className="text-[clamp(3.4rem,11vw,11rem)] leading-[0.86] tracking-tightest font-medium">
+          <Line>Have a role</Line>
+          <Line delay={0.1}>
+            <span className="font-serif italic font-normal">in mind?</span>
+          </Line>
+        </h2>
 
-          <div className="flex flex-col gap-3">
-            {SOCIAL_LINKS.map((social) => {
-              const Icon = social.icon;
-              return (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target={social.href.startsWith("http") ? "_blank" : undefined}
-                  rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="group flex items-center gap-3 glass rounded-xl2 px-4 py-3 border-white/10 hover:border-accent/40 hover:shadow-glow-accent transition-all duration-300"
-                >
-                  <span className="flex items-center justify-center w-9 h-9 rounded-xl2 bg-white/5 text-accent text-base group-hover:scale-110 transition-transform duration-300">
-                    <Icon />
-                  </span>
-                  <span className="text-sm font-medium text-text-primary">
-                    {social.label}
-                  </span>
-                </a>
-              );
-            })}
+        <Fade className="mt-14 md:mt-20 grid grid-cols-12 gap-x-5 gap-y-8 items-end">
+          <div className="col-span-12 md:col-span-8">
+            <a
+              href={`mailto:${EMAIL}`}
+              className="group inline-flex items-baseline gap-3 text-[clamp(1.4rem,3.6vw,3.2rem)] tracking-[-0.03em] break-all"
+            >
+              <span className="link-u">{EMAIL}</span>
+              <span className="text-signal transition-transform duration-500 ease-out group-hover:translate-x-1 group-hover:-translate-y-1">
+                ↗
+              </span>
+            </a>
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={copy}
+                className="font-mono text-[11px] uppercase tracking-[0.08em] text-paper/55 hover:text-paper transition-colors"
+                aria-live="polite"
+              >
+                {copied ? "Copied to clipboard" : "Copy address"}
+              </button>
+            </div>
           </div>
-        </motion.div>
-
-        {/* Form */}
-        <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="md:col-span-3"
-        >
-          <Card className="p-6 md:p-8" hoverGlow="primary">
-            <AnimatePresence mode="wait">
-              {submitted ? (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                  className="flex flex-col items-center justify-center text-center py-10 gap-4"
+          <ul className="col-span-12 md:col-span-4 border-t border-white/15">
+            {SOCIAL_LINKS.filter((s) => s.label !== "Email").map((s) => (
+              <li key={s.label} className="border-b border-white/15">
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex justify-between py-3 text-lg"
                 >
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 15, delay: 0.1 }}
-                    className="text-5xl text-accent"
-                  >
-                    <FaCheckCircle />
-                  </motion.div>
-                  <h3 className="text-xl font-bold text-text-primary">
-                    Message sent!
-                  </h3>
-                  <p className="text-text-muted text-sm max-w-sm">
-                    Thanks for reaching out — I'll get back to you as soon as I can.
-                  </p>
-                  <button
-                    onClick={() => setSubmitted(false)}
-                    className="mt-2 text-sm text-accent hover:text-accent/80 transition-colors"
-                  >
-                    Send another message
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  ref={formRef}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  onSubmit={handleSubmit}
-                  className="flex flex-col gap-5"
-                  noValidate
-                >
-                  <FormField
-                    label="Name"
-                    name="name"
-                    value={values.name}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    error={errors.name}
-                    touched={touched.name}
-                    placeholder="Your full name"
-                  />
-                  <FormField
-                    label="Email"
-                    name="email"
-                    type="email"
-                    value={values.email}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    error={errors.email}
-                    touched={touched.email}
-                    placeholder="you@example.com"
-                  />
-                  <FormField
-                    label="Message"
-                    name="message"
-                    as="textarea"
-                    rows={5}
-                    value={values.message}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    error={errors.message}
-                    touched={touched.message}
-                    placeholder="Tell me a bit about the role or project..."
-                  />
+                  {s.label}
+                  <span className="text-paper/50 group-hover:text-signal transition-colors">↗</span>
+                </a>
+              </li>
+            ))}
+            <li className="border-b border-white/15">
+              <a href="/Youssef-Moharm-resume.pdf" download="Youssef-Moharm-Resume.pdf" className="group flex justify-between py-3 text-lg">
+                Download résumé
+                <span className="text-paper/50 group-hover:text-signal transition-colors">↓</span>
+              </a>
+            </li>
+          </ul>
+        </Fade>
 
-                  {submitError && (
-                    <p className="text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded-xl2 px-4 py-3">
-                      {submitError}
-                    </p>
-                  )}
-
-                  <motion.button
-                    type="submit"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl2 bg-gradient-to-r from-primary to-accent px-6 py-3.5 font-semibold text-white shadow-glow-primary hover:shadow-glow-primary-lg transition-shadow duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    <FaPaperPlane />
-                    Send Message
-                  </motion.button>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </Card>
-        </motion.div>
+        <footer className="mt-28 md:mt-40 grid grid-cols-12 gap-5 border-t border-white/15 pt-5 font-mono text-[11px] uppercase tracking-[0.08em] text-paper/55">
+          <span className="col-span-6 md:col-span-3">© {new Date().getFullYear()} Youssef Moharm</span>
+          <span className="col-span-6 md:col-span-3 text-right md:text-left">
+            Alexandria — <LocalTime />
+          </span>
+          <span className="hidden md:block md:col-span-3">Designed & built by hand</span>
+          <a href="#top" className="col-span-12 md:col-span-3 md:text-right hover:text-paper transition-colors">
+            Back to top ↑
+          </a>
+        </footer>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

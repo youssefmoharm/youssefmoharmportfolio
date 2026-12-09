@@ -110,6 +110,7 @@ export const PROJECTS = [
   // ── AI / ML ───────────────────────────────────────────────
   {
     id: "misinformation",
+    discipline: "NLP · Research",
     title: "Detecting Misinformation in News Articles",
     description:
       "Fake news detection using a hybrid RoBERTa and linguistic-feature model with gated fusion. NLP final project evaluated on the WELFake benchmark, combining transformer embeddings with handcrafted linguistic signals.",
@@ -127,6 +128,7 @@ export const PROJECTS = [
   },
   {
     id: "fraud-detection",
+    discipline: "Machine Learning",
     title: "Credit Card Fraud Detection",
     description:
       "ML pipeline for fraud detection using anonymized European cardholder transactions. Covers preprocessing, SMOTE balancing, feature scaling, hyperparameter tuning, and multi-model benchmarking.",
@@ -144,6 +146,7 @@ export const PROJECTS = [
   },
   {
     id: "image-enhancer",
+    discipline: "Computer Vision",
     title: "Medical Image Enhancer",
     description:
       "Streamlit-based web app for enhancing medical images. Supports denoising, sharpening, histogram equalization, and contrast adjustment with real-time before/after preview.",
@@ -162,6 +165,7 @@ export const PROJECTS = [
   // ── Algorithms ────────────────────────────────────────────
   {
     id: "smart-city",
+    discipline: "Algorithms",
     title: "Smart City Transportation Network Optimization",
     description:
       "Comprehensive transportation management system for Greater Cairo using graph algorithms, dynamic programming, and greedy approaches to solve real-world urban mobility challenges.",
@@ -180,6 +184,7 @@ export const PROJECTS = [
   // ── Knowledge-Based / Expert Systems ──────────────────────
   {
     id: "medical-diagnosis",
+    discipline: "Expert Systems",
     title: "Medical Diagnosis Knowledge Base System",
     description:
       "Clinical decision support system with forward-chaining inference engine, MYCIN-style confidence factors, and professional web UI covering disease symptoms and diagnostic procedures.",
@@ -197,6 +202,7 @@ export const PROJECTS = [
   },
   {
     id: "text-to-sql-platform",
+    discipline: "LLM Systems · Backend",
     title: "Multi-Tenant Text-to-SQL Platform",
     description:
       "A multi-tenant platform that connects PostgreSQL databases and uploaded documents to natural-language chat. It generates validated, read-only SQL and returns grounded database, document, and hybrid answers with citations.",
@@ -214,6 +220,7 @@ export const PROJECTS = [
   },
   {
     id: "nerve",
+    discipline: "Full-stack · E-commerce",
     title: "NERVE",
     description:
       "NERVE is a modern fashion e-commerce platform focused on delivering a smooth, responsive, and professional online shopping experience, including product discovery, product details, cart functionality, checkout, and order management.",
@@ -233,6 +240,7 @@ export const PROJECTS = [
   },
   {
     id: "examly",
+    discipline: "EdTech · Product",
     title: "Examly",
     description:
       "Examly is an AI-powered online examination platform designed to simplify exam creation, management, and delivery. It provides educators and organizations with a modern platform for building and managing online exams efficiently.",
@@ -253,6 +261,7 @@ export const PROJECTS = [
   // ── Web ───────────────────────────────────────────────────
   {
     id: "image-enhancement-web",
+    discipline: "Web · Imaging",
     title: "Image Enhancement Website",
     description:
       "Interactive image enhancement web app enabling users to apply filters (blur, sharpen, edge detection), adjust brightness/contrast with real-time preview and image download.",
@@ -270,6 +279,7 @@ export const PROJECTS = [
   },
   {
     id: "computer-network",
+    discipline: "Networking",
     title: "Enterprise Computer Network Design",
     description:
       "Real-world enterprise networking project emphasising reliability, security, performance, and scalability. Covers network topology, VLAN configuration, and routing protocols.",

@@ -1,189 +1,130 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { TbTargetArrow, TbBulb, TbCode, TbX } from "react-icons/tb";
-import SectionWrapper from "../components/SectionWrapper";
-import SectionHeading from "../components/SectionHeading";
-import Card from "../components/Card";
-import profileImg from "../assets/profile.jpg";
+import SectionHead from "../components/SectionHead";
+import { Fade } from "../components/Reveal";
+import { SKILLS } from "../data/portfolioData";
 
-const pillars = [
+const PRINCIPLES = [
   {
-    icon: TbBulb,
-    title: "How I think",
-    text: "I treat every model as part of a system, not a standalone artifact. Before tuning hyperparameters, I want to understand the data, the constraints, and what 'good' actually means for the problem.",
+    title: "Systems over models",
+    text: "Every model is part of a system. Before tuning anything I want to understand the data, the constraints, and what “good” actually means for the problem.",
   },
   {
-    icon: TbCode,
-    title: "How I build",
-    text: "I write code meant to be read again — by me in three months, or by a teammate tomorrow. That means clear structure, sensible naming, and evaluation metrics that catch problems early.",
+    title: "Code meant to be reread",
+    text: "Clear structure, sensible naming, and evaluation that catches problems early — written for me in three months, or a teammate tomorrow.",
   },
   {
-    icon: TbTargetArrow,
-    title: "What I'm aiming for",
-    text: "A long-term career applying machine learning to real, measurable problems — at a team that cares as much about evaluation rigor and deployment as it does about the latest architecture.",
+    title: "Measured, then shipped",
+    text: "I want to apply ML to real, measurable problems, on a team that cares about evaluation rigour and deployment as much as the newest architecture.",
   },
 ];
 
-export default function About() {
-  const [photoExpanded, setPhotoExpanded] = useState(false);
+const FACTS = [
+  { value: "500+", label: "Hours of AI/ML training at ITI" },
+  { value: "500+", label: "Training datasets refined for Outlier AI" },
+  { value: "150+", label: "Students reached through IEEE workshops" },
+  { value: "’27", label: "B.Sc. Computer Science, AIU" },
+];
 
+export default function About() {
   return (
-    <SectionWrapper id="about">
-      <SectionHeading
-        eyebrow="About Me"
-        title="Engineer first, ML practitioner by focus"
-        subtitle="A bit about how I got here, and how I approach building AI systems."
+    <section id="about" className="shell pt-28 md:pt-44">
+      <SectionHead
+        index="02"
+        label="About"
+        title={
+          <>
+            Engineer first,{" "}
+            <span className="font-serif italic font-normal">ML by focus.</span>
+          </>
+        }
       />
 
-      <AnimatePresence>
-        {photoExpanded && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
-            onClick={() => setPhotoExpanded(false)}
+      <div className="grid grid-cols-12 gap-x-5 gap-y-10">
+        <Fade className="col-span-12 md:col-span-6 md:col-start-4">
+          <p className="text-[clamp(1.3rem,2vw,1.75rem)] leading-[1.25] tracking-[-0.015em]">
+            I’m a Computer Science student at Alamein International University in
+            Alexandria, graduating in 2027. I treat every course as a reason to build
+            something that works end to end, not just to hand in an assignment.
+          </p>
+        </Fade>
+
+        <Fade className="col-span-12 md:col-span-3 md:col-start-4 text-muted leading-relaxed space-y-4" delay={0.1}>
+          <p>
+            That habit produced real work: a forward-chaining medical diagnosis system
+            with MYCIN certainty factors, a transport optimiser for Greater Cairo built on
+            Dijkstra, A* and dynamic programming, and a fraud-detection pipeline
+            benchmarking four classifiers.
+          </p>
+        </Fade>
+        <Fade className="col-span-12 md:col-span-3 text-muted leading-relaxed space-y-4" delay={0.18}>
+          <p>
+            Alongside university I completed ITI’s six-month AI/ML programme, refined
+            training data for Outlier AI, and help run workshops at IEEE.
+          </p>
+          <p>
+            I’m trying to get genuinely good at the unglamorous parts of ML engineering:
+            data quality, evaluation, and shipping something reliable.
+          </p>
+        </Fade>
+      </div>
+
+      {/* Facts */}
+      <div className="mt-20 md:mt-28 grid grid-cols-2 md:grid-cols-4 rule">
+        {FACTS.map((f, i) => (
+          <Fade
+            key={f.label}
+            delay={i * 0.06}
+            className={`py-6 md:py-8 pr-4 border-b border-line md:border-b-0 ${
+              i % 2 === 1 ? "pl-4 border-l border-line" : ""
+            } ${i > 0 ? "md:pl-5 md:border-l md:border-line" : ""}`}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10 bg-surface shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => setPhotoExpanded(false)}
-                className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-black/40 text-text-primary transition hover:bg-white/10"
-                aria-label="Close profile photo"
-              >
-                <TbX className="text-xl" />
-              </button>
+            <p className="text-[clamp(2.6rem,5vw,4.5rem)] leading-none tracking-tightest font-medium">
+              {f.value}
+            </p>
+            <p className="mt-3 text-sm text-muted max-w-[14rem]">{f.label}</p>
+          </Fade>
+        ))}
+      </div>
 
-              <img
-                src={profileImg}
-                alt="Youssef Moharm portrait expanded"
-                className="h-[80vh] w-full object-cover object-center"
-              />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Principles */}
+      <div className="mt-20 md:mt-28 grid grid-cols-12 gap-x-5">
+        <p className="col-span-12 md:col-span-3 label pb-6">How I work</p>
+        <ol className="col-span-12 md:col-span-9 rule">
+          {PRINCIPLES.map((p, i) => (
+            <Fade as="li" key={p.title} delay={i * 0.06} className="grid grid-cols-9 gap-x-5 gap-y-2 border-b border-line py-6">
+              <span className="col-span-1 font-mono text-xs text-muted pt-2">0{i + 1}</span>
+              <h3 className="col-span-8 md:col-span-3 text-2xl tracking-[-0.02em]">{p.title}</h3>
+              <p className="col-span-8 col-start-2 md:col-start-auto md:col-span-5 text-muted leading-relaxed">
+                {p.text}
+              </p>
+            </Fade>
+          ))}
+        </ol>
+      </div>
 
-      {/* Profile photo + narrative */}
-      <div className="grid md:grid-cols-5 gap-10 md:gap-12 items-start mb-12">
-        {/* Narrative column */}
-        <motion.div
-          initial={{ opacity: 0, x: -24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7 }}
-          className="md:col-span-3 space-y-5 text-text-muted text-base md:text-[17px] leading-relaxed"
-        >
-          {/* Photo — visible on mobile at top, hidden on md (shown in sidebar) */}
-          <div className="flex md:hidden justify-center mb-6">
-            <ProfilePhoto onExpand={() => setPhotoExpanded(true)} />
-          </div>
-
-          <p>
-            I'm a Computer Science student at Alamein International University
-            in Alexandria, Egypt — graduating in 2027. My coursework spans
-            Natural Language Processing, Knowledge-Based Systems, Mathematical
-            Optimization, Algorithms, and Web Development. I treat each course
-            as a chance to build something that works end-to-end, not just
-            complete an assignment.
-          </p>
-          <p>
-            That habit produced real work: a forward-chaining medical diagnosis
-            expert system with MYCIN certainty factors, a smart city
-            transportation optimizer using Dijkstra, A*, and dynamic
-            programming, an NLP preprocessing pipeline for tweet sentiment
-            analysis, and a fraud detection pipeline benchmarking four
-            classifiers on 300K+ transactions.
-          </p>
-          <p>
-            Alongside university I completed a 6-month AI/ML bootcamp at ITI
-            (500+ hours), contributed to Outlier AI refining 500+ ML training
-            datasets, and became an AI member and organising committee member
-            at IEEE — running workshops for 150+ students and mentoring 20+
-            juniors.
-          </p>
-          <p>
-            I'm not chasing buzzwords. I'm trying to become genuinely good at
-            the unglamorous parts of ML engineering — data quality, evaluation,
-            and shipping something reliable — because that's usually what
-            separates a working system from a notebook that only runs once.
-          </p>
-        </motion.div>
-
-        {/* Photo + pillars column */}
-        <div className="md:col-span-2 flex flex-col gap-5">
-          {/* Photo — hidden on mobile (shown above), visible md+ */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.6 }}
-            className="hidden md:flex justify-center mb-2"
-          >
-            <ProfilePhoto onExpand={() => setPhotoExpanded(true)} />
-          </motion.div>
-
-          {pillars.map((pillar, index) => {
-            const Icon = pillar.icon;
-            return (
-              <Card
-                key={pillar.title}
-                hoverGlow={index % 2 === 0 ? "primary" : "accent"}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: index * 0.12 }}
-                className="p-6"
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-xl2 bg-primary/10 border border-primary/20 text-accent text-lg">
-                    <Icon />
-                  </div>
-                  <h3 className="font-semibold text-text-primary">{pillar.title}</h3>
-                </div>
-                <p className="text-sm text-text-muted leading-relaxed">{pillar.text}</p>
-              </Card>
-            );
-          })}
+      {/* Toolkit */}
+      <div className="mt-20 md:mt-28 grid grid-cols-12 gap-x-5">
+        <p className="col-span-12 md:col-span-3 label pb-6">Toolkit</p>
+        <div className="col-span-12 md:col-span-9 grid grid-cols-2 lg:grid-cols-5 gap-x-5 gap-y-10 rule pt-6">
+          {SKILLS.map((group, i) => (
+            <Fade key={group.category} delay={i * 0.05}>
+              <p className="label text-ink mb-4">{group.category}</p>
+              <ul className="space-y-1.5 text-[15px]">
+                {group.items.map((s) => (
+                  <li key={s.name} className="flex items-center gap-2">
+                    {s.name}
+                    {s.level === "Expert" && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-signal" title="Primary tool" aria-label="primary tool" />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Fade>
+          ))}
         </div>
+        <p className="col-span-12 md:col-span-9 md:col-start-4 mt-8 label flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden /> Daily drivers
+        </p>
       </div>
-    </SectionWrapper>
-  );
-}
-
-function ProfilePhoto({ onExpand }) {
-  return (
-    <button
-      type="button"
-      onClick={onExpand}
-      className="relative w-full max-w-[12rem] sm:max-w-[13.5rem] md:max-w-[15rem] aspect-square cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/80 focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-      aria-label="Open profile photo"
-    >
-      {/* Rotating gradient ring */}
-      <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary via-accent to-primary animate-spin-slow opacity-70 blur-[2px]" />
-      {/* Photo */}
-      <div className="absolute inset-[4px] rounded-full overflow-hidden border-2 border-bg shadow-[0_0_30px_rgba(59,130,246,0.2)]">
-        <img
-          src={profileImg}
-          alt="Youssef Moharm"
-          className="h-full w-full object-cover object-[center_top] scale-[1.08] transition-transform duration-300 group-hover:scale-[1.12]"
-          loading="eager"
-          style={{ objectPosition: "center top" }}
-        />
-      </div>
-      {/* Online badge */}
-      <span className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-bg/80 backdrop-blur-sm border border-white/10 rounded-full px-2.5 py-1 text-[10px] font-mono text-accent">
-        <span className="w-1.5 h-1.5 rounded-full bg-accent animate-ping absolute" />
-        <span className="w-1.5 h-1.5 rounded-full bg-accent relative" />
-        Open to work
-      </span>
-    </button>
+    </section>
   );
 }
