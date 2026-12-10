@@ -46,8 +46,9 @@ function run(raw, ctx) {
     case "whoami":
       return [
         "Youssef Moharm, AI engineer, Alexandria, Egypt.",
-        "I build language-model systems over real databases, NLP pipelines",
-        "and classical machine learning that keeps working once it leaves the notebook.",
+        "I design and build machine learning systems — from data pipelines and model",
+        "training to deployable, production-minded interfaces. Classical ML, deep",
+        "learning, applied NLP and graph algorithms, shipped so they actually work.",
         "Computer Science student at AIU (expected 2027) · ITI AI & ML trainee · open to AI / ML roles.",
       ];
     case "projects":

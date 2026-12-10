@@ -13,8 +13,8 @@ export const NOW = {
       ar: "أنظّم ورش ذكاء اصطناعي وأوجّه الأعضاء الجدد مع لجنة الذكاء الاصطناعي في IEEE بالإسكندرية.",
     },
     {
-      en: "Hardening the text-to-SQL platform: tenant isolation, read-only checks and evaluation.",
-      ar: "أقوّي منصة تحويل النص إلى SQL: عزل المستأجرين، وفحوص القراءة فقط، والتقييم.",
+      en: "Getting genuinely good at the unglamorous parts of ML engineering: data quality, evaluation, and shipping something reliable.",
+      ar: "أحاول أن أصبح جيدًا فعلًا في الأجزاء غير البرّاقة من هندسة تعلّم الآلة: جودة البيانات، والتقييم، وتسليم شيء يمكن الاعتماد عليه.",
     },
     {
       en: "Writing short notes about what holds up when models meet real data.",

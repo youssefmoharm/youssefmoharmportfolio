@@ -9,7 +9,7 @@ export default function Statement() {
         <Title top={t("stmt.top")} bottom={t("stmt.bottom")} align="center" />
         <Fade delay={0.2} className="mt-8 max-w-[44rem]">
           <p className="font-display text-[clamp(1.1rem,1.7vw,1.45rem)] leading-[1.75] text-ink/90">
-            {t("stmt.body")}
+            {t("about.p4")}
           </p>
         </Fade>
         <Divider className="mt-10" />

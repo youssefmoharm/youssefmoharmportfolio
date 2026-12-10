@@ -67,6 +67,35 @@ function Kinetic({ text, className = "", delay = 0, play, lang, gradient = false
   );
 }
 
+/* Cycles through roles like a terminal typing them out. */
+function Roles({ items, play }) {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  const [n, setN] = useState(reduce ? items[0].length : 0);
+  const [del, setDel] = useState(false);
+  useEffect(() => {
+    if (!play || reduce) return;
+    const word = items[i % items.length];
+    let id;
+    if (!del && n < word.length) id = setTimeout(() => setN(n + 1), 70);
+    else if (!del) id = setTimeout(() => setDel(true), 1800);
+    else if (n > 0) id = setTimeout(() => setN(n - 1), 40);
+    else
+      id = setTimeout(() => {
+        setDel(false);
+        setI(i + 1);
+      }, 250);
+    return () => clearTimeout(id);
+  }, [play, reduce, items, i, n, del]);
+  const word = items[i % items.length];
+  return (
+    <span aria-label={items.join(", ")}>
+      <span aria-hidden>{word.slice(0, n)}</span>
+      <span aria-hidden className="ms-1 inline-block w-[0.5ch] animate-pulse text-cyan">|</span>
+    </span>
+  );
+}
+
 export default function Hero({ go }) {
   const { t, lang } = usePrefs();
   const reduce = useReducedMotion();
@@ -104,18 +133,24 @@ export default function Hero({ go }) {
           {...rise(0.7)}
           className="mt-6 font-display text-[clamp(1.4rem,2.6vw,2.4rem)] font-light leading-[1.1] tracking-[-0.01em] text-ink/70"
         >
-          {t("hero.sub")}
+          <Roles items={t("hero.roles").split("|")} play={play} />
         </motion.p>
         <motion.p {...rise(0.85)} className="mt-6 max-w-[33rem] text-[17px] leading-[1.75] text-ink/75">
           {t("hero.body")}
         </motion.p>
         <motion.div {...rise(1)} className="mt-9 flex flex-wrap items-center gap-4">
-          <a href="/#contact" onClick={(e) => (e.preventDefault(), go("contact"))} className="btn-grad group">
+          <a href="/#work" onClick={(e) => (e.preventDefault(), go("work"))} className="btn-grad group">
             {t("hero.cta")}
             <Arrow className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
+          <a href="/#contact" onClick={(e) => (e.preventDefault(), go("contact"))} className="btn-ghost">
+            {t("hero.cta2")}
+          </a>
           <a href="/Youssef-Moharm-resume.pdf" download="Youssef-Moharm-CV.pdf" className="btn-ghost">
             {t("downloadCv")}
+          </a>
+          <a href="/Youssef-Moharm-resume.pdf" target="_blank" rel="noopener noreferrer" className="u-line font-display text-[15px] text-ink/75 hover:text-ink">
+            {t("hero.viewCv")}
           </a>
         </motion.div>
 

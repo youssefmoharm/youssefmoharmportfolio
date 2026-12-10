@@ -6,6 +6,12 @@ import profileImg from "../assets/profile.jpg";
 import { usePrefs } from "../lib/prefs";
 import { CATEGORY_AR } from "../data/ar";
 
+const LEVEL = {
+  Expert: "border-cyan/50 bg-cyan/15 text-ink",
+  Proficient: "border-azure/40 bg-azure/10 text-ink/85",
+  Familiar: "border-ink/15 text-ink/55",
+};
+
 const FACTS = [
   { n: 500, suffix: "+", label: "fact.iti" },
   { n: 500, suffix: "+", label: "fact.outlier" },
@@ -64,7 +70,8 @@ export default function About() {
           <Title top={t("about.top")} bottom={t("about.bottom")} />
           <Fade delay={0.15} className="mt-8 space-y-5 font-display text-[clamp(1rem,1.3vw,1.12rem)] leading-[1.85] text-ink/85">
             <p>{t("about.p1")}</p>
-            <p className="text-ink/65">{t("about.p2")}</p>
+            <p className="text-ink/70">{t("about.p2")}</p>
+            <p className="text-ink/70">{t("about.p3")}</p>
           </Fade>
           <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-ink/10 pt-8">
             {FACTS.map((f, i) => (
@@ -79,10 +86,26 @@ export default function About() {
         </div>
       </div>
 
+      {/* principles */}
+      <div className="shell mt-24 grid gap-5 md:grid-cols-3">
+        {[
+          ["think", "01"],
+          ["build", "02"],
+          ["aim", "03"],
+        ].map(([k, n], i) => (
+          <Fade key={k} delay={i * 0.08} className="glass glow-edge rounded-3xl p-7 md:p-8">
+            <p className="font-mono text-[12px] text-cyan">{n}</p>
+            <h3 className="mt-4 font-display text-[clamp(1.2rem,1.7vw,1.5rem)] font-semibold text-ink">{t(`about.${k}.t`)}</h3>
+            <p className="mt-3 text-[15px] leading-[1.75] text-ink/65">{t(`about.${k}`)}</p>
+          </Fade>
+        ))}
+      </div>
+
       {/* toolkit */}
       <div className="shell mt-28 md:mt-36">
         <Fade>
           <p className="eyebrow">{t("about.toolkit")}</p>
+          <p className="mt-3 max-w-[40rem] text-[15px] text-ink/60">{t("about.toolsub")}</p>
         </Fade>
         <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {SKILLS.map((g, i) => (
@@ -92,9 +115,8 @@ export default function About() {
                 {g.items.map((s) => (
                   <li
                     key={s.name}
-                    className={`rounded-full border px-3 py-1 text-[12.5px] ${
-                      s.level === "Expert" ? "border-cyan/40 bg-cyan/10 text-ink" : "border-ink/15 text-ink/60"
-                    }`}
+                    title={t(`lvl.${s.level}`)}
+                    className={`rounded-full border px-3 py-1 text-[12.5px] ${LEVEL[s.level] || LEVEL.Familiar}`}
                   >
                     {s.name}
                   </li>
@@ -103,9 +125,13 @@ export default function About() {
             </Fade>
           ))}
         </div>
-        <p className="mt-8 flex items-center gap-2 text-[12px] text-ink/45">
-          <span className="inline-block h-2.5 w-5 rounded-full border border-cyan/40 bg-cyan/10" aria-hidden /> {t("about.daily")}
-        </p>
+        <ul className="mt-8 flex flex-wrap items-center gap-5 text-[12px] text-ink/55">
+          {Object.entries(LEVEL).map(([k, c]) => (
+            <li key={k} className="flex items-center gap-2">
+              <span className={`inline-block h-2.5 w-5 rounded-full border ${c}`} aria-hidden /> {t(`lvl.${k}`)}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

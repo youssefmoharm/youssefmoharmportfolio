@@ -36,7 +36,7 @@ const Uses = lazy(() => import("./pages/Uses"));
 
 function Home({ go }) {
   const { t } = usePrefs();
-  useMeta({ title: "Youssef Moharm · AI Engineer", description: `${t("hero.sub")} ${t("hero.body")}`, path: "/" });
+  useMeta({ title: "Youssef Moharm · AI Engineer", description: t("hero.body"), path: "/" });
   return (
     <>
       <Hero go={go} />
