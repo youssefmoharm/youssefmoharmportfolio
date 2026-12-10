@@ -4,34 +4,55 @@ import { introShouldPlay, markIntroDone } from "../lib/intro";
 import { usePrefs } from "../lib/prefs";
 
 const EASE = [0.76, 0, 0.24, 1];
+const LOAD = 2000; // ms for the monogram to draw itself
+const LIT = 750; // ms it glows once complete
 
-/* First-visit curtain: a counter runs to 100 while the name rises, then the
-   panel lifts away and the particles fly in behind it. */
+// the monogram's strokes, in the order they are drawn, with where each starts and ends
+const STROKES = [
+  { d: "M3 4 L17 22 L17 40", from: 0, to: 0.45 },
+  { d: "M31 4 L17 22", from: 0.15, to: 0.5 },
+  { d: "M31 40 L31 4 L45 24 L59 4 L59 40", from: 0.35, to: 1 },
+];
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+/* First-visit curtain: the YM monogram draws itself as the page loads, lights
+   up with a glow and a sweep of light, then the panel lifts away and the
+   particles fly in behind it. */
 export default function Intro() {
   const { t } = usePrefs();
   const [show, setShow] = useState(introShouldPlay);
-  const [n, setN] = useState(0);
+  const [p, setP] = useState(0);
+  const [lit, setLit] = useState(false);
   const start = useRef(0);
 
   useEffect(() => {
     if (!show) return;
     document.documentElement.style.overflow = "hidden";
     let raf = 0;
+    let timer = 0;
     const tick = (now) => {
       if (!start.current) start.current = now;
-      const p = Math.min(1, (now - start.current) / 1900);
-      setN(Math.round((1 - Math.pow(1 - p, 3)) * 100));
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else
-        setTimeout(() => {
+      const k = Math.min(1, (now - start.current) / LOAD);
+      setP(easeOut(k));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else {
+        setLit(true);
+        timer = setTimeout(() => {
           setShow(false);
           document.documentElement.style.overflow = "";
           markIntroDone();
-        }, 250);
+        }, LIT);
+      }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
   }, [show]);
+
+  const n = Math.round(p * 100);
 
   return (
     <AnimatePresence>
@@ -39,34 +60,130 @@ export default function Intro() {
         <motion.div
           key="intro"
           aria-hidden
-          className="fixed inset-0 z-[120] flex flex-col justify-between overflow-hidden bg-night px-[6vw] py-[7vh]"
+          className="fixed inset-0 z-[120] grid place-items-center overflow-hidden bg-night"
           exit={{ clipPath: "inset(0 0 100% 0)" }}
           initial={{ clipPath: "inset(0 0 0% 0)" }}
           transition={{ duration: 1.05, ease: EASE }}
         >
-          <div className="flex items-center justify-between font-display text-[12px] uppercase tracking-[0.32em] text-ink/50">
-            <span>{t("hero.eyebrow")}</span>
-            <span>{t("intro.loading")}</span>
-          </div>
+          {/* soft light behind the mark that grows as it loads and blooms when lit */}
+          <motion.div
+            className="pointer-events-none absolute left-1/2 top-1/2 -ml-[35vmin] -mt-[35vmin] h-[70vmin] w-[70vmin] rounded-full"
+            style={{
+              background: "radial-gradient(circle, rgba(99,102,241,0.38) 0%, rgba(34,199,232,0.14) 38%, transparent 68%)",
+            }}
+            animate={{ opacity: lit ? 1 : 0.15 + p * 0.45, scale: lit ? 1.25 : 0.7 + p * 0.3 }}
+            transition={{ duration: lit ? 0.6 : 0.2, ease: "easeOut" }}
+          />
 
-          <div className="overflow-hidden">
-            <motion.p
-              initial={{ y: "110%" }}
-              animate={{ y: "0%" }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-              className="font-display text-[clamp(3.2rem,12vw,11rem)] font-semibold leading-[0.9] tracking-[-0.04em] text-ink"
+          <div className="relative flex flex-col items-center">
+            <motion.svg
+              viewBox="-4 -4 72 52"
+              className="w-[clamp(9rem,26vmin,15rem)] overflow-visible"
+              fill="none"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: lit ? 1.06 : 1 }}
+              transition={{ duration: lit ? 0.45 : 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              {t("intro.name")}
-            </motion.p>
-          </div>
+              <defs>
+                <linearGradient id="ym-intro-g" x1="3" y1="4" x2="59" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#8b5cf6" />
+                  <stop offset="0.55" stopColor="#4a8cff" />
+                  <stop offset="1" stopColor="#22c7e8" />
+                </linearGradient>
+                <linearGradient id="ym-intro-shine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                  <stop offset="0.5" stopColor="#fff" stopOpacity="0.95" />
+                  <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                </linearGradient>
+                <filter id="ym-intro-blur" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3.2" />
+                </filter>
+                <mask id="ym-intro-mask">
+                  {STROKES.map((s) => (
+                    <path key={s.d} d={s.d} stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+                  ))}
+                </mask>
+              </defs>
 
-          <div className="flex items-end justify-between gap-6">
-            <div className="h-px flex-1 bg-ink/10">
-              <div className="h-px bg-gradient-to-r from-azure via-cyan to-violet" style={{ width: `${n}%` }} />
+              {/* the faint track the strokes fill in */}
+              {STROKES.map((s) => (
+                <path
+                  key={`track-${s.d}`}
+                  d={s.d}
+                  stroke="currentColor"
+                  className="text-ink/10"
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ))}
+
+              {/* glow under the strokes: brightens as it loads, flares when lit */}
+              <motion.g
+                filter="url(#ym-intro-blur)"
+                animate={{ opacity: lit ? [0.9, 1, 0.75] : 0.25 + p * 0.45 }}
+                transition={{ duration: lit ? 0.7 : 0.2 }}
+              >
+                {STROKES.map((s) => (
+                  <path
+                    key={`glow-${s.d}`}
+                    d={s.d}
+                    pathLength="1"
+                    stroke="url(#ym-intro-g)"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray="1 1"
+                    strokeDashoffset={1 - clamp((p - s.from) / (s.to - s.from))}
+                  />
+                ))}
+              </motion.g>
+
+              {/* the strokes themselves */}
+              {STROKES.map((s) => {
+                const q = clamp((p - s.from) / (s.to - s.from));
+                return (
+                  <path
+                    key={`ink-${s.d}`}
+                    d={s.d}
+                    pathLength="1"
+                    stroke="url(#ym-intro-g)"
+                    strokeWidth="6.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray="1 1"
+                    strokeDashoffset={1 - q}
+                    opacity={q > 0 ? 1 : 0}
+                  />
+                );
+              })}
+
+              {/* a sweep of light across the finished mark */}
+              <g mask="url(#ym-intro-mask)">
+                <motion.rect
+                  y="-4"
+                  width="22"
+                  height="52"
+                  fill="url(#ym-intro-shine)"
+                  initial={{ x: -30 }}
+                  animate={{ x: lit ? 72 : -30 }}
+                  transition={{ duration: lit ? 0.65 : 0, ease: [0.4, 0, 0.2, 1] }}
+                />
+              </g>
+            </motion.svg>
+
+            <div className="mt-10 flex w-[clamp(9rem,26vmin,15rem)] items-center gap-4">
+              <div className="h-px flex-1 overflow-hidden bg-ink/10">
+                <div className="h-px bg-gradient-to-r from-violet via-azure to-cyan" style={{ width: `${n}%` }} />
+              </div>
+              <span className="font-mono text-[13px] tabular-nums text-ink/60">{String(n).padStart(3, "0")}</span>
             </div>
-            <span className="font-mono text-[clamp(3rem,8vw,6.5rem)] leading-none tabular-nums text-ink">
-              {String(n).padStart(3, "0")}
-            </span>
+            <motion.p
+              className="mt-4 font-display text-[11px] uppercase tracking-[0.42em] text-ink/45 rtl:tracking-normal"
+              animate={{ opacity: lit ? 1 : 0.7 }}
+            >
+              {lit ? t("intro.name") : t("intro.loading")}
+            </motion.p>
           </div>
         </motion.div>
       )}

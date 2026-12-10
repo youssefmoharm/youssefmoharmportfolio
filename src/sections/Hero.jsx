@@ -124,7 +124,7 @@ export default function Hero({ go }) {
         </motion.p>
         <p
           aria-hidden
-          className="font-display text-[clamp(3.6rem,10.6vw,10rem)] font-semibold leading-[0.92] tracking-[-0.045em] rtl:leading-[1.15] rtl:tracking-normal"
+          className="font-display text-[clamp(3rem,8vw,7.25rem)] font-semibold leading-[0.92] tracking-[-0.045em] rtl:leading-[1.15] rtl:tracking-normal"
         >
           <Kinetic text={t("hero.a")} gradient play={play} lang={lang} delay={0.1} />
           <Kinetic text={t("hero.b")} play={play} lang={lang} delay={0.3} />
