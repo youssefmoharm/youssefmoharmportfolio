@@ -113,7 +113,7 @@ export default function Hero({ go }) {
   });
 
   return (
-    <section id="home" data-field="galaxy" data-field-x="0.24" data-field-y="-0.06" data-field-scale="1.12" ref={ref} className="relative flex min-h-[100svh] flex-col">
+    <section id="home" data-field="brain" data-field-x="0.25" data-field-y="-0.05" data-field-scale="0.82" ref={ref} className="relative flex min-h-[100svh] flex-col">
       <motion.div
         style={reduce ? undefined : { y: lift, opacity: fade, filter: blur }}
         className="shell relative flex flex-1 flex-col justify-end pb-24 pt-32 md:pb-28"

@@ -171,3 +171,73 @@ BUILDERS.burst = function (n, r) {
   }
   return out;
 };
+
+/*
+ * A 3D neural network: five layers of nodes, each layer a small grid standing
+ * across the x axis, joined to the next layer by sparse connections. The same
+ * graph feeds the dust (nodes + edges), the connection lines and the signals.
+ */
+let graph = null;
+export function brainGraph() {
+  if (graph) return graph;
+  const r = rand(2024);
+  // [depth, height] of every layer: input, three hidden layers, output
+  const shape = [
+    [2, 3],
+    [3, 5],
+    [3, 5],
+    [2, 4],
+    [1, 2],
+  ];
+  const gap = 0.36;
+  const nodes = [];
+  shape.forEach(([cols, rows], li) => {
+    const x = -1.55 + (li * 3.1) / (shape.length - 1);
+    for (let c = 0; c < cols; c++)
+      for (let k = 0; k < rows; k++) {
+        const y = (k - (rows - 1) / 2) * gap * (li === shape.length - 1 ? 1.2 : 1);
+        const z = (c - (cols - 1) / 2) * gap * 0.9;
+        nodes.push({ p: [x + (r() - 0.5) * 0.06, y + (r() - 0.5) * 0.05, z + (r() - 0.5) * 0.05], layer: li });
+      }
+  });
+  const edges = [];
+  nodes.forEach((a, i) => {
+    nodes.forEach((b, j) => {
+      if (b.layer !== a.layer + 1) return;
+      const last = b.layer === shape.length - 1;
+      if (last || r() < 0.42) edges.push([i, j, r()]);
+    });
+  });
+  graph = { nodes, edges, layers: shape.length };
+  return graph;
+}
+
+BUILDERS.brain = function (n, r) {
+  const { nodes, edges } = brainGraph();
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const k = r();
+    if (k < 0.62) {
+      // a tight glowing core at every node, with a soft halo
+      const nd = nodes[Math.floor(r() * nodes.length)].p;
+      const s = r() < 0.8 ? 0.017 : 0.05;
+      out[i * 3] = nd[0] + gauss(r) * s;
+      out[i * 3 + 1] = nd[1] + gauss(r) * s;
+      out[i * 3 + 2] = nd[2] + gauss(r) * s;
+    } else if (k < 0.8) {
+      const [ia, ib] = edges[Math.floor(r() * edges.length)];
+      const a = nodes[ia].p;
+      const b = nodes[ib].p;
+      const t = r();
+      out[i * 3] = a[0] + (b[0] - a[0]) * t + gauss(r) * 0.008;
+      out[i * 3 + 1] = a[1] + (b[1] - a[1]) * t + gauss(r) * 0.008;
+      out[i * 3 + 2] = a[2] + (b[2] - a[2]) * t + gauss(r) * 0.008;
+    } else {
+      // faint data dust drifting around the model
+      out[i * 3] = (r() * 2 - 1) * 2.4;
+      out[i * 3 + 1] = gauss(r) * 0.9;
+      out[i * 3 + 2] = gauss(r) * 0.9;
+    }
+  }
+  return out;
+};

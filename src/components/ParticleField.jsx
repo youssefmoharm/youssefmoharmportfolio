@@ -4,6 +4,8 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  Group,
+  LineSegments,
   NormalBlending,
   PerspectiveCamera,
   Points,
@@ -12,7 +14,7 @@ import {
   Vector2,
   WebGLRenderer,
 } from "three";
-import { BUILDERS, rand } from "../lib/formations";
+import { BUILDERS, brainGraph, rand } from "../lib/formations";
 import { introShouldPlay } from "../lib/intro";
 
 /*
@@ -23,19 +25,45 @@ import { introShouldPlay } from "../lib/intro";
  * pushes points aside and lights them up.
  */
 
-const STILL = { net: true, wave: true, cradle: true };
-const ALPHA = { galaxy: 1, ring: 1, cradle: 1, sphere: 0.95, net: 1, helix: 0.95, wave: 0.8, dust: 0.5 };
+const STILL = { net: true, wave: true, cradle: true, brain: true };
+// resting pose per formation: [tilt, yaw, roll]
+const POSE = { galaxy: [0.95, 0, -0.32], brain: [0.14, -0.38, 0.03] };
+const ALPHA = { brain: 1, galaxy: 1, ring: 1, cradle: 1, sphere: 0.95, net: 1, helix: 0.95, wave: 0.8, dust: 0.5 };
 const DARK = ["#4a8cff", "#22d3ee", "#9b7bff"];
 const LIGHT = ["#1d4ed8", "#0e7490", "#6d28d9"];
 const VIEW_H = 2 * 6 * Math.tan((35 / 2) * (Math.PI / 180)); // world units visible at z=0
+
+// the pointer pushes things aside in view space; shared by every layer of the field
+const PUSH = /* glsl */ `
+  uniform vec2 uMouse;
+  uniform float uAspect, uMouseOn;
+  vec4 pointerPush(vec4 mv, out float push) {
+    vec4 clip = projectionMatrix * mv;
+    vec2 d = clip.xy / clip.w - uMouse;
+    d.x *= uAspect;
+    float dist = length(d);
+    push = smoothstep(0.32, 0.0, dist) * uMouseOn;
+    vec2 dir = d / max(dist, 0.0001);
+    dir.x /= uAspect;
+    mv.xy += dir * push * 0.42;
+    return mv;
+  }
+`;
+
+// one forward pass: a band of light sweeping through the network's layers
+const WAVE = /* glsl */ `
+  uniform float uWave, uWaveX;
+  float waveAt(float x) { return uWave * exp(-pow(x - uWaveX, 2.0) / 0.035); }
+`;
 
 const vertex = /* glsl */ `
   attribute vec3 aTo;
   attribute float aSeed;
   attribute float aTint;
-  uniform float uProg, uTime, uSize, uPixel, uAlpha, uAspect, uMouseOn, uAgit, uLight;
-  uniform vec2 uMouse;
+  uniform float uProg, uTime, uSize, uPixel, uAlpha, uAgit, uLight;
   uniform vec3 uC0, uC1, uC2;
+  ${PUSH}
+  ${WAVE}
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -56,26 +84,18 @@ const vertex = /* glsl */ `
       sin(uTime * 0.5 + s * 0.4 + p.z * 1.9)
     );
 
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    vec4 clip = projectionMatrix * mv;
-    vec2 ndc = clip.xy / clip.w;
-    vec2 d = ndc - uMouse;
-    d.x *= uAspect;
-    float dist = length(d);
-    float push = smoothstep(0.32, 0.0, dist) * uMouseOn;
-    vec2 dir = d / max(dist, 0.0001);
-    dir.x /= uAspect;
-    mv.xy += dir * push * 0.42;
-
+    float push;
+    vec4 mv = pointerPush(modelViewMatrix * vec4(p, 1.0), push);
     gl_Position = projectionMatrix * mv;
 
+    float wv = waveAt(aTo.x) * local;
     float near = clamp(1.0 - (-mv.z - 4.6) / 2.8, 0.18, 1.0);
     float sz = 0.55 + fract(aSeed * 13.7) * 1.0;
-    gl_PointSize = uSize * uPixel * sz * (1.0 + push * 1.4) * (6.0 / -mv.z);
+    gl_PointSize = uSize * uPixel * sz * (1.0 + push * 1.4 + wv * 0.8) * (6.0 / -mv.z);
 
     vec3 c = aTint < 0.5 ? uC0 : (aTint < 1.5 ? uC1 : uC2);
-    vColor = mix(c, vec3(1.0), (push * 0.65 + swirl * 0.25) * (1.0 - uLight));
-    vAlpha = near * uAlpha * (0.75 + push * 0.6);
+    vColor = mix(c, vec3(1.0), (push * 0.65 + swirl * 0.25 + wv * 0.55) * (1.0 - uLight));
+    vAlpha = near * uAlpha * (0.75 + push * 0.6 + wv * 0.5);
   }
 `;
 
@@ -92,6 +112,144 @@ const fragment = /* glsl */ `
     gl_FragColor = vec4(vColor, a * vAlpha);
   }
 `;
+
+// a signal leaves every few seconds along about 40% of the connections
+const SIGNAL = /* glsl */ `
+  float signalPhase(float r) { return fract(uTime * (0.32 + r * 0.3) + r * 5.0); }
+  float carries(float r) { return step(fract(r * 7.31), 0.4); }
+`;
+
+const lineVertex = /* glsl */ `
+  attribute float aT;
+  attribute float aR;
+  varying float vT, vR, vX, vPush;
+  ${PUSH}
+  void main() {
+    float push;
+    vec4 mv = pointerPush(modelViewMatrix * vec4(position, 1.0), push);
+    gl_Position = projectionMatrix * mv;
+    vT = aT;
+    vR = aR;
+    vX = position.x;
+    vPush = push;
+  }
+`;
+
+const lineFragment = /* glsl */ `
+  uniform float uTime, uOn, uLight;
+  uniform vec3 uC0, uC1;
+  varying float vT, vR, vX, vPush;
+  ${WAVE}
+  ${SIGNAL}
+  void main() {
+    float ph = signalPhase(vR);
+    float tail = carries(vR) * smoothstep(ph - 0.22, ph, vT) * step(vT, ph);
+    float wv = waveAt(vX);
+    float base = mix(0.09, 0.16, uLight) + fract(vR * 3.7) * 0.05;
+    float a = (base + tail * 0.75 + wv * 0.3 + vPush * 0.25) * uOn;
+    vec3 c = mix(uC0, uC1, fract(vR * 2.3));
+    c = mix(c, vec3(1.0), (tail * 0.55 + wv * 0.4) * (1.0 - uLight));
+    gl_FragColor = vec4(c, a);
+  }
+`;
+
+const signalVertex = /* glsl */ `
+  attribute vec3 aB;
+  attribute float aR;
+  attribute float aLag;
+  uniform float uTime, uSize, uPixel, uOn;
+  varying float vAlpha;
+  ${PUSH}
+  ${SIGNAL}
+  void main() {
+    float t = signalPhase(aR) - aLag * 0.045;
+    float live = step(0.0, t) * carries(aR);
+    vec3 p = mix(position, aB, clamp(t, 0.0, 1.0));
+    float push;
+    vec4 mv = pointerPush(modelViewMatrix * vec4(p, 1.0), push);
+    gl_Position = projectionMatrix * mv;
+    float fade = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.9, t);
+    gl_PointSize = uSize * uPixel * (2.3 - aLag * 0.55) * (6.0 / -mv.z) * live;
+    vAlpha = uOn * fade * live * (1.0 - aLag * 0.3);
+  }
+`;
+
+const signalFragment = /* glsl */ `
+  uniform vec3 uC1;
+  uniform float uLight;
+  varying float vAlpha;
+  void main() {
+    float r = length(gl_PointCoord - 0.5);
+    if (r > 0.5) discard;
+    float glow = pow(smoothstep(0.5, 0.0, r), 2.0);
+    float core = smoothstep(0.14, 0.0, r);
+    vec3 c = mix(uC1, vec3(1.0), core * (1.0 - uLight));
+    gl_FragColor = vec4(c, (glow * 0.7 + core) * vAlpha);
+  }
+`;
+
+// connection lines and travelling signals for the "brain" formation
+function buildBrain(shared) {
+  const { nodes, edges } = brainGraph();
+  const pos = new Float32Array(edges.length * 6);
+  const t = new Float32Array(edges.length * 2);
+  const rr = new Float32Array(edges.length * 2);
+  const carriers = [];
+  edges.forEach(([ia, ib, r], e) => {
+    pos.set(nodes[ia].p, e * 6);
+    pos.set(nodes[ib].p, e * 6 + 3);
+    t[e * 2 + 1] = 1;
+    rr[e * 2] = rr[e * 2 + 1] = r;
+    if ((r * 7.31) % 1 < 0.4) carriers.push([ia, ib, r]);
+  });
+  const lineGeo = new BufferGeometry();
+  lineGeo.setAttribute("position", new BufferAttribute(pos, 3));
+  lineGeo.setAttribute("aT", new BufferAttribute(t, 1));
+  lineGeo.setAttribute("aR", new BufferAttribute(rr, 1));
+  const lineMat = new ShaderMaterial({
+    vertexShader: lineVertex,
+    fragmentShader: lineFragment,
+    uniforms: shared,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    blending: AdditiveBlending,
+  });
+  const lines = new LineSegments(lineGeo, lineMat);
+
+  const TRAIL = 4;
+  const M = carriers.length * TRAIL;
+  const a = new Float32Array(M * 3);
+  const b = new Float32Array(M * 3);
+  const sr = new Float32Array(M);
+  const lag = new Float32Array(M);
+  carriers.forEach(([ia, ib, r], c) => {
+    for (let k = 0; k < TRAIL; k++) {
+      const i = c * TRAIL + k;
+      a.set(nodes[ia].p, i * 3);
+      b.set(nodes[ib].p, i * 3);
+      sr[i] = r;
+      lag[i] = k;
+    }
+  });
+  const sigGeo = new BufferGeometry();
+  sigGeo.setAttribute("position", new BufferAttribute(a, 3));
+  sigGeo.setAttribute("aB", new BufferAttribute(b, 3));
+  sigGeo.setAttribute("aR", new BufferAttribute(sr, 1));
+  sigGeo.setAttribute("aLag", new BufferAttribute(lag, 1));
+  const sigMat = new ShaderMaterial({
+    vertexShader: signalVertex,
+    fragmentShader: signalFragment,
+    uniforms: shared,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    blending: AdditiveBlending,
+  });
+  const signals = new Points(sigGeo, sigMat);
+  for (const o of [lines, signals]) o.frustumCulled = false;
+  return { lines, signals, mats: [lineMat, sigMat], geos: [lineGeo, sigGeo] };
+}
 
 function ease(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -152,6 +310,9 @@ export default function ParticleField() {
       uC0: { value: new Color(DARK[0]) },
       uC1: { value: new Color(DARK[1]) },
       uC2: { value: new Color(DARK[2]) },
+      uWave: { value: 0 },
+      uWaveX: { value: -3 },
+      uOn: { value: 0 },
     };
     const mat = new ShaderMaterial({
       vertexShader: vertex,
@@ -164,8 +325,11 @@ export default function ParticleField() {
     });
     const points = new Points(geo, mat);
     points.frustumCulled = false;
+    const brain = buildBrain(uniforms);
+    const group = new Group();
+    group.add(brain.lines, points, brain.signals);
     const scene = new Scene();
-    scene.add(points);
+    scene.add(group);
     const camera = new PerspectiveCamera(35, 1, 0.1, 50);
     camera.position.set(0, 0, 6);
 
@@ -208,8 +372,9 @@ export default function ParticleField() {
       duration = secs;
     };
 
-    const state = { shape: "galaxy", x: 0, y: 0, scale: 1, alpha: 1 };
-    const view = { x: 0, y: 0, scale: 1, alpha: 0 };
+    const state = { shape: "brain", x: 0, y: 0, scale: 1, alpha: 1 };
+    const view = { x: 0, y: 0, scale: 1, alpha: 0, tilt: 0.14, yaw: -0.38, roll: 0 };
+    let brainOn = 0;
     const pick = () => {
       const els = document.querySelectorAll("[data-field]");
       const mid = h * 0.5;
@@ -224,6 +389,12 @@ export default function ParticleField() {
           if (small) {
             state.x = 0;
             state.alpha *= 0.75;
+            if (state.shape === "brain") {
+              // on phones the network sits up by the name, away from the paragraph
+              state.y = -0.27;
+              state.scale *= 0.8;
+              state.alpha *= 0.8;
+            }
           }
           return;
         }
@@ -297,26 +468,45 @@ export default function ParticleField() {
       const still = STILL[state.shape] ? 1 : 0;
       spin += (1 - still - spin) * 0.03 * f;
       rot += (state.shape === "galaxy" ? 0.0016 : 0.0021) * f * spin;
-      rot += (Math.round(rot / Math.PI) * Math.PI - rot) * 0.025 * f * (1 - spin);
+      // settle facing front; the network settles on a full turn so it always reads left to right
+      const snap = state.shape === "brain" ? Math.PI * 2 : Math.PI;
+      rot += (Math.round(rot / snap) * snap - rot) * 0.025 * f * (1 - spin);
 
       const light = document.documentElement.dataset.theme === "light";
       if (light !== wasLight) {
         wasLight = light;
         palette(light);
-        mat.blending = light ? NormalBlending : AdditiveBlending;
-        mat.needsUpdate = true;
+        for (const m of [mat, ...brain.mats]) {
+          m.blending = light ? NormalBlending : AdditiveBlending;
+          m.needsUpdate = true;
+        }
         uniforms.uLight.value = light ? 1 : 0;
       }
 
       const unit = (VIEW_H / h) * Math.min(w, h) * 0.33 * (small ? 1.05 : 1);
-      points.scale.setScalar(unit * view.scale);
-      points.position.set((view.x * w * VIEW_H) / h, (-view.y * h * VIEW_H) / h, 0);
-      const tilt = state.shape === "galaxy" ? 0.95 : -0.25;
-      points.rotation.set(
-        tilt + mouse.y * 0.4 + Math.sin(time * 0.3) * 0.05,
-        rot + Math.sin(time * 0.35) * 0.3 * (1 - spin) + mouse.x * 0.6,
-        state.shape === "galaxy" ? -0.32 : 0
+      // in Arabic the network is mirrored, so signals flow right to left with the reading
+      const rtl = document.documentElement.dir === "rtl";
+      group.scale.set(unit * view.scale * (rtl ? -1 : 1), unit * view.scale, unit * view.scale);
+      group.position.set((view.x * w * VIEW_H) / h, (-view.y * h * VIEW_H) / h, 0);
+      const [tilt, yaw, roll] = POSE[state.shape] || [-0.25, 0, 0];
+      const kp = reduce ? 1 : 0.04 * f;
+      view.tilt += (tilt - view.tilt) * kp;
+      view.yaw += (yaw - view.yaw) * kp;
+      view.roll += (roll - view.roll) * kp;
+      group.rotation.set(
+        view.tilt + mouse.y * 0.4 + Math.sin(time * 0.3) * 0.05,
+        (view.yaw + rot + Math.sin(time * 0.35) * 0.3 * (1 - spin)) * (rtl ? -1 : 1) + mouse.x * 0.6,
+        view.roll * (rtl ? -1 : 1)
       );
+
+      // the network's own life: connections and signals fade in once the dust has landed
+      const isBrain = current === "brain" && !waiting;
+      const target = isBrain && prog > 0.72 ? 1 : 0;
+      brainOn = reduce ? target : brainOn + (target - brainOn) * (target ? 0.03 : 0.12) * f;
+      brain.lines.visible = brain.signals.visible = brainOn > 0.003;
+      uniforms.uOn.value = brainOn;
+      uniforms.uWave.value = (isBrain ? 1 : 0) * Math.min(1, prog * 1.2) * (reduce ? 0 : 1);
+      uniforms.uWaveX.value = -2.3 + ((time / 4.2) % 1) * 5.6;
 
       uniforms.uProg.value = prog;
       uniforms.uTime.value = time;
@@ -375,6 +565,8 @@ export default function ParticleField() {
       window.removeEventListener("ym:intro-done", onIntro);
       geo.dispose();
       mat.dispose();
+      brain.geos.forEach((g) => g.dispose());
+      brain.mats.forEach((m) => m.dispose());
       renderer.dispose();
     };
   }, []);
