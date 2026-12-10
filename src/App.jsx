@@ -15,6 +15,7 @@ import TrainGame from "./components/TrainGame";
 import { sound } from "./lib/sound";
 import Hero from "./sections/Hero";
 import Statement from "./sections/Statement";
+import Reel from "./sections/Reel";
 import Showcase from "./sections/Showcase";
 import Work from "./sections/Work";
 import About from "./sections/About";
@@ -42,6 +43,7 @@ function Home({ go }) {
       <Hero go={go} />
       <Marquee />
       <Statement />
+      <Reel />
       <Showcase />
       <Attention />
       <Work />
