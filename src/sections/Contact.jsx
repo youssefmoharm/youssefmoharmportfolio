@@ -1,235 +1,118 @@
-import { useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FaPaperPlane, FaCheckCircle } from "react-icons/fa";
-import SectionWrapper from "../components/SectionWrapper";
-import SectionHeading from "../components/SectionHeading";
-import Card from "../components/Card";
-import FormField from "../components/FormField";
+import { useState } from "react";
+import { Fade, Words } from "../components/Reveal";
+import { Arrow } from "../components/Header";
 import { SOCIAL_LINKS } from "../data/portfolioData";
+import { usePrefs } from "../lib/prefs";
 
-const initialValues = { name: "", email: "", message: "" };
+const EMAIL = "youssefmoharm74@gmail.com";
+const TOPICS = ["full", "intern", "freelance", "other"];
 
-const openEmailComposer = (subject, body) => {
-  const recipient = "youssefmoharm74@gmail.com";
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${recipient}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const composeWindow = window.open(gmailUrl, "_blank");
+export default function Contact({ go }) {
+  const { t } = usePrefs();
+  const [topic, setTopic] = useState(TOPICS[0]);
+  const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  if (composeWindow) {
-    composeWindow.opener = null;
-  } else {
-    window.location.assign(mailtoUrl);
-  }
-};
-
-function validate(values) {
-  const errors = {};
-  if (!values.name.trim()) {
-    errors.name = "Please enter your name.";
-  } else if (values.name.trim().length < 2) {
-    errors.name = "Name must be at least 2 characters.";
-  }
-  if (!values.email.trim()) {
-    errors.email = "Please enter your email.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Please enter a valid email address.";
-  }
-  if (!values.message.trim()) {
-    errors.message = "Please write a short message.";
-  }
-  return errors;
-}
-
-export default function Contact() {
-  const formRef = useRef(null);
-  const [values, setValues] = useState(initialValues);
-  const [touched, setTouched] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
-
-  const errors = validate(values);
-  const hasErrors = Object.keys(errors).length > 0;
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setValues((prev) => ({ ...prev, [name]: value }));
-    if (submitError) setSubmitError(null);
-  };
-
-  const handleBlur = (e) => {
-    const { name } = e.target;
-    setTouched((prev) => ({ ...prev, [name]: true }));
-  };
-
-  const handleSubmit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    setTouched({ name: true, email: true, message: true });
-    if (hasErrors) return;
-
-    const emailBody = [
-      `Name: ${values.name}`,
-      `Email: ${values.email}`,
-      "",
-      values.message,
-    ].join("\n");
-
-    const subject = `Portfolio Contact from ${values.name}`;
-    openEmailComposer(subject, emailBody);
+    const subject = `${t(`topic.${topic}`)} · ${form.name || "Hello"}${form.company ? ` (${form.company})` : ""}`;
+    const body = `${form.message}\n\n${form.name}${form.email ? `\n${form.email}` : ""}${form.company ? `\n${form.company}` : ""}`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   return (
-    <SectionWrapper id="contact">
-      <SectionHeading
-        eyebrow="Get In Touch"
-        title="Let's build something"
-        subtitle="Have a role, project, or idea in mind? I'd love to hear about it."
-      />
+    <section id="contact" data-field="wave" data-field-y="0.1" className="relative pb-10 pt-20 md:pt-28">
+      <div className="shell">
+        <Fade className="glass glow-edge rounded-[2rem] p-7 md:p-14">
+          <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
+            <div>
+              <h2 className="font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.15] text-ink">
+                <Words key={t("contact.a")} text={t("contact.a")} />
+                <br />
+                <Words key={t("contact.b")} text={t("contact.b")} wordClass="grad-text" delay={0.2} />
+              </h2>
+              <p className="mt-6 max-w-md font-display text-[17px] leading-relaxed text-ink/80">
+                {t("contact.body")}
+              </p>
+              <span className="mt-10 block h-[2px] w-14 rounded bg-gradient-to-r from-azure to-cyan" aria-hidden />
+              <a href={`mailto:${EMAIL}`} dir="ltr" className="mt-8 block break-all text-start font-display text-[clamp(1.1rem,1.9vw,1.6rem)] text-cyan hover:text-ink">
+                {EMAIL}
+              </a>
+              <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-3 font-display text-[15px]">
+                {SOCIAL_LINKS.filter((s) => s.label !== "Email").map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 text-ink/80 hover:text-ink">
+                      <span className="u-line pb-0.5">{s.label}</span> <Arrow className="h-3 w-3" />
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href="/Youssef-Moharm-resume.pdf" download="Youssef-Moharm-Resume.pdf" className="group inline-flex items-center gap-2 text-ink/80 hover:text-ink">
+                    <span className="u-line pb-0.5">{t("resumePdf")}</span> ↓
+                  </a>
+                </li>
+              </ul>
+            </div>
 
-      <div className="grid md:grid-cols-5 gap-10 items-start">
-        {/* Contact info */}
-        <motion.div
-          initial={{ opacity: 0, x: -24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="md:col-span-2 flex flex-col gap-6"
-        >
-          <p className="text-text-muted leading-relaxed">
-            Whether you're hiring for an AI/ML role, exploring a
-            collaboration, or just want to talk about a project — my inbox is
-            open. I usually reply within a day or two.
-          </p>
-
-          <div className="flex flex-col gap-3">
-            {SOCIAL_LINKS.map((social) => {
-              const Icon = social.icon;
-              return (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target={social.href.startsWith("http") ? "_blank" : undefined}
-                  rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="group flex items-center gap-3 glass rounded-xl2 px-4 py-3 border-white/10 hover:border-accent/40 hover:shadow-glow-accent transition-all duration-300"
-                >
-                  <span className="flex items-center justify-center w-9 h-9 rounded-xl2 bg-white/5 text-accent text-base group-hover:scale-110 transition-transform duration-300">
-                    <Icon />
-                  </span>
-                  <span className="text-sm font-medium text-text-primary">
-                    {social.label}
-                  </span>
-                </a>
-              );
-            })}
+            <form onSubmit={submit} className="space-y-8">
+              <p className="eyebrow">{t("contact.write")}</p>
+              <div className="grid gap-8 sm:grid-cols-2">
+                <label className="block">
+                  <span className="sr-only">{t("contact.name")}</span>
+                  <input className="field" placeholder={t("contact.name")} value={form.name} onChange={set("name")} autoComplete="name" required />
+                </label>
+                <label className="block">
+                  <span className="sr-only">{t("contact.email")}</span>
+                  <input className="field" type="email" placeholder={t("contact.email")} value={form.email} onChange={set("email")} autoComplete="email" />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="sr-only">{t("contact.company")}</span>
+                  <input className="field" placeholder={t("contact.company")} value={form.company} onChange={set("company")} autoComplete="organization" />
+                </label>
+              </div>
+              <fieldset>
+                <legend className="mb-4 font-sans text-[15px] text-ink">{t("contact.about")}</legend>
+                <div className="flex flex-wrap gap-2.5">
+                  {TOPICS.map((x) => (
+                    <button
+                      key={x}
+                      type="button"
+                      onClick={() => setTopic(x)}
+                      aria-pressed={topic === x}
+                      className={`rounded-full border px-5 py-2 font-display text-[13.5px] transition-all duration-300 ${
+                        topic === x ? "border-cyan bg-cyan/10 text-ink" : "border-ink/25 text-ink/75 hover:border-ink/60"
+                      }`}
+                    >
+                      {t(`topic.${x}`)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="block">
+                <span className="sr-only">{t("contact.message")}</span>
+                <textarea className="field min-h-[120px] resize-y" placeholder={t("contact.message")} value={form.message} onChange={set("message")} required />
+              </label>
+              <div>
+                <button type="submit" className="btn-grad w-full justify-center">
+                  {t("contact.send")} <Arrow className="h-4 w-4" />
+                </button>
+                <p className="mt-3 text-center text-[12px] text-ink/40">{t("contact.note")}</p>
+              </div>
+            </form>
           </div>
-        </motion.div>
+        </Fade>
 
-        {/* Form */}
-        <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className="md:col-span-3"
-        >
-          <Card className="p-6 md:p-8" hoverGlow="primary">
-            <AnimatePresence mode="wait">
-              {submitted ? (
-                <motion.div
-                  key="success"
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                  className="flex flex-col items-center justify-center text-center py-10 gap-4"
-                >
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 15, delay: 0.1 }}
-                    className="text-5xl text-accent"
-                  >
-                    <FaCheckCircle />
-                  </motion.div>
-                  <h3 className="text-xl font-bold text-text-primary">
-                    Message sent!
-                  </h3>
-                  <p className="text-text-muted text-sm max-w-sm">
-                    Thanks for reaching out — I'll get back to you as soon as I can.
-                  </p>
-                  <button
-                    onClick={() => setSubmitted(false)}
-                    className="mt-2 text-sm text-accent hover:text-accent/80 transition-colors"
-                  >
-                    Send another message
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="form"
-                  ref={formRef}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  onSubmit={handleSubmit}
-                  className="flex flex-col gap-5"
-                  noValidate
-                >
-                  <FormField
-                    label="Name"
-                    name="name"
-                    value={values.name}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    error={errors.name}
-                    touched={touched.name}
-                    placeholder="Your full name"
-                  />
-                  <FormField
-                    label="Email"
-                    name="email"
-                    type="email"
-                    value={values.email}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    error={errors.email}
-                    touched={touched.email}
-                    placeholder="you@example.com"
-                  />
-                  <FormField
-                    label="Message"
-                    name="message"
-                    as="textarea"
-                    rows={5}
-                    value={values.message}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    error={errors.message}
-                    touched={touched.message}
-                    placeholder="Tell me a bit about the role or project..."
-                  />
-
-                  {submitError && (
-                    <p className="text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded-xl2 px-4 py-3">
-                      {submitError}
-                    </p>
-                  )}
-
-                  <motion.button
-                    type="submit"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl2 bg-gradient-to-r from-primary to-accent px-6 py-3.5 font-semibold text-white shadow-glow-primary hover:shadow-glow-primary-lg transition-shadow duration-300 disabled:opacity-70 disabled:cursor-not-allowed"
-                  >
-                    <FaPaperPlane />
-                    Send Message
-                  </motion.button>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </Card>
-        </motion.div>
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 font-display text-[13px] text-ink/45">
+          <span>© {new Date().getFullYear()} Youssef Moharm</span>
+          <a
+            href="#home"
+            onClick={(e) => (e.preventDefault(), go("home"))}
+            className="hover:text-ink"
+          >
+            {t("footer.top")}
+          </a>
+        </footer>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

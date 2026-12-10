@@ -1,106 +1,60 @@
-import { motion } from "framer-motion";
-import { TbSchool, TbCertificate, TbBriefcase, TbUsers } from "react-icons/tb";
-import SectionWrapper from "../components/SectionWrapper";
-import SectionHeading from "../components/SectionHeading";
-import Card from "../components/Card";
+import { useRef } from "react";
+import { motion, useScroll } from "framer-motion";
+import { Fade, Title } from "../components/Reveal";
 import { EXPERIENCE } from "../data/portfolioData";
-
-const ICONS = {
-  education: TbSchool,
-  training: TbCertificate,
-  work: TbBriefcase,
-  community: TbUsers,
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 28 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+import { EXPERIENCE_AR } from "../data/ar";
+import { usePrefs } from "../lib/prefs";
 
 export default function Experience() {
+  const { t, lang } = usePrefs();
+  const list = EXPERIENCE.map((e, i) => (lang === "ar" ? { ...e, ...EXPERIENCE_AR[i] } : e));
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
+
   return (
-    <SectionWrapper id="experience" className="bg-surface/30">
-      <SectionHeading
-        eyebrow="Background"
-        title="Experience & Education"
-        subtitle="The academic and practical path that shaped how I build AI systems."
-      />
+    <section id="experience" data-field="dust" className="relative py-28 md:py-40">
+      <div className="shell">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.6fr]">
+          <div className="md:sticky md:top-36 md:self-start">
+            <Title top={t("exp.top")} bottom={t("exp.bottom")} />
+            <Fade delay={0.1}>
+              <p className="mt-6 max-w-sm font-display text-[17px] leading-relaxed text-ink/75">
+                {t("exp.sub")}
+              </p>
+            </Fade>
+          </div>
 
-      <div className="relative max-w-3xl mx-auto">
-        {/* Vertical timeline line */}
-        <div className="absolute left-[19px] md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-primary via-accent/60 to-transparent md:-translate-x-1/2" />
-
-        <div className="flex flex-col gap-10">
-          {EXPERIENCE.map((item, index) => {
-            const Icon = ICONS[item.type] || TbBriefcase;
-            const isEven = index % 2 === 0;
-
-            return (
-              <motion.div
-                key={item.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.3 }}
-                variants={itemVariants}
-                transition={{ delay: index * 0.1 }}
-                className={`relative flex items-start gap-6 md:gap-0 ${
-                  isEven ? "md:flex-row" : "md:flex-row-reverse"
-                }`}
-              >
-                {/* Icon node */}
-                <div className="relative z-10 flex-shrink-0 md:absolute md:left-1/2 md:-translate-x-1/2">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-bg border-2 border-primary text-accent shadow-glow-primary">
-                    <Icon className="text-lg" />
-                  </div>
+          <ol ref={ref} className="relative ps-8 md:ps-12">
+            <span aria-hidden className="absolute start-[3px] top-2 bottom-2 w-px bg-ink/10" />
+            <motion.span
+              aria-hidden
+              style={{ scaleY: scrollYProgress }}
+              className="absolute start-[3px] top-2 bottom-2 w-px origin-top bg-gradient-to-b from-violet via-azure to-cyan"
+            />
+            {list.map((e, i) => (
+              <Fade as="li" key={i} delay={0.05 * i} className="relative pb-14 last:pb-0">
+                <span aria-hidden className="absolute -start-8 top-2 h-[7px] w-[7px] rounded-full bg-cyan shadow-[0_0_14px_3px_rgba(34,199,232,0.6)] md:-start-12" />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-display text-[12px] uppercase tracking-[0.22em] text-ink/50 rtl:tracking-normal">
+                  <span className="text-cyan">{t(`kind.${e.type}`)}</span>
+                  <span>{e.period}</span>
+                  <span>{e.location}</span>
                 </div>
-
-                {/* Content card */}
-                <div
-                  className={`flex-1 md:w-[calc(50%-2.5rem)] ${
-                    isEven ? "md:pr-4" : "md:pl-4 md:ml-auto"
-                  }`}
-                >
-                  <Card
-                    hoverGlow={isEven ? "primary" : "accent"}
-                    className="p-6"
-                  >
-                    <span className="inline-block font-mono text-xs text-accent mb-2 tracking-wide">
-                      {item.period}
-                    </span>
-                    <h3 className="text-lg font-bold text-text-primary mb-1">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm text-primary-light font-medium mb-1">
-                      {item.org}
-                    </p>
-                    <p className="text-xs text-text-muted mb-3">
-                      {item.location}
-                    </p>
-                    <p className="text-sm text-text-muted leading-relaxed mb-3">
-                      {item.description}
-                    </p>
-                    <ul className="space-y-1.5">
-                      {item.points.map((point) => (
-                        <li
-                          key={point}
-                          className="flex items-start gap-2 text-sm text-text-muted"
-                        >
-                          <span className="mt-1.5 w-1 h-1 rounded-full bg-primary flex-shrink-0" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Card>
-                </div>
-              </motion.div>
-            );
-          })}
+                <h3 className="mt-3 font-display text-[clamp(1.35rem,2.2vw,1.8rem)] font-semibold leading-tight text-ink">{e.title}</h3>
+                <p className="mt-1 font-display text-[16px] text-ink/70">{e.org}</p>
+                <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink/65">{e.description}</p>
+                <ul className="mt-4 max-w-2xl space-y-2">
+                  {e.points.map((p) => (
+                    <li key={p} className="flex gap-3 text-[14px] leading-relaxed text-ink/55">
+                      <span className="mt-[9px] h-px w-3 shrink-0 bg-cyan/60" aria-hidden />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </Fade>
+            ))}
+          </ol>
         </div>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }
