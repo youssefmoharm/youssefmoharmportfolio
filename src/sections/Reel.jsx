@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { usePrefs } from "../lib/prefs";
+
+/*
+ * Showreel: a glowing video card pinned in the middle of the screen that grows
+ * from a small card to nearly full width as you scroll. It waits on a poster
+ * with a big play button; once playing it loops, with a small control bar.
+ */
+export default function Reel() {
+  const { t } = usePrefs();
+  const wrap = useRef(null);
+  const video = useRef(null);
+  const reduce = useReducedMotion();
+  const [started, setStarted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [prog, setProg] = useState(0);
+  const [small, setSmall] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+
+  useEffect(() => {
+    const onResize = () => setSmall(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: wrap, offset: ["start end", "end end"] });
+  const scale = useTransform(scrollYProgress, [0.15, 0.75], small || reduce ? [1, 1] : [0.52, 1]);
+  const y = useTransform(scrollYProgress, [0.15, 0.75], small || reduce ? [0, 0] : [60, 0]);
+  const glow = useTransform(scrollYProgress, [0.2, 0.75], [0.25, 0.8]);
+
+  // pause when it scrolls out of view
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && !v.paused) v.pause();
+    }, { threshold: 0.15 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  const toggle = () => {
+    const v = video.current;
+    if (!v) return;
+    if (v.paused) {
+      setStarted(true);
+      v.play().catch(() => {});
+    } else v.pause();
+  };
+
+  const seek = (e) => {
+    const v = video.current;
+    if (!v || !v.duration) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    let k = (e.clientX - r.left) / r.width;
+    if (document.documentElement.dir === "rtl") k = 1 - k;
+    v.currentTime = Math.min(Math.max(k, 0), 1) * v.duration;
+    setProg(k);
+  };
+
+  const full = () => {
+    const v = video.current;
+    if (!v) return;
+    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  };
+
+  return (
+    <section ref={wrap} id="reel" data-field="dust" aria-label={t("reel.label")} className="relative md:h-[190vh]">
+      <div className="flex items-center justify-center px-[4vw] py-16 md:sticky md:top-0 md:h-[100svh] md:py-0">
+        <motion.div style={{ scale, y }} className="relative w-full max-w-[1320px] origin-center will-change-transform">
+          {/* rim light behind the card */}
+          <motion.div
+            aria-hidden
+            style={{ opacity: glow }}
+            className="pointer-events-none absolute -inset-6 rounded-[44px] bg-[radial-gradient(ellipse_at_center,rgba(56,130,255,0.35),rgba(139,92,246,0.18)_45%,transparent_70%)] blur-2xl"
+          />
+          <div className="group relative aspect-video overflow-hidden rounded-[22px] bg-night shadow-[0_0_0_1px_rgba(120,170,255,0.28),0_0_50px_rgba(56,140,255,0.28),0_40px_100px_rgba(0,0,0,0.55)] md:rounded-[30px]">
+            <video
+              ref={video}
+              className="absolute inset-0 h-full w-full object-cover"
+              poster={small ? "/reel/poster-720.webp" : "/reel/poster.webp"}
+              src={small ? "/reel/reel-720.mp4" : "/reel/reel-1080.mp4"}
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              aria-label={t("reel.alt")}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onTimeUpdate={(e) => setProg(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
+              onClick={toggle}
+            />
+
+            {/* poster overlay with the big play button */}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={t("reel.play")}
+              className={`absolute inset-0 grid place-items-center bg-night/25 transition-opacity duration-500 ${
+                started ? "pointer-events-none opacity-0" : "opacity-100"
+              }`}
+            >
+              <span className="relative grid h-20 w-20 place-items-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md transition-transform duration-300 group-hover:scale-110 md:h-28 md:w-28">
+                <span className="absolute inset-0 animate-ping rounded-full border border-cyan/30 [animation-duration:2.4s]" />
+                <svg viewBox="0 0 24 24" className="ms-1 h-7 w-7 fill-white md:h-9 md:w-9" aria-hidden>
+                  <polygon points="6,3 20,12 6,21" />
+                </svg>
+              </span>
+            </button>
+
+            {/* label */}
+            <div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-full bg-night/50 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.3em] md:text-[11px] text-ink/80 backdrop-blur-md rtl:tracking-normal md:start-7 md:top-7">
+              <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-cyan" : "bg-ink/50"}`} />
+              {t("reel.label")}
+            </div>
+
+            {/* control bar */}
+            <div
+              className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl bg-night/55 px-2 py-1.5 md:gap-4 md:rounded-2xl md:px-3 md:py-2.5 backdrop-blur-md transition-all duration-500 md:inset-x-7 md:bottom-7 ${
+                !started
+                  ? "pointer-events-none translate-y-3 opacity-0"
+                  : playing
+                    ? "opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100"
+                    : "opacity-100"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? t("reel.pause") : t("reel.resume")}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 md:h-10 md:w-10 transition hover:bg-white/20"
+              >
+                {playing ? (
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-white" aria-hidden>
+                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                    <rect x="14" y="4" width="4" height="16" rx="1" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="ms-0.5 h-4 w-4 fill-white" aria-hidden>
+                    <polygon points="6,3 20,12 6,21" />
+                  </svg>
+                )}
+              </button>
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label={t("reel.seek")}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(prog * 100)}
+                onClick={seek}
+                onKeyDown={(e) => {
+                  const v = video.current;
+                  if (!v || !v.duration) return;
+                  if (e.key === "ArrowRight") v.currentTime = Math.min(v.duration, v.currentTime + 2);
+                  if (e.key === "ArrowLeft") v.currentTime = Math.max(0, v.currentTime - 2);
+                }}
+                className="relative h-6 flex-1 cursor-pointer"
+              >
+                <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/15" />
+                <div
+                  className="absolute start-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-violet via-azure to-cyan"
+                  style={{ width: `${prog * 100}%` }}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={full}
+                aria-label={t("reel.full")}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 md:h-10 md:w-10 transition hover:bg-white/20"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 stroke-white" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
