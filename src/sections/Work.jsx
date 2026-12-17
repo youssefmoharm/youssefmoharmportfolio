@@ -93,7 +93,7 @@ function Row({ field, top, bottom, text, stat, tech, visual, flip = false, child
   );
 }
 
-const MORE = ["fraud-detection", "medical-diagnosis", "smart-city", "image-enhancer", "image-enhancement-web", "computer-network"];
+const MORE = ["cyrkil-voice", "refuel-reach", "fraud-detection", "medical-diagnosis", "smart-city", "image-enhancer", "image-enhancement-web", "computer-network"];
 
 function Carousel() {
   const { t, lang, dir: textDir } = usePrefs();
@@ -143,14 +143,11 @@ function Carousel() {
         {MORE.map((id, i) => {
           const p = loc(byId(id), lang);
           const hasCase = !!caseById(id);
-          const Card = hasCase ? Link : "a";
-          const cardProps = hasCase ? { to: `/work/${id}` } : { href: p.github, target: "_blank", rel: "noopener noreferrer" };
+          const Main = hasCase ? Link : "a";
+          const mainProps = hasCase ? { to: `/work/${id}` } : { href: p.github, target: "_blank", rel: "noopener noreferrer" };
           return (
             <Fade as="li" key={id} delay={i * 0.06} className="w-[82vw] max-w-[400px] shrink-0 snap-start">
-              <Card
-                {...cardProps}
-                className="glass group flex h-full flex-col overflow-hidden rounded-3xl transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-cyan/40"
-              >
+              <div className="glass group relative flex h-full flex-col overflow-hidden rounded-3xl transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-cyan/40">
                 <div className="overflow-hidden">
                   <img
                     src={`/project-covers/${id}.svg`}
@@ -170,11 +167,26 @@ function Carousel() {
                       </li>
                     ))}
                   </ul>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-6 font-display text-[14px] text-ink/80 group-hover:text-cyan">
-                    {hasCase ? t("work.case") : t("work.github")} <Arrow className="h-3 w-3" />
-                  </span>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-6 font-display text-[14px]">
+                    <Main
+                      {...mainProps}
+                      className="inline-flex items-center gap-2 text-ink/80 after:absolute after:inset-0 after:content-[''] group-hover:text-cyan"
+                    >
+                      {hasCase ? t("work.case") : t("work.github")} <Arrow className="h-3 w-3" />
+                    </Main>
+                    {p.demo && (
+                      <a
+                        href={p.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative z-10 inline-flex items-center gap-2 rounded-full border border-cyan/40 px-3 py-1 text-[13px] text-cyan transition hover:bg-cyan/10"
+                      >
+                        {t("work.demo")} <Arrow className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </Card>
+              </div>
             </Fade>
           );
         })}
@@ -202,7 +214,7 @@ export default function Work() {
           stat={t("work.sql.stat")}
           visual={<Frame src="/project-covers/text-to-sql-platform.svg" alt="Architecture diagram of the multi-tenant text-to-SQL platform" url="text-to-sql · architecture" />}
         >
-          <Links project={sql} />
+          <Links project={sql} live={sql.demo} />
         </Row>
 
         <Row

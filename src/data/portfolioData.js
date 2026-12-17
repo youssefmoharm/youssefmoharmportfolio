@@ -112,7 +112,7 @@ export const PROJECTS = [
     impact:
       "Provides a structured comparison of supervised classifiers for an imbalanced fraud-detection task.",
     github: "https://github.com/youssefmoharm/Credit-card-fraud-detector-",
-    demo: null,
+    demo: "https://credit-card-fraud-detector-zeta.vercel.app",
     accent: "accent",
   },
   {
@@ -130,8 +130,44 @@ export const PROJECTS = [
     impact:
       "A no-code medical image processing tool accessible directly in the browser without any installation.",
     github: "https://github.com/youssefmoharm/image-enhancer",
-    demo: null,
+    demo: "https://image-enhancer-ten-kappa.vercel.app",
     accent: "primary",
+  },
+  {
+    id: "cyrkil-voice",
+    discipline: "Speech AI · Real-time",
+    title: "CYRKIL Live Voice Translation",
+    description:
+      "Real-time translated video calls between two phones. Each person speaks Egyptian Arabic, English or French, and the other hears them translated in a natural voice about 1.5 seconds later, with live captions on both sides.",
+    highlights: [
+      "Speech recognition, LLM translation, an internal reviewer and streamed neural voice run in both directions at once",
+      "Translates into Egyptian Arabic rather than MSA, and protects numbers, prices, names and addresses before speaking",
+      "Cut median end-to-end latency from about 3.4 s to 1.2–1.5 s with warm connections, model fallbacks and streamed audio",
+    ],
+    tech: ["TypeScript", "React", "WebRTC", "Fastify", "Azure Speech", "Groq", "Gemini"],
+    impact:
+      "Median latency of 1.47 s for Egyptian Arabic to English and 1.18 s for English to Egyptian Arabic, measured on a real two-phone call.",
+    github: "https://github.com/youssefmoharm/cyrkil-live-voice-translation",
+    demo: "https://cyrkil-live-voice-translation-production-0bc335ed.up.railway.app/",
+    accent: "primary",
+  },
+  {
+    id: "refuel-reach",
+    discipline: "Reinforcement Learning",
+    title: "FuelQuest: RL with Limited Fuel",
+    description:
+      "A team project comparing Value Iteration, Q-learning and REINFORCE in a stochastic 8×8 grid world, where the agent must reach the goal, avoid hazards and decide when a detour to refuel is worth it. Includes a browser demo of the planning agent.",
+    highlights: [
+      "Implemented the Q-learning and REINFORCE (policy gradient with baseline) agents and their training logs",
+      "All methods share one environment, reward scheme, seeds and held-out evaluation protocol",
+      "Browser demo replays the 41 Value Iteration sweeps and simulates 500 runs per agent",
+    ],
+    tech: ["Python", "NumPy", "Reinforcement Learning", "Q-learning", "REINFORCE", "JavaScript"],
+    impact:
+      "On held-out seeds, Value Iteration reaches a 91% success rate, REINFORCE 78.8% and Q-learning 75.6% after 20,000 episodes, against 0% for a random driver.",
+    github: "https://github.com/youssefmoharm/Refuel-Reach",
+    demo: "https://refuel-reach.vercel.app",
+    accent: "accent",
   },
   // ── Algorithms ────────────────────────────────────────────
   {
@@ -168,7 +204,7 @@ export const PROJECTS = [
     impact:
       "A working classical AI knowledge engineering system validated through rigorous testing with a usable web interface.",
     github: "https://github.com/youssefmoharm/medical-diagnosis-knowledge-base-system-",
-    demo: null,
+    demo: "https://medtriage-eta.vercel.app",
     accent: "primary",
   },
   {
@@ -186,7 +222,7 @@ export const PROJECTS = [
     impact:
       "Combines permission-aware database querying and document retrieval with traceable answers in one API.",
     github: "https://github.com/youssefmoharm/iti-text-to-sql-platform",
-    demo: null,
+    demo: "https://iti-text-to-sql-platform.vercel.app",
     accent: "accent",
   },
   {
