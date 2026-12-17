@@ -138,8 +138,8 @@ export const STRINGS = {
     "work.news.top": "Language",
     "work.news.bottom": "understanding",
     "work.news.text":
-      "Fake-news detection that fuses RoBERTa embeddings with eight handcrafted style features through a learned gate. On the 72,134-article WELFake benchmark the RoBERTa baseline reaches 0.9733 F1, and the gated hybrid lifts real-news recall from 0.97 to 0.99.",
-    "work.news.stat": "Real-news recall 0.97 → 0.99",
+      "Fake-news detection that explains itself. WELFake cleaned from 72,134 to 53,097 articles so no test article leaks into training, then TF-IDF word pairs plus eight style features in a model small enough to run in your browser. A RoBERTa + style gated-fusion hybrid is built and waiting for its GPU run.",
+    "work.news.stat": "95.9% accuracy on 7,965 held-out articles",
     "work.prod.top": "Products",
     "work.prod.bottom": "shipped",
     "work.prod.text":
@@ -157,6 +157,7 @@ export const STRINGS = {
     "work.demo": "Live demo",
     "work.diagram": "Diagram of {name}",
     "work.screenshot": "Screenshot of {name}",
+    "work.preview": "Preview image of {name}",
 
     "about.top": "A bit about",
     "about.bottom": "how I got here",
@@ -390,8 +391,8 @@ export const STRINGS = {
     "work.news.top": "فهم",
     "work.news.bottom": "اللغة",
     "work.news.text":
-      "كشف الأخبار الزائفة بدمج تمثيلات RoBERTa مع ثماني سمات أسلوبية مصممة يدويًا عبر بوابة متعلَّمة. على معيار WELFake الذي يضم 72,134 مقالًا يحقق نموذج RoBERTa الأساسي F1 بقيمة 0.9733، ويرفع النموذج الهجين استرجاع الأخبار الحقيقية من 0.97 إلى 0.99.",
-    "work.news.stat": "استرجاع الأخبار الحقيقية 0.97 ← 0.99",
+      "كشف للأخبار الزائفة يشرح قراره. نُظّفت بيانات WELFake من 72,134 إلى 53,097 مقالًا حتى لا يتسرب أي مقال اختبار إلى التدريب، ثم نموذج يجمع أزواج الكلمات بـ TF-IDF مع ثماني سمات أسلوبية وصغير بما يكفي ليعمل داخل متصفحك. ونموذج هجين يجمع RoBERTa والسمات الأسلوبية عبر بوابة جاهز وينتظر تدريبه على GPU.",
+    "work.news.stat": "دقة 95.9% على 7,965 مقالًا للاختبار",
     "work.prod.top": "منتجات",
     "work.prod.bottom": "مُطلقة",
     "work.prod.text":
@@ -409,6 +410,7 @@ export const STRINGS = {
     "work.demo": "عرض حي",
     "work.diagram": "مخطط {name}",
     "work.screenshot": "لقطة شاشة من {name}",
+    "work.preview": "صورة معاينة لمشروع {name}",
 
     "about.top": "قليلًا عن",
     "about.bottom": "كيف وصلت إلى هنا",
