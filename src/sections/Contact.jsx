@@ -3,6 +3,7 @@ import { Fade, Words } from "../components/Reveal";
 import { Arrow } from "../components/Header";
 import { SOCIAL_LINKS } from "../data/portfolioData";
 import { usePrefs } from "../lib/prefs";
+import QuickContact from "../components/QuickContact";
 
 const EMAIL = "youssefmoharm74@gmail.com";
 const TOPICS = ["full", "intern", "freelance", "other"];
@@ -102,8 +103,9 @@ export default function Contact({ go }) {
           </div>
         </Fade>
 
-        <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 font-display text-[13px] text-ink/45">
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 font-display text-[13px] text-ink/45">
           <span>© {new Date().getFullYear()} Youssef Moharm</span>
+          <QuickContact compact />
           <a
             href="#home"
             onClick={(e) => (e.preventDefault(), go("home"))}
