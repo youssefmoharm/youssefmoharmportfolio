@@ -154,6 +154,7 @@ export const STRINGS = {
     "work.prev": "Previous projects",
     "work.next": "Next projects",
     "work.github": "View on GitHub",
+    "work.demo": "Live demo",
     "work.diagram": "Diagram of {name}",
 
     "about.top": "A bit about",
@@ -404,6 +405,7 @@ export const STRINGS = {
     "work.prev": "المشاريع السابقة",
     "work.next": "المشاريع التالية",
     "work.github": "عرض على GitHub",
+    "work.demo": "عرض حي",
     "work.diagram": "مخطط {name}",
 
     "about.top": "قليلًا عن",

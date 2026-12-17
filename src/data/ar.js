@@ -1,6 +1,18 @@
 /* Arabic versions of the longer portfolio content, keyed like portfolioData. */
 
 export const PROJECTS_AR = {
+  "cyrkil-voice": {
+    discipline: "ذكاء صوتي · لحظي",
+    title: "CYRKIL للترجمة الصوتية الفورية",
+    description:
+      "مكالمات فيديو مترجمة لحظيًا بين هاتفين. كل شخص يتكلم بالعامية المصرية أو الإنجليزية أو الفرنسية، والطرف الآخر يسمعه مترجمًا بصوت طبيعي بعد نحو ثانية ونصف، مع ترجمة نصية مباشرة على الشاشتين.",
+  },
+  "refuel-reach": {
+    discipline: "التعلّم المعزّز",
+    title: "FuelQuest: تعلّم معزّز بوقود محدود",
+    description:
+      "مشروع جماعي يقارن Value Iteration وQ-learning وREINFORCE في عالم شبكي عشوائي 8×8، حيث يجب أن يصل الوكيل للهدف ويتجنب المخاطر ويقرر متى يستحق الأمر الانحراف للتزوّد بالوقود. يتضمن عرضًا حيًا في المتصفح.",
+  },
   misinformation: {
     discipline: "معالجة اللغة · بحث",
     title: "كشف التضليل في المقالات الإخبارية",

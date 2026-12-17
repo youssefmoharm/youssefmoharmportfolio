@@ -1,6 +1,7 @@
 import { Fade, Title } from "../components/Reveal";
 import { Arrow } from "../components/Header";
 import { CASES, caseById } from "../data/cases";
+import { PROJECTS } from "../data/portfolioData";
 import { usePrefs, pick } from "../lib/prefs";
 import { Link } from "../lib/router";
 import { useMeta } from "../lib/meta";
@@ -22,6 +23,7 @@ export default function CaseStudy({ id }) {
   if (!c) return <NotFound />;
   const idx = CASES.indexOf(c);
   const next = CASES[(idx + 1) % CASES.length];
+  const demo = PROJECTS.find((p) => p.id === c.id)?.demo;
   const title = pick(c.title, lang).split(" ");
   const half = Math.ceil(title.length / 2);
 
@@ -36,7 +38,12 @@ export default function CaseStudy({ id }) {
         <Fade delay={0.15}>
           <p className="mt-8 max-w-3xl font-display text-[clamp(1.05rem,1.6vw,1.3rem)] leading-[1.75] text-ink/85">{pick(c.summary, lang)}</p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <a href={c.github} target="_blank" rel="noopener noreferrer" className="btn-grad group">
+            {demo && (
+              <a href={demo} target="_blank" rel="noopener noreferrer" className="btn-grad group">
+                {t("work.demo")} <Arrow className="h-4 w-4" />
+              </a>
+            )}
+            <a href={c.github} target="_blank" rel="noopener noreferrer" className={demo ? "btn-ghost group" : "btn-grad group"}>
               {t("work.source")} <Arrow className="h-4 w-4" />
             </a>
           </div>
