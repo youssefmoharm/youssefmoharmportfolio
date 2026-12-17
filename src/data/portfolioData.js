@@ -99,6 +99,7 @@ export const PROJECTS = [
   },
   {
     id: "fraud-detection",
+    shot: "/project-shots/fraud-detection.webp",
     discipline: "Machine Learning",
     title: "Credit Card Fraud Detection",
     description:
@@ -117,6 +118,7 @@ export const PROJECTS = [
   },
   {
     id: "image-enhancer",
+    shot: "/project-shots/image-enhancer.webp",
     discipline: "Computer Vision",
     title: "Medical Image Enhancer",
     description:
@@ -135,13 +137,14 @@ export const PROJECTS = [
   },
   {
     id: "cyrkil-voice",
+    shot: "/project-shots/cyrkil-voice.webp",
     discipline: "Speech AI · Real-time",
     title: "CYRKIL Live Voice Translation",
     description:
-      "Real-time translated video calls between two phones. Each person speaks Egyptian Arabic, English or French, and the other hears them translated in a natural voice about 1.5 seconds later, with live captions on both sides.",
+      "Real-time translated video calls between two phones. Each person speaks Arabic (Egyptian, Gulf, Levantine or Moroccan), English or French, and the other hears them translated in a natural voice about 1.5 seconds later, with live captions on both sides.",
     highlights: [
       "Speech recognition, LLM translation, an internal reviewer and streamed neural voice run in both directions at once",
-      "Translates into Egyptian Arabic rather than MSA, and protects numbers, prices, names and addresses before speaking",
+      "Translates into spoken Arabic dialects rather than MSA, and protects numbers, prices, names and addresses before speaking",
       "Cut median end-to-end latency from about 3.4 s to 1.2–1.5 s with warm connections, model fallbacks and streamed audio",
     ],
     tech: ["TypeScript", "React", "WebRTC", "Fastify", "Azure Speech", "Groq", "Gemini"],
@@ -153,20 +156,21 @@ export const PROJECTS = [
   },
   {
     id: "refuel-reach",
+    shot: "/project-shots/refuel-reach.webp",
     discipline: "Reinforcement Learning",
     title: "FuelQuest: RL with Limited Fuel",
     description:
-      "A team project comparing Value Iteration, Q-learning and REINFORCE in a stochastic 8×8 grid world, where the agent must reach the goal, avoid hazards and decide when a detour to refuel is worth it. Includes a browser demo of the planning agent.",
+      "A team project comparing Value Iteration, Q-learning and REINFORCE in a stochastic 8×8 grid world, where the agent must reach the goal, avoid hazards and decide when a detour to refuel is worth it.",
     highlights: [
       "Implemented the Q-learning and REINFORCE (policy gradient with baseline) agents and their training logs",
       "All methods share one environment, reward scheme, seeds and held-out evaluation protocol",
-      "Browser demo replays the 41 Value Iteration sweeps and simulates 500 runs per agent",
+      "Tuned hyperparameters on validation seeds and reported mean and spread across 5 training seeds",
     ],
-    tech: ["Python", "NumPy", "Reinforcement Learning", "Q-learning", "REINFORCE", "JavaScript"],
+    tech: ["Python", "NumPy", "Reinforcement Learning", "Q-learning", "REINFORCE", "Pygame"],
     impact:
       "On held-out seeds, Value Iteration reaches a 91% success rate, REINFORCE 78.8% and Q-learning 75.6% after 20,000 episodes, against 0% for a random driver.",
     github: "https://github.com/youssefmoharm/Refuel-Reach",
-    demo: "https://refuel-reach.vercel.app",
+    demo: null,
     accent: "accent",
   },
   // ── Algorithms ────────────────────────────────────────────
@@ -191,6 +195,7 @@ export const PROJECTS = [
   // ── Knowledge-Based / Expert Systems ──────────────────────
   {
     id: "medical-diagnosis",
+    shot: "/project-shots/medical-diagnosis.webp",
     discipline: "Expert Systems",
     title: "Medical Diagnosis Knowledge Base System",
     description:
@@ -209,6 +214,7 @@ export const PROJECTS = [
   },
   {
     id: "text-to-sql-platform",
+    shot: "/project-shots/text-to-sql-platform.webp",
     discipline: "LLM Systems · Backend",
     title: "Multi-Tenant Text-to-SQL Platform",
     description:
@@ -227,6 +233,7 @@ export const PROJECTS = [
   },
   {
     id: "nerve",
+    shot: "/project-shots/nerve.webp",
     discipline: "Full-stack · E-commerce",
     title: "NERVE",
     description:
@@ -247,6 +254,7 @@ export const PROJECTS = [
   },
   {
     id: "examly",
+    shot: "/project-shots/examly.webp",
     discipline: "EdTech · Product",
     title: "Examly",
     description:

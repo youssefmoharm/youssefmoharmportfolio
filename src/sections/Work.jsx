@@ -150,8 +150,8 @@ function Carousel() {
               <div className="glass group relative flex h-full flex-col overflow-hidden rounded-3xl transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-cyan/40">
                 <div className="overflow-hidden">
                   <img
-                    src={`/project-covers/${id}.svg`}
-                    alt={t("work.diagram", { name: p.title })}
+                    src={p.shot || `/project-covers/${id}.svg`}
+                    alt={p.shot ? t("work.screenshot", { name: p.title }) : t("work.diagram", { name: p.title })}
                     loading="lazy"
                     className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
@@ -212,7 +212,7 @@ export default function Work() {
           text={t("work.sql.text")}
           tech={["FastAPI", "PostgreSQL", "SQLGlot", "pgvector", "SQLAlchemy", "Docker"]}
           stat={t("work.sql.stat")}
-          visual={<Frame src="/project-covers/text-to-sql-platform.svg" alt="Architecture diagram of the multi-tenant text-to-SQL platform" url="text-to-sql · architecture" />}
+          visual={<Frame src={sql.shot} alt="The live text-to-SQL workbench answering a question with the SQL it ran" url="iti-text-to-sql-platform.vercel.app" />}
         >
           <Links project={sql} live={sql.demo} />
         </Row>
@@ -238,8 +238,8 @@ export default function Work() {
           stat={t("work.prod.stat")}
           visual={
             <div className="relative pb-16 md:pb-24">
-              <Frame src={examly.cover} alt={examly.coverAlt} url="examly.site" className="w-[88%]" />
-              <Frame src={nerve.cover} alt={nerve.coverAlt} url="nerveey.shop" className="absolute bottom-0 end-0 w-[62%]" />
+              <Frame src={examly.shot} alt="Examly home page" url="examly.site" className="w-[88%]" />
+              <Frame src={nerve.shot} alt="NERVE store collections" url="nerveey.shop" className="absolute bottom-0 end-0 w-[62%]" />
             </div>
           }
         >
