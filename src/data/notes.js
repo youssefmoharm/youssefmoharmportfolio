@@ -51,14 +51,14 @@ export const NOTES = [
     tags: ["NLP", "Research"],
     title: { en: "Eight numbers and a transformer", ar: "ثمانية أرقام ومحوّل" },
     excerpt: {
-      en: "What a handful of style features added to RoBERTa in our misinformation project, and why we let a gate decide how much to trust them.",
-      ar: "ما الذي أضافته بضع سمات أسلوبية إلى RoBERTa في مشروعنا لكشف التضليل، ولماذا تركنا لبوابة أن تقرر مقدار الثقة بها.",
+      en: "How far eight style features get you in fake-news detection, why a gate decides how much RoBERTa should trust them, and why I dropped a number I couldn’t reproduce.",
+      ar: "إلى أي مدى تصل ثماني سمات أسلوبية في كشف الأخبار الزائفة، ولماذا تقرر بوابة مقدار ثقة RoBERTa بها، ولماذا حذفت رقمًا لم أستطع إعادة إنتاجه.",
     },
     body: [
       {
         t: "p",
-        en: "A fine-tuned RoBERTa already scores 0.9733 F1 on WELFake. There is not much accuracy left to win, so the question for our NLP final project became narrower: can explicit style signals fix the specific mistakes the transformer makes?",
-        ar: "يحقق RoBERTa المضبوط بالفعل F1 بقيمة 0.9733 على WELFake. لم يتبقَّ الكثير لتحسينه في الدقة، فصار سؤال مشروعنا النهائي في معالجة اللغة أضيق: هل تستطيع الإشارات الأسلوبية الصريحة إصلاح الأخطاء المحددة التي يرتكبها المحوّل؟",
+        en: "Our NLP course report quoted 0.9733 F1 for a fine-tuned RoBERTa on WELFake. When I rebuilt the project I couldn’t reproduce it: that run used a 5,000-article sample with no de-duplication, and its test split was never saved. So I started again from a clean split and asked a plainer question: how much do explicit style signals actually carry?",
+        ar: "ذكر تقرير مقرر معالجة اللغة رقم 0.9733 كـ F1 لنموذج RoBERTa مضبوط على WELFake. عندما أعدت بناء المشروع لم أستطع إعادة إنتاجه: تلك التجربة استخدمت عينة من 5,000 مقال دون حذف التكرارات، ولم تُحفظ بيانات اختبارها. فبدأت من تقسيم نظيف وسألت سؤالًا أبسط: ما الذي تحمله الإشارات الأسلوبية الصريحة فعلًا؟",
       },
       { t: "h", en: "Concatenation drowns them out", ar: "الدمج المباشر يُغرقها" },
       {
@@ -69,8 +69,8 @@ export const NOTES = [
       { t: "code", en: "g = σ(W [s ; l])\nz = g ⊙ s + (1 − g) ⊙ l" },
       {
         t: "p",
-        en: "The result was not a higher headline number but a better error profile: recall on real news went from 0.97 to 0.99, so fewer legitimate articles were flagged as fake. For a tool people might rely on, that is the error that matters.",
-        ar: "لم تكن النتيجة رقمًا أعلى في العنوان، بل نمط أخطاء أفضل: ارتفع الاسترجاع على الأخبار الحقيقية من 0.97 إلى 0.99، فقلّ عدد المقالات الحقيقية المصنّفة كزائفة. وفي أداة قد يعتمد عليها الناس، هذا هو الخطأ الذي يهم.",
+        en: "On 7,965 held-out articles, the eight style numbers alone reach 0.810 accuracy. Add TF-IDF word pairs and a logistic regression reaches 0.959 accuracy and 0.955 macro F1, small enough to run in the browser. The gated RoBERTa hybrid is built and tested, but it has no number until its GPU run finishes.",
+        ar: "على 7,965 مقالًا للاختبار، تصل السمات الأسلوبية الثماني وحدها إلى دقة 0.810. وبإضافة أزواج الكلمات عبر TF-IDF يصل انحدار لوجستي إلى دقة 0.959 و F1 كلي 0.955، وهو صغير بما يكفي ليعمل داخل المتصفح. النموذج الهجين مع RoBERTa مبني ومختبَر، لكن لن يكون له رقم حتى ينتهي تدريبه على GPU.",
       },
       {
         t: "p",

@@ -88,8 +88,8 @@ export const CASES = [
     role: { en: "NLP final project, team of students", ar: "مشروع نهائي لمقرر معالجة اللغة، ضمن فريق" },
     title: { en: "Detecting misinformation in news", ar: "كشف التضليل في الأخبار" },
     summary: {
-      en: "A hybrid classifier that lets a learned gate decide, per article and per dimension, how much to trust RoBERTa’s reading of the text versus eight explicit style signals.",
-      ar: "مصنّف هجين يترك لبوابة متعلَّمة أن تقرر، لكل مقال ولكل بُعد، مقدار الثقة في قراءة RoBERTa للنص مقابل ثماني إشارات أسلوبية صريحة.",
+      en: "A fake-news classifier that shows its working: a clean WELFake split, eight explicit style signals next to TF-IDF wording, a live in-browser demo, and a RoBERTa gated-fusion hybrid ready to train.",
+      ar: "مصنّف للأخبار الزائفة يُظهر طريقة تفكيره: تقسيم نظيف لبيانات WELFake، وثماني إشارات أسلوبية صريحة بجانب كلمات النص عبر TF-IDF، وعرض حي يعمل داخل المتصفح، ونموذج هجين يجمع RoBERTa عبر بوابة جاهز للتدريب.",
     },
     problem: {
       en: [
@@ -105,15 +105,15 @@ export const CASES = [
       {
         h: { en: "Clean WELFake", ar: "تنظيف WELFake" },
         p: {
-          en: "72,134 labelled articles from Kaggle, McIntire, Reuters and BuzzFeed Political, close to balanced: 48.6% real and 51.4% fake.",
-          ar: "72,134 مقالًا موسومًا من Kaggle وMcIntire وReuters وBuzzFeed Political، بتوازن تقريبي: 48.6% حقيقية و51.4% زائفة.",
+          en: "WELFake merges Kaggle, McIntire, Reuters and BuzzFeed Political. Wire datelines, scraping leftovers and thousands of duplicates let a model score well for the wrong reasons, so they are stripped and de-duplicated before splitting: 72,134 rows become 53,097, split 70/15/15.",
+          ar: "تجمع WELFake بيانات Kaggle وMcIntire وReuters وBuzzFeed Political. سطور وكالات الأنباء وبقايا الجمع الآلي وآلاف المقالات المكررة تجعل النموذج يحقق درجات عالية لأسباب خاطئة، لذا أُزيلت وحُذفت التكرارات قبل التقسيم: من 72,134 صفًا إلى 53,097، مقسمة 70/15/15.",
         },
       },
       {
-        h: { en: "RoBERTa baseline", ar: "نموذج RoBERTa الأساسي" },
+        h: { en: "TF-IDF + style model", ar: "نموذج TF-IDF مع السمات الأسلوبية" },
         p: {
-          en: "Fine-tuned roberta-base with a linear head on the [CLS] embedding, as the number to beat.",
-          ar: "ضبط roberta-base مع طبقة خطية فوق تمثيل [CLS]، ليكون الرقم الذي نسعى لتجاوزه.",
+          en: "30,000 one- and two-word phrases weighted by TF-IDF, plus the style features, into a logistic regression. Being linear, every word’s push on the score can be shown, and the weights are exported to JavaScript so the demo runs in the browser.",
+          ar: "30,000 عبارة من كلمة أو كلمتين موزونة بـ TF-IDF، مع السمات الأسلوبية، في انحدار لوجستي. ولأنه خطي يمكن عرض أثر كل كلمة على النتيجة، وتُصدَّر أوزانه إلى JavaScript ليعمل العرض داخل المتصفح.",
         },
       },
       {
@@ -133,30 +133,30 @@ export const CASES = [
       {
         h: { en: "Error analysis", ar: "تحليل الأخطاء" },
         p: {
-          en: "Confusion matrices and per-class comparison against the baseline, written up as a full research report.",
-          ar: "مصفوفات الالتباس ومقارنة لكل فئة مع النموذج الأساسي، موثّقة في تقرير بحثي كامل.",
+          en: "Every number comes from result files written by the training scripts. The course report’s 0.9733 RoBERTa figure came from an unsaved run on a 5,000-article sample without de-duplication, so it was dropped rather than repeated.",
+          ar: "كل رقم يأتي من ملفات نتائج تكتبها سكربتات التدريب. رقم 0.9733 لنموذج RoBERTa في تقرير المقرر جاء من تجربة لم تُحفظ على عينة من 5,000 مقال دون حذف التكرارات، لذا حُذف بدل تكراره.",
         },
       },
     ],
     metrics: [
-      { v: "0.9733", l: { en: "RoBERTa baseline F1 on WELFake", ar: "F1 لنموذج RoBERTa الأساسي على WELFake" } },
-      { v: "0.97 → 0.99", l: { en: "real-news recall with the gated hybrid", ar: "استرجاع الأخبار الحقيقية مع النموذج الهجين" } },
-      { v: "72,134", l: { en: "articles in the benchmark", ar: "مقالًا في مجموعة التقييم" } },
+      { v: "95.9%", l: { en: "accuracy on 7,965 held-out articles", ar: "دقة على 7,965 مقالًا للاختبار" } },
+      { v: "0.955", l: { en: "macro F1, same test set", ar: "F1 الكلي على نفس بيانات الاختبار" } },
+      { v: "53,097", l: { en: "articles after cleaning (from 72,134)", ar: "مقالًا بعد التنظيف (من 72,134)" } },
       { v: "8", l: { en: "interpretable style features", ar: "سمات أسلوبية قابلة للتفسير" } },
     ],
     lessons: {
       en: [
-        "A strong baseline leaves little headroom on accuracy, so the useful gain showed up in a specific error: fewer real articles flagged as fake.",
-        "Learned gating beat plain concatenation as a way to combine a 768-dimensional embedding with eight numbers without drowning them out.",
+        "Cleaning matters more than the model: without de-duplication and removing source giveaways, scores look high for the wrong reasons.",
+        "A number you can’t reproduce is better left out. Every figure here is written by the training scripts, not typed by hand.",
         "Simple, explainable features still earn their place next to a transformer when you need to say why.",
       ],
       ar: [
-        "النموذج الأساسي القوي يترك هامشًا ضئيلًا في الدقة، فظهر التحسن المفيد في نوع محدد من الأخطاء: عدد أقل من المقالات الحقيقية المصنّفة كزائفة.",
-        "البوابة المتعلَّمة أفضل من الدمج المباشر لجمع تمثيل من 768 بُعدًا مع ثمانية أرقام دون أن تضيع.",
+        "التنظيف أهم من النموذج: بدون حذف التكرارات وإزالة ما يكشف المصدر، تبدو الدرجات عالية لأسباب خاطئة.",
+        "الرقم الذي لا يمكن إعادة إنتاجه من الأفضل حذفه. كل رقم هنا تكتبه سكربتات التدريب، لا يُكتب يدويًا.",
         "السمات البسيطة القابلة للتفسير ما زالت تستحق مكانها بجانب المحوّل عندما تحتاج إلى تفسير القرار.",
       ],
     },
-    stack: ["Python", "PyTorch", "Transformers", "RoBERTa", "Scikit-learn", "Pandas"],
+    stack: ["Python", "Scikit-learn", "Pandas", "PyTorch", "Transformers", "RoBERTa", "JavaScript"],
   },
   {
     id: "fraud-detection",

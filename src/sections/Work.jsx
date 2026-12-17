@@ -151,7 +151,7 @@ function Carousel() {
                 <div className="overflow-hidden">
                   <img
                     src={p.shot || `/project-covers/${id}.svg`}
-                    alt={p.shot ? t("work.screenshot", { name: p.title }) : t("work.diagram", { name: p.title })}
+                    alt={p.demo ? t("work.screenshot", { name: p.title }) : t("work.preview", { name: p.title })}
                     loading="lazy"
                     className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
@@ -223,11 +223,11 @@ export default function Work() {
           top={t("work.news.top")}
           bottom={t("work.news.bottom")}
           text={t("work.news.text")}
-          tech={["PyTorch", "RoBERTa", "Scikit-learn", "NLP"]}
+          tech={["Scikit-learn", "TF-IDF", "PyTorch", "RoBERTa", "NLP"]}
           stat={t("work.news.stat")}
-          visual={<Frame src="/project-covers/misinformation.svg" alt="Diagram of the gated fusion model for misinformation detection" url="misinformation · gated fusion" />}
+          visual={<Frame src={news.shot} alt="Second Read, the live misinformation detector, flagging an article as likely fake" url="second-read-youssef-moharm.vercel.app" />}
         >
-          <Links project={news} />
+          <Links project={news} live={news.demo} />
         </Row>
 
         <Row

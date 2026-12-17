@@ -81,20 +81,21 @@ export const PROJECTS = [
   // ── AI / ML ───────────────────────────────────────────────
   {
     id: "misinformation",
+    shot: "/project-shots/misinformation.webp",
     discipline: "NLP · Research",
     title: "Detecting Misinformation in News Articles",
     description:
-      "Fake news detection using a hybrid RoBERTa and linguistic-feature model with gated fusion. NLP final project evaluated on the WELFake benchmark, combining transformer embeddings with handcrafted linguistic signals.",
+      "Fake-news classifier on the WELFake dataset with a live demo, Second Read: paste an article and it shows which way it leans and which words and writing habits pushed it there. A TF-IDF + style-feature model runs entirely in the browser; a RoBERTa + style gated-fusion hybrid is built and ready to train on GPU.",
     highlights: [
-      "Fine-tuned RoBERTa with gated fusion of linguistic feature vectors",
-      "Engineered stylometric and readability features alongside transformer embeddings",
-      "Evaluated on WELFake with precision, recall, F1, and per-class analysis",
+      "Cleaned WELFake from 72,134 to 53,097 articles, removing duplicates and source giveaways before splitting",
+      "Eight interpretable style features (loaded words, all-caps, punctuation, sentence length…) next to TF-IDF word pairs",
+      "Model exported to JavaScript and checked against Python to 1e-9, so the demo needs no server",
     ],
-    tech: ["Python", "PyTorch", "RoBERTa", "NLP", "Scikit-learn"],
+    tech: ["Python", "Scikit-learn", "TF-IDF", "PyTorch", "RoBERTa", "JavaScript"],
     impact:
-      "The fine-tuned RoBERTa baseline reaches 0.9733 accuracy, precision, recall and F1 on WELFake; the gated hybrid improved real-news recall from 0.97 to 0.99.",
+      "95.9% accuracy and 0.955 macro F1 on 7,965 held-out articles, running in the browser in about a millisecond.",
     github: "https://github.com/youssefmoharm/Detecting-Misinformation-in-News-Articles",
-    demo: null,
+    demo: "https://second-read-youssef-moharm.vercel.app",
     accent: "primary",
   },
   {
@@ -176,6 +177,7 @@ export const PROJECTS = [
   // ── Algorithms ────────────────────────────────────────────
   {
     id: "smart-city",
+    shot: "/project-shots/smart-city.webp",
     discipline: "Algorithms",
     title: "Smart City Transportation Network Optimization",
     description:
@@ -276,6 +278,7 @@ export const PROJECTS = [
   // ── Web ───────────────────────────────────────────────────
   {
     id: "image-enhancement-web",
+    shot: "/project-shots/image-enhancement-web.webp",
     discipline: "Web · Imaging",
     title: "Image Enhancement Website",
     description:
@@ -294,6 +297,7 @@ export const PROJECTS = [
   },
   {
     id: "computer-network",
+    shot: "/project-shots/computer-network.webp",
     discipline: "Networking",
     title: "Enterprise Computer Network Design",
     description:
