@@ -81,6 +81,7 @@ export const PROJECTS = [
   // ── AI / ML ───────────────────────────────────────────────
   {
     id: "misinformation",
+    result: "95.9% accuracy on 7,965 held-out articles",
     shot: "/project-shots/misinformation.webp",
     discipline: "NLP · Research",
     title: "Detecting Misinformation in News Articles",
@@ -100,6 +101,7 @@ export const PROJECTS = [
   },
   {
     id: "fraud-detection",
+    result: "Judged at the real 0.17% fraud rate by PR AUC, not accuracy",
     shot: "/project-shots/fraud-detection.webp",
     discipline: "Machine Learning",
     title: "Credit Card Fraud Detection",
@@ -119,6 +121,7 @@ export const PROJECTS = [
   },
   {
     id: "image-enhancer",
+    result: "Live web app, backed by 35 automated tests",
     shot: "/project-shots/image-enhancer.webp",
     discipline: "Computer Vision",
     title: "Medical Image Enhancer",
@@ -138,6 +141,7 @@ export const PROJECTS = [
   },
   {
     id: "cyrkil-voice",
+    result: "Median 1.2–1.5 s translation delay on a real call",
     shot: "/project-shots/cyrkil-voice.webp",
     discipline: "Speech AI · Real-time",
     title: "CYRKIL Live Voice Translation",
@@ -157,6 +161,7 @@ export const PROJECTS = [
   },
   {
     id: "refuel-reach",
+    result: "Up to 91% success on held-out seeds, vs 0% for a random driver",
     shot: "/project-shots/refuel-reach.webp",
     discipline: "Reinforcement Learning",
     title: "FuelQuest: RL with Limited Fuel",
@@ -177,6 +182,7 @@ export const PROJECTS = [
   // ── Algorithms ────────────────────────────────────────────
   {
     id: "smart-city",
+    result: "Road design, emergency routing, signals and transit in one tool",
     shot: "/project-shots/smart-city.webp",
     discipline: "Algorithms",
     title: "Smart City Transportation Network Optimization",
@@ -197,6 +203,7 @@ export const PROJECTS = [
   // ── Knowledge-Based / Expert Systems ──────────────────────
   {
     id: "medical-diagnosis",
+    result: "Explains every decision, rule by rule, live in the browser",
     shot: "/project-shots/medical-diagnosis.webp",
     discipline: "Expert Systems",
     title: "Medical Diagnosis Knowledge Base System",
@@ -216,6 +223,7 @@ export const PROJECTS = [
   },
   {
     id: "text-to-sql-platform",
+    result: "Tenant isolation and SQL safety covered by 42 tests",
     shot: "/project-shots/text-to-sql-platform.webp",
     discipline: "LLM Systems · Backend",
     title: "Multi-Tenant Text-to-SQL Platform",
@@ -235,6 +243,7 @@ export const PROJECTS = [
   },
   {
     id: "nerve",
+    result: "Live store: catalog, cart and checkout",
     shot: "/project-shots/nerve.webp",
     discipline: "Full-stack · E-commerce",
     title: "NERVE",
@@ -256,6 +265,7 @@ export const PROJECTS = [
   },
   {
     id: "examly",
+    result: "Live platform at examly.site",
     shot: "/project-shots/examly.webp",
     discipline: "EdTech · Product",
     title: "Examly",
@@ -278,6 +288,7 @@ export const PROJECTS = [
   // ── Web ───────────────────────────────────────────────────
   {
     id: "image-enhancement-web",
+    result: "Real-time filters in the browser, zero dependencies",
     shot: "/project-shots/image-enhancement-web.webp",
     discipline: "Web · Imaging",
     title: "Image Enhancement Website",
@@ -297,6 +308,7 @@ export const PROJECTS = [
   },
   {
     id: "computer-network",
+    result: "VLANs, routing and security policies in one design",
     shot: "/project-shots/computer-network.webp",
     discipline: "Networking",
     title: "Enterprise Computer Network Design",

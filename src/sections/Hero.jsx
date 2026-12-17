@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { useIntroDone } from "../lib/intro";
 import { Arrow } from "../components/Header";
 import { usePrefs } from "../lib/prefs";
+import QuickContact from "../components/QuickContact";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -146,12 +147,12 @@ export default function Hero({ go }) {
           <a href="/#contact" onClick={(e) => (e.preventDefault(), go("contact"))} className="btn-ghost">
             {t("hero.cta2")}
           </a>
-          <a href="/Youssef-Moharm-resume.pdf" download="Youssef-Moharm-CV.pdf" className="btn-ghost">
-            {t("downloadCv")}
-          </a>
           <a href="/Youssef-Moharm-resume.pdf" target="_blank" rel="noopener noreferrer" className="u-line font-display text-[15px] text-ink/75 hover:text-ink">
             {t("hero.viewCv")}
           </a>
+        </motion.div>
+        <motion.div {...rise(1.1)}>
+          <QuickContact className="mt-6" />
         </motion.div>
 
         {/* status card, bottom right */}

@@ -159,6 +159,12 @@ function Carousel() {
                 <div className="flex flex-1 flex-col p-6">
                   <p className="eyebrow !text-[10px]">{p.discipline}</p>
                   <h4 className="mt-3 font-display text-xl font-semibold leading-snug text-ink">{p.title}</h4>
+                  {p.result && (
+                    <p className="mt-3 flex items-start gap-2 font-display text-[14px] font-medium leading-snug text-cyan">
+                      <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
+                      {p.result}
+                    </p>
+                  )}
                   <p className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-ink/60">{p.description}</p>
                   <ul className="mt-5 flex flex-wrap gap-1.5">
                     {p.tech.slice(0, 4).map((t) => (

@@ -21,6 +21,8 @@ export const STRINGS = {
     resume: "Résumé",
     resumePdf: "Résumé (PDF)",
     downloadCv: "Download CV",
+    "quick.email": "Email me",
+    "quick.label": "Contact links",
     city: "Alexandria, Egypt",
     skip: "Skip to content",
 
@@ -134,7 +136,7 @@ export const STRINGS = {
     "work.sql.bottom": "interfaces",
     "work.sql.text":
       "A multi-tenant platform that lets people ask PostgreSQL databases and uploaded documents questions in plain language. The model drafts the SQL; tenant scoping, column and row permissions, and a read-only validator decide what actually runs. Every answer carries its query and citations.",
-    "work.sql.stat": "Read-only SQL, enforced in code",
+    "work.sql.stat": "Read-only SQL, enforced in code and covered by 42 tests",
     "work.news.top": "Language",
     "work.news.bottom": "understanding",
     "work.news.text":
@@ -274,6 +276,8 @@ export const STRINGS = {
     resume: "السيرة الذاتية",
     resumePdf: "السيرة الذاتية (PDF)",
     downloadCv: "تحميل السيرة الذاتية",
+    "quick.email": "راسلني",
+    "quick.label": "روابط التواصل",
     city: "الإسكندرية، مصر",
     skip: "انتقل إلى المحتوى",
 
@@ -387,7 +391,7 @@ export const STRINGS = {
     "work.sql.bottom": "آمنة",
     "work.sql.text":
       "منصة متعددة المستأجرين تتيح طرح أسئلة بلغة طبيعية على قواعد بيانات PostgreSQL والمستندات المرفوعة. النموذج يكتب مسودة SQL، أما عزل المستأجرين وصلاحيات الأعمدة والصفوف ومدقق القراءة فقط فهي التي تقرر ما يُنفَّذ فعلًا. كل إجابة تأتي مع استعلامها ومصادرها.",
-    "work.sql.stat": "SQL للقراءة فقط، مفروض بالكود",
+    "work.sql.stat": "SQL للقراءة فقط، مفروض بالكود ومغطّى بـ 42 اختبارًا",
     "work.news.top": "فهم",
     "work.news.bottom": "اللغة",
     "work.news.text":
