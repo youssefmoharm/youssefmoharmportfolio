@@ -11,6 +11,10 @@ const dist = new URL("../dist/", import.meta.url).pathname;
 const template = readFileSync(join(dist, "index.html"), "utf8");
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
+// the homepage's portrait is the first thing to paint, so the browser fetches it early
+const preload = `
+    <link rel="preload" as="image" type="image/webp" href="/hero/portrait.webp" imagesrcset="/hero/portrait-sm.webp 640w, /hero/portrait.webp 1120w" imagesizes="(max-width: 1023px) 62svh, 88svh" fetchpriority="high" />`;
+
 const head = (page, lang) => {
   const url = SITE + localize(page.path, lang);
   const title = esc(page.title);
@@ -31,7 +35,7 @@ const head = (page, lang) => {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="${description}" />
-    <meta name="twitter:image" content="${SITE}/og-image.png" />`;
+    <meta name="twitter:image" content="${SITE}/og-image.png" />${page.path === "/" ? preload : ""}`;
 };
 
 const HEAD = /<!-- page-head -->[\s\S]*?<!-- \/page-head -->/;

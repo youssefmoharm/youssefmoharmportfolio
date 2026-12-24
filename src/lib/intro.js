@@ -34,3 +34,20 @@ function subscribe(cb) {
 export function useIntroDone() {
   return useSyncExternalStore(subscribe, () => done, () => true);
 }
+
+/* Loads what the first screen needs and reports how much of it has arrived, as
+   a real fraction. Each file counts once it is loaded and decoded, or once it
+   fails: a missing picture must never hold the page. */
+export function loadCritical(images, onProgress) {
+  const jobs = [
+    document.fonts?.ready ?? Promise.resolve(),
+    ...images.map(({ src, srcSet, sizes }) => {
+      const img = new Image();
+      if (srcSet) Object.assign(img, { sizes, srcset: srcSet });
+      img.src = src;
+      return img.decode();
+    }),
+  ];
+  let done = 0;
+  jobs.forEach((j) => j.catch(() => {}).then(() => onProgress(++done / jobs.length)));
+}

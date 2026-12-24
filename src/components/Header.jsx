@@ -39,12 +39,16 @@ export default function Header({ go, isHome }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
+  // the homepage hero is dark in both themes, so the bar over it is too
+  const [overHero, setOverHero] = useState(isHome);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
+      const hero = isHome && document.getElementById("home");
+      setOverHero(Boolean(hero) && hero.getBoundingClientRect().bottom > 72);
       const mid = window.innerHeight * 0.4;
       let cur = isHome ? "home" : "";
       if (isHome)
@@ -81,7 +85,7 @@ export default function Header({ go, isHome }) {
         <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-violet via-azure to-cyan" />
       </div>
 
-      <header className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
+      <header data-theme={overHero && !open ? "dark" : undefined} className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
         <div
           aria-hidden
           className={`pointer-events-none absolute inset-0 border-b border-ink/10 bg-night transition-opacity duration-300 ${

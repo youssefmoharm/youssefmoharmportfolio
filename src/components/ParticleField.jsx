@@ -372,7 +372,7 @@ export default function ParticleField() {
       duration = secs;
     };
 
-    const state = { shape: "brain", x: 0, y: 0, scale: 1, alpha: 1 };
+    const state = { shape: "brain", x: 0, y: 0, scale: 1, alpha: 1, covered: false };
     const view = { x: 0, y: 0, scale: 1, alpha: 0, tilt: 0.14, yaw: -0.38, roll: 0 };
     let brainOn = 0;
     const pick = () => {
@@ -382,6 +382,8 @@ export default function ParticleField() {
         const b = el.getBoundingClientRect();
         if (b.top <= mid && b.bottom >= mid) {
           state.shape = el.dataset.field;
+          // an opaque section that fills the screen hides the canvas, so nothing needs drawing
+          state.covered = "fieldCover" in el.dataset && b.top <= 0 && b.bottom >= h;
           state.x = parseFloat(el.dataset.fieldX || "0") * (document.documentElement.dir === "rtl" ? -1 : 1);
           state.y = parseFloat(el.dataset.fieldY || "0");
           state.scale = parseFloat(el.dataset.fieldScale || "1");
@@ -513,7 +515,7 @@ export default function ParticleField() {
       uniforms.uMouseOn.value = mouse.on;
       uniforms.uAgit.value = agit;
 
-      renderer.render(scene, camera);
+      if (!state.covered) renderer.render(scene, camera);
       if (!reduce) raf = requestAnimationFrame(frame);
     };
 

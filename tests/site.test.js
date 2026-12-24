@@ -7,6 +7,7 @@ import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
+import { HERO_SCREENS } from "../src/data/heroScreens.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -56,4 +57,16 @@ test("language prefixes round-trip", () => {
 test("every project has a building on the island, with a name", () => {
   assert.deepEqual([...PLACES].sort(), [...ids].sort());
   for (const id of PLACES) assert.ok(STRINGS.en[`world.${id}`], id);
+});
+
+test("every hero screen has its picture, both languages and a working target", () => {
+  for (const s of HERO_SCREENS) {
+    assert.ok(inPublic(`hero/screens/${s.image}`), s.image);
+    for (const lang of ["en", "ar"]) assert.ok(s.name[lang] && s.kind[lang], `${s.id} ${lang}`);
+    assert.ok(Boolean(s.to) !== Boolean(s.href), `${s.id} needs one of to / href`);
+    if (s.to) assert.ok(CASES.some((c) => s.to === `/work/${c.id}`), s.to);
+    else assert.match(s.href, /^https:\/\//);
+    assert.ok(s.desk && (!s.phone || s.tab), `${s.id} places`);
+  }
+  for (const f of ["portrait", "portrait-sm", "light-left", "light-right"]) assert.ok(inPublic(`hero/${f}.webp`), f);
 });

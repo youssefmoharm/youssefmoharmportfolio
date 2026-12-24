@@ -1,0 +1,434 @@
+/* The cinematic hero. One 3D space (.hero-world) holds the portrait at depth 0
+   and the screens in front of it and behind it. */
+.hero {
+  --night: 8 13 24;
+  --ink: 245 247 250;
+  --cyan: 132 169 218;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: max(100svh, 660px);
+  overflow: hidden;
+  background: #080d18;
+  color: rgb(var(--ink));
+}
+
+/* ---------- light ---------- */
+.hero-light,
+.hero-light span,
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero-light-cool {
+  background:
+    radial-gradient(46vw 62vh at 50% 34%, rgba(94, 136, 196, 0.42), rgba(34, 50, 71, 0.35) 45%, transparent 72%),
+    radial-gradient(90vw 70vh at 50% 110%, rgba(16, 27, 43, 0.9), transparent 70%);
+  animation: hero-breathe 14s ease-in-out infinite alternate;
+}
+.hero-light-warm {
+  background: radial-gradient(34vw 40vh at 86% 74%, rgba(216, 195, 167, 0.1), transparent 70%);
+  animation: hero-breathe 19s ease-in-out -6s infinite alternate-reverse;
+}
+.hero-light-violet {
+  background: radial-gradient(36vw 46vh at 12% 24%, rgba(122, 104, 190, 0.14), transparent 70%);
+  animation: hero-breathe 23s ease-in-out -11s infinite alternate;
+}
+.hero-shade {
+  z-index: 1;
+  background:
+    linear-gradient(to top, #080d18 5%, rgba(8, 13, 24, 0.94) 17%, rgba(8, 13, 24, 0.6) 26%, transparent 36%),
+    linear-gradient(to bottom, rgba(8, 13, 24, 0.7), transparent 14%);
+}
+@keyframes hero-breathe {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- space ---------- */
+.hero-scene {
+  --u: min(1vw, 1.75svh);
+  --vh: max(1svh, 6.6px);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+}
+.hero-world,
+.hero-3d {
+  transform-style: preserve-3d;
+}
+.hero-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+}
+.hero-halo {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 58svh;
+  height: 58svh;
+  margin-left: -29svh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(132, 169, 218, 0.34), rgba(94, 136, 196, 0.12) 45%, transparent 68%);
+  transform: translateZ(-70px);
+  pointer-events: none;
+}
+.hero-portrait {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--vh) * 6.5);
+  height: calc(var(--vh) * 94);
+  aspect-ratio: 1120 / 1409;
+  transform: translateX(-51.4%);
+  pointer-events: none;
+  user-select: none;
+}
+.hero-portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- screens ---------- */
+.hero-panel {
+  --x: var(--dx);
+  --y: var(--dy);
+  --z: var(--dz);
+  --w: var(--dw);
+  --rx: var(--drx);
+  --ry: var(--dry);
+  --rz: var(--drz);
+  --far: var(--dfar);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--vh) * 50);
+  width: calc(var(--w) * var(--u));
+  aspect-ratio: var(--ratio);
+  margin-left: calc(var(--w) * var(--u) / -2);
+  margin-top: calc(var(--w) * var(--u) / var(--ratio) / -2);
+  transform-style: preserve-3d;
+  transform: translate3d(
+      calc(var(--x) * 1vw * (1 + var(--spread, 0) * 0.55)),
+      calc(var(--y) * var(--vh) * (1 + var(--spread, 0) * 0.35)),
+      var(--z)
+    )
+    rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+}
+.hero-panel > .hero-3d,
+.hero-float,
+.hero-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hero-float {
+  animation: hero-float var(--float) ease-in-out var(--phase) infinite alternate;
+}
+@keyframes hero-float {
+  from {
+    transform: translate3d(0, calc(var(--lift) * -1), 0) rotateZ(-0.5deg) rotateY(-1.4deg);
+  }
+  to {
+    transform: translate3d(3px, var(--lift), 14px) rotateZ(0.5deg) rotateY(1.4deg);
+  }
+}
+.hero-link {
+  transform-style: preserve-3d;
+  border-radius: 14px;
+}
+.hero-screen {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(8px, calc(var(--u) * 0.95), 18px);
+  border: clamp(3px, calc(var(--u) * 0.36), 7px) solid rgba(23, 37, 58, 0.86);
+  background: #101b2b;
+  box-shadow:
+    0 0 0 1px rgba(132, 169, 218, 0.24),
+    0 calc(34px * (1 - var(--far))) calc(70px * (1 - var(--far) * 0.6)) -18px rgba(2, 5, 12, 0.85),
+    0 8px 22px -8px rgba(2, 5, 12, 0.6);
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s;
+}
+.hero-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+/* tint that grows with distance, a soft diagonal reflection and a lit top edge */
+.hero-glass {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(118deg, rgba(245, 247, 250, 0.16) 0%, rgba(245, 247, 250, 0.04) 24%, transparent 38%),
+    linear-gradient(rgba(12, 20, 35, calc(0.16 + var(--far) * 0.62)), rgba(10, 16, 28, calc(0.32 + var(--far) * 0.55)));
+  box-shadow: inset 0 1px 0 rgba(245, 247, 250, 0.22);
+  transition: opacity 0.5s;
+}
+.hero-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 26px 14px 10px;
+  background: linear-gradient(to top, rgba(8, 13, 24, 0.96) 40%, transparent);
+  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  text-align: start;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.35s,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-caption strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hero-caption span {
+  font-size: 11.5px;
+  color: #a9c1e4;
+}
+.hero-link:focus-visible {
+  outline: 2px solid #84a9da;
+  outline-offset: 6px;
+}
+@media (hover: hover) {
+  .hero-link:hover .hero-screen {
+    transform: translateZ(90px) scale(1.05) rotateY(calc(var(--ry) * -0.55));
+  }
+}
+.hero-link:is(:hover, :focus-visible) .hero-screen {
+  box-shadow:
+    0 0 0 1px rgba(168, 197, 236, 0.75),
+    0 0 46px -6px rgba(94, 136, 196, 0.6),
+    0 44px 80px -20px rgba(2, 5, 12, 0.9);
+}
+.hero-link:is(:hover, :focus-visible) .hero-glass {
+  opacity: 0.12;
+}
+.hero-link:is(:hover, :focus-visible) .hero-caption {
+  opacity: 1;
+  transform: none;
+}
+.hero[data-away] * {
+  animation-play-state: paused;
+}
+
+/* ---------- words ---------- */
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 1.5rem;
+  pointer-events: none;
+}
+.hero-copy :is(a, button) {
+  pointer-events: auto;
+}
+.hero-titles {
+  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: clamp(12px, 1.02vw, 16px);
+  color: #a9c1e4;
+}
+.hero-titles span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.hero-titles span:not(:last-child)::after {
+  content: "|";
+  margin-inline: 0.6em;
+  opacity: 0.5;
+}
+.hero-name {
+  margin-top: 0.1em;
+  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: clamp(2.6rem, 6.1vw, 7.4rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+[dir="rtl"] .hero-name {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.hero-headline {
+  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+[dir="rtl"] .hero-headline {
+  letter-spacing: 0;
+}
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #f5f7fa;
+  background: #f5f7fa;
+  color: #0b1322;
+  padding: 0.72rem 1.35rem;
+  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.4s;
+}
+.hero-btn:hover {
+  background: #d8e4f6;
+  border-color: #d8e4f6;
+  box-shadow: 0 12px 40px -12px rgba(132, 169, 218, 0.7);
+}
+.hero-btn-line {
+  background: rgba(16, 27, 43, 0.6);
+  border-color: rgba(245, 247, 250, 0.35);
+  color: #f5f7fa;
+}
+.hero-btn-line:hover {
+  background: rgba(34, 50, 71, 0.8);
+  border-color: rgba(245, 247, 250, 0.7);
+}
+
+@media (min-width: 1280px) {
+  .hero-headline {
+    white-space: nowrap;
+  }
+}
+
+/* small landscape screens: the words take more of the height, so shade more */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero-shade {
+    background:
+      linear-gradient(to top, #080d18 8%, rgba(8, 13, 24, 0.95) 27%, rgba(8, 13, 24, 0.6) 36%, transparent 48%),
+      linear-gradient(to bottom, rgba(8, 13, 24, 0.7), transparent 14%);
+  }
+}
+
+/* ---------- tablet: the scene on top, the words under it ---------- */
+@media (max-width: 1023px) {
+  .hero {
+    min-height: 0;
+    padding-top: calc(var(--stage) - 6rem);
+    --stage: clamp(440px, 64svh, 860px);
+  }
+  .hero-light {
+    bottom: auto;
+    height: var(--stage);
+  }
+  .hero-scene {
+    --u: 1vw;
+    --vh: calc(var(--stage) / 100);
+    bottom: auto;
+    height: var(--stage);
+    perspective: 1100px;
+  }
+  .hero-halo {
+    width: 80vw;
+    height: 80vw;
+    margin-left: -40vw;
+  }
+  .hero-portrait {
+    top: calc(var(--vh) * 11);
+    height: calc(var(--vh) * 98);
+  }
+  .hero-panel {
+    --x: var(--tx);
+    --y: var(--ty);
+    --z: var(--tz);
+    --w: var(--tw);
+    --rx: var(--trx);
+    --ry: var(--try);
+    --rz: var(--trz);
+    --far: var(--tfar);
+  }
+  .hero-panel:not([data-tab]) {
+    display: none;
+  }
+  .hero-shade {
+    bottom: auto;
+    height: calc(var(--stage) * 1.12);
+    background:
+      linear-gradient(to top, #080d18 11%, rgba(8, 13, 24, 0.86) 23%, transparent 42%),
+      linear-gradient(to bottom, rgba(8, 13, 24, 0.7), transparent 16%);
+  }
+  .hero-name {
+    font-size: clamp(2rem, 11.2vw, 6rem);
+  }
+  .hero-headline {
+    font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+  }
+}
+
+/* ---------- phone: fewer screens, no costly effects ---------- */
+@media (max-width: 639px) {
+  .hero {
+    --stage: clamp(400px, 62svh, 620px);
+    padding-top: calc(var(--stage) - 4rem);
+  }
+  .hero-panel {
+    --x: var(--px);
+    --y: var(--py);
+    --z: var(--pz);
+    --w: var(--pw);
+    --rx: var(--prx);
+    --ry: var(--pry);
+    --rz: var(--prz);
+    --far: var(--pfar);
+  }
+  .hero-panel:not([data-phone]) {
+    display: none;
+  }
+  .hero-screen {
+    box-shadow:
+      0 0 0 1px rgba(132, 169, 218, 0.24),
+      0 14px 26px -12px rgba(2, 5, 12, 0.8);
+  }
+  .hero-light span {
+    animation: none;
+  }
+}
+
+/* nothing to hover on touch screens, so near screens carry their name */
+@media (hover: none) {
+  .hero-caption {
+    padding: 18px 8px 6px;
+    opacity: calc(1 - var(--far) * 6);
+    transform: none;
+  }
+  .hero-caption strong {
+    font-size: clamp(9px, calc(var(--u) * 2.5), 13px);
+  }
+  [data-side="left"] .hero-caption {
+    text-align: end;
+  }
+  .hero-caption span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float,
+  .hero-light span {
+    animation: none;
+  }
+}

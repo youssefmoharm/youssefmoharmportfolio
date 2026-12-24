@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { introShouldPlay, markIntroDone } from "../lib/intro";
+import { introShouldPlay, loadCritical, markIntroDone } from "../lib/intro";
+import { currentPath } from "../lib/router";
+import { HERO_CRITICAL } from "../data/heroScreens";
 import { usePrefs } from "../lib/prefs";
 
 const EASE = [0.76, 0, 0.24, 1];
-const LOAD = 450; // ms for the monogram to draw itself
+const DRAW = 450; // shortest time, in ms, for the monogram to draw itself
+const GIVE_UP = 3500; // ms after which the page opens even if something is still loading
 const LIT = 200; // ms it glows once complete
 
 // the monogram's strokes, in the order they are drawn, with where each starts and ends
@@ -14,28 +17,40 @@ const STROKES = [
   { d: "M31 40 L31 4 L45 24 L59 4 L59 40", from: 0.35, to: 1 },
 ];
 const clamp = (v) => Math.min(1, Math.max(0, v));
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-/* First-visit curtain: the YM monogram draws itself as the page loads, lights
-   up with a glow and a sweep of light, then the panel lifts away and the
-   particles fly in behind it. */
+/* First-visit curtain: the YM monogram draws itself as the first screen's
+   pictures and fonts arrive (the number is the share that has really loaded),
+   lights up with a glow and a sweep of light, then the panel lifts away. */
 export default function Intro() {
   const { t } = usePrefs();
   const [show, setShow] = useState(introShouldPlay);
   const [p, setP] = useState(0);
   const [lit, setLit] = useState(false);
-  const start = useRef(0);
+  const [loaded, setLoaded] = useState(0);
+  const real = useRef(0);
 
   useEffect(() => {
     if (!show) return;
     document.documentElement.style.overflow = "hidden";
     let raf = 0;
     let timer = 0;
+    let start = 0;
+    let last = 0;
+    let shown = 0;
+    let alive = true;
+    loadCritical(currentPath() === "/" ? HERO_CRITICAL : [], (f) => {
+      if (!alive) return;
+      real.current = f;
+      setLoaded(f);
+    });
     const tick = (now) => {
-      if (!start.current) start.current = now;
-      const k = Math.min(1, (now - start.current) / LOAD);
-      setP(easeOut(k));
-      if (k < 1) raf = requestAnimationFrame(tick);
+      start ||= now;
+      // the drawing follows what has loaded, no faster than DRAW allows
+      const goal = now - start > GIVE_UP ? 1 : real.current;
+      shown = Math.min(goal, shown + (last ? now - last : 0) / DRAW);
+      last = now;
+      setP(shown);
+      if (shown < 1) raf = requestAnimationFrame(tick);
       else {
         setLit(true);
         timer = setTimeout(() => {
@@ -47,12 +62,13 @@ export default function Intro() {
     };
     raf = requestAnimationFrame(tick);
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };
   }, [show]);
 
-  const n = Math.round(p * 100);
+  const n = Math.round(loaded * 100);
 
   return (
     <AnimatePresence>
@@ -174,7 +190,7 @@ export default function Intro() {
 
             <div className="mt-10 flex w-[clamp(9rem,26vmin,15rem)] items-center gap-4">
               <div className="h-px flex-1 overflow-hidden bg-ink/10">
-                <div className="h-px bg-gradient-to-r from-violet via-azure to-cyan" style={{ width: `${n}%` }} />
+                <div className="h-px bg-gradient-to-r from-violet via-azure to-cyan transition-[width] duration-200" style={{ width: `${n}%` }} />
               </div>
               <span className="font-mono text-[13px] tabular-nums text-ink/60">{String(n).padStart(3, "0")}</span>
             </div>

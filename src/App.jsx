@@ -11,7 +11,7 @@ import Testimonials from "./sections/Testimonials";
 const Terminal = lazy(() => import("./components/Terminal"));
 const TrainGame = lazy(() => import("./components/TrainGame"));
 import { sound } from "./lib/sound";
-import Hero from "./sections/Hero";
+import CinematicHero from "./sections/CinematicHero";
 import World from "./sections/World";
 import Reel from "./sections/Reel";
 import Work from "./sections/Work";
@@ -36,7 +36,7 @@ const Uses = lazy(() => import("./pages/Uses"));
 function Home({ go }) {
   return (
     <>
-      <Hero go={go} />
+      <CinematicHero go={go} />
       <Reel />
       <Work />
       <World />
