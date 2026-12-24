@@ -40,7 +40,6 @@ src/pages/         case study, notes, now, uses, lab, 404
 src/components/    header, chat, terminal, 3D scenes
 src/lib/           router, preferences, assistant knowledge, in-browser demos
 scripts/           writes the per-page HTML after a build
-cv/                source of the CV
 public/            CV, certificates, project screenshots, video
 tests/             content and library checks, run in CI
 ```
@@ -49,7 +48,7 @@ To add or edit a project, change `src/data/portfolioData.js` and its Arabic text
 
 Page titles, descriptions and the site address are in `src/lib/site.js`. When a custom domain is connected, change `SITE` there, and the address in `index.html` and `public/robots.txt`.
 
-To update the CV, edit `cv/resume.html`, print it to PDF from Chrome, and save it as `public/Youssef-Moharm-resume.pdf`.
+To update the CV, replace `public/Youssef-Moharm-resume.pdf`, keeping the same file name.
 
 ## Licence
 
