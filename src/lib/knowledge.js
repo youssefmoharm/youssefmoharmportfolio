@@ -21,7 +21,7 @@ export function passages() {
       title: `Project: ${p.title}`,
       text: `${p.title} (${p.discipline}). ${p.description} Highlights: ${p.highlights.join("; ")}. Tech: ${p.tech.join(", ")}. ${p.impact}${
         p.demo ? ` Live site: ${p.demo}.` : ""
-      } Code: ${p.github}`,
+      }${p.github ? ` Code: ${p.github}` : ""}`,
     });
   }
   for (const c of CASES) {
