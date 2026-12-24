@@ -175,12 +175,14 @@ function Carousel() {
                     ))}
                   </ul>
                   <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-6 font-display text-[14px]">
-                    <Main
-                      {...mainProps}
-                      className="inline-flex items-center gap-2 text-ink/80 after:absolute after:inset-0 after:content-[''] group-hover:text-cyan"
-                    >
-                      {hasCase ? t("work.case") : t("work.github")} <Arrow className="h-3 w-3" />
-                    </Main>
+                    {(hasCase || p.github) && (
+                      <Main
+                        {...mainProps}
+                        className="inline-flex items-center gap-2 text-ink/80 after:absolute after:inset-0 after:content-[''] group-hover:text-cyan"
+                      >
+                        {hasCase ? t("work.case") : t("work.github")} <Arrow className="h-3 w-3" />
+                      </Main>
+                    )}
                     {p.demo && (
                       <a
                         href={p.demo}

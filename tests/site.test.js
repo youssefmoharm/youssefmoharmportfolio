@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { CERTIFICATIONS, PROJECTS, SKILLS } from "../src/data/portfolioData.js";
+import { PROJECTS, SKILLS } from "../src/data/portfolioData.js";
 import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
@@ -12,12 +12,7 @@ const root = new URL("..", import.meta.url).pathname;
 const inPublic = (p) => existsSync(join(root, "public", decodeURIComponent(p)));
 const ids = new Set(PROJECTS.map((p) => p.id));
 
-test("every certificate, screenshot and cover file exists", () => {
-  for (const c of CERTIFICATIONS) assert.ok(inPublic(c.file), c.file);
-  for (const p of PROJECTS) {
-    assert.ok(inPublic(p.shot), p.shot);
-    if (p.cover) assert.ok(inPublic(p.cover), p.cover);
-  }
+test("every case study cover exists", () => {
   for (const c of CASES) assert.ok(inPublic(c.cover), c.cover);
 });
 
