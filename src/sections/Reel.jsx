@@ -97,11 +97,11 @@ export default function Reel() {
               type="button"
               onClick={toggle}
               aria-label={t("reel.play")}
-              className={`absolute inset-0 grid place-items-center bg-night/25 transition-opacity duration-500 ${
+              className={`absolute inset-0 grid place-items-center transition-opacity duration-500 ${
                 started ? "pointer-events-none opacity-0" : "opacity-100"
               }`}
             >
-              <span className="relative grid h-20 w-20 place-items-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md transition-transform duration-300 group-hover:scale-110 md:h-28 md:w-28">
+              <span className="relative grid h-20 w-20 place-items-center rounded-full border border-white/30 bg-black/45 backdrop-blur-md transition-transform duration-300 group-hover:scale-110 md:h-28 md:w-28">
                 <span className="absolute inset-0 animate-ping rounded-full border border-cyan/30 [animation-duration:2.4s]" />
                 <svg viewBox="0 0 24 24" className="ms-1 h-7 w-7 fill-white md:h-9 md:w-9" aria-hidden>
                   <polygon points="6,3 20,12 6,21" />
@@ -110,14 +110,14 @@ export default function Reel() {
             </button>
 
             {/* label */}
-            <div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-full bg-night/50 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.3em] md:text-[11px] text-ink/80 backdrop-blur-md rtl:tracking-normal md:start-7 md:top-7">
-              <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-cyan" : "bg-ink/50"}`} />
+            <div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.3em] md:text-[11px] text-white/90 backdrop-blur-md rtl:tracking-normal md:start-7 md:top-7">
+              <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-cyan" : "bg-white/60"}`} />
               {t("reel.label")}
             </div>
 
             {/* control bar */}
             <div
-              className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl bg-night/55 px-2 py-1.5 md:gap-4 md:rounded-2xl md:px-3 md:py-2.5 backdrop-blur-md transition-all duration-500 md:inset-x-7 md:bottom-7 ${
+              className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl bg-black/60 px-2 py-1.5 md:gap-4 md:rounded-2xl md:px-3 md:py-2.5 backdrop-blur-md transition-all duration-500 md:inset-x-7 md:bottom-7 ${
                 !started
                   ? "pointer-events-none translate-y-3 opacity-0"
                   : playing
