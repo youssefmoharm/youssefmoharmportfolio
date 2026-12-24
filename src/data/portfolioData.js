@@ -196,7 +196,7 @@ export const PROJECTS = [
     tech: ["Python", "Graph Algorithms", "Dynamic Programming", "A*", "Dijkstra"],
     impact:
       "Full transportation optimizer covering road design, emergency routing, traffic signal control, and transit scheduling.",
-    github: "https://github.com/youssefmoharm/Smart-City-Transportation-Network-Optimization-",
+    github: null,
     demo: null,
     accent: "accent",
   },
@@ -254,7 +254,7 @@ export const PROJECTS = [
       "Integrated cart, checkout flow, and order management for a retail workflow",
       "Designed a polished, responsive storefront with modern UI/UX patterns",
     ],
-    tech: ["React", "Node.js", "MongoDB", "Tailwind", "Authentication", "E-Commerce"],
+    tech: ["React", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Playwright"],
     impact:
       "Provides a conversion-focused storefront experience with reliable product browsing and end-to-end shopping flows.",
     github: "https://github.com/youssefmoharm/Nervee.shop",
@@ -302,7 +302,7 @@ export const PROJECTS = [
     tech: ["HTML", "CSS", "JavaScript", "Canvas API"],
     impact:
       "Brings common image processing operations to the browser with zero dependencies.",
-    github: "https://github.com/youssefmoharm/image-enhancement",
+    github: null,
     demo: null,
     accent: "primary",
   },
@@ -322,7 +322,7 @@ export const PROJECTS = [
     tech: ["Networking", "Cisco", "VLANs", "Routing Protocols"],
     impact:
       "Practical enterprise network design applying real-world principles of security, redundancy, and performance optimisation.",
-    github: "https://github.com/youssefmoharm/computer-network",
+    github: null,
     demo: null,
     accent: "accent",
   },

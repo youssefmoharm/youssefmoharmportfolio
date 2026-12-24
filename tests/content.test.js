@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { PROJECTS, CERTIFICATIONS } from "../src/data/portfolioData.js";
+import { PROJECTS_AR } from "../src/data/ar.js";
+import { CASES } from "../src/data/cases.js";
+import { knowledgeText } from "../src/lib/knowledge.js";
+
+const inPublic = (path) => existsSync(fileURLToPath(new URL(`../public${path}`, import.meta.url)));
+
+test("project ids are unique", () => {
+  const ids = PROJECTS.map((p) => p.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test("every project image exists in public/", () => {
+  for (const p of PROJECTS) {
+    for (const path of [p.shot, p.cover].filter(Boolean)) assert.ok(inPublic(path), `${p.id}: ${path}`);
+  }
+});
+
+test("every certificate file exists in public/", () => {
+  assert.ok(CERTIFICATIONS.length > 0);
+  for (const c of CERTIFICATIONS) assert.ok(inPublic(c.file), c.file);
+});
+
+test("the CV linked from the site exists", () => {
+  assert.ok(inPublic("/Youssef-Moharm-resume.pdf"));
+});
+
+test("project links are https URLs or null", () => {
+  for (const p of PROJECTS) {
+    for (const url of [p.github, p.demo]) assert.ok(url === null || new URL(url).protocol === "https:", `${p.id}: ${url}`);
+  }
+});
+
+test("Arabic copy and case studies refer to real projects", () => {
+  const ids = new Set(PROJECTS.map((p) => p.id));
+  for (const id of [...Object.keys(PROJECTS_AR), ...CASES.map((c) => c.id)]) assert.ok(ids.has(id), id);
+});
+
+test("the chat knowledge has no empty values in it", () => {
+  assert.doesNotMatch(knowledgeText(), /\b(undefined|null|NaN)\b/);
+});
