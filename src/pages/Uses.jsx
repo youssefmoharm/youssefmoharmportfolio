@@ -1,12 +1,10 @@
 import { Fade, Title } from "../components/Reveal";
 import { USES } from "../data/now";
 import { pick, usePrefs } from "../lib/prefs";
-import { useMeta } from "../lib/meta";
 import { Link } from "../lib/router";
 
 export default function Uses() {
   const { t, lang } = usePrefs();
-  useMeta({ title: `${t("uses.title")} · Youssef Moharm`, description: t("uses.sub"), path: "/uses" });
   return (
     <section data-field="net" data-field-x="0.32" data-field-scale="0.6" className="relative min-h-[100svh] pb-24 pt-40">
       <div className="shell">

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { setSound, soundOn, subscribeSound } from "../lib/sound";
-import { Link } from "../lib/router";
+import { Link, currentPath } from "../lib/router";
+import { localize } from "../lib/site";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import Logo from "./Logo";
 import { SOCIAL_LINKS } from "../data/portfolioData";
@@ -32,21 +33,6 @@ function ThemeIcon({ theme }) {
   );
 }
 
-function SoundIcon({ on }) {
-  return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
-      {on ? (
-        <path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10" />
-      ) : (
-        <path d="M3 12h18" />
-      )}
-    </svg>
-  );
-}
-
-const ICON_BTN =
-  "grid h-10 w-10 place-items-center rounded-full border border-ink/15 text-ink/80 transition hover:border-ink/40 hover:text-ink";
-
 export default function Header({ go, isHome }) {
   const { t, theme, toggleTheme, toggleLang, lang } = usePrefs();
   const snd = useSyncExternalStore(subscribeSound, soundOn, () => false);
@@ -66,8 +52,8 @@ export default function Header({ go, isHome }) {
           const el = document.getElementById(id);
           if (el && el.getBoundingClientRect().top <= mid) cur = id;
         }
-      else if (window.location.pathname.startsWith("/notes")) cur = "notes";
-      else if (window.location.pathname.startsWith("/work")) cur = "work";
+      else if (currentPath().startsWith("/notes")) cur = "notes";
+      else if (currentPath().startsWith("/work")) cur = "work";
       setActive(cur);
     };
     onScroll();
@@ -95,62 +81,38 @@ export default function Header({ go, isHome }) {
         <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-violet via-azure to-cyan" />
       </div>
 
-      {/* bottom-start dock: terminal mode and sound */}
-      <div className="fixed bottom-6 start-5 z-50 flex flex-col gap-2 md:start-[38px]">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event("ym:terminal"))}
-            aria-label={t("ui.terminal")}
-            title={`${t("ui.terminal")} ( \` )`}
-            className={`${ICON_BTN} glass font-mono text-[12px]`}
-          >
-            &gt;_
-          </button>
-          <button
-            type="button"
-            onClick={() => setSound(!snd)}
-            aria-label={snd ? t("ui.soundOff") : t("ui.soundOn")}
-            aria-pressed={snd}
-            className={`${ICON_BTN} glass`}
-          >
-            <SoundIcon on={snd} />
-          </button>
-      </div>
-
       <header className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-x-0 top-0 h-[110px] bg-gradient-to-b from-night via-night/80 to-transparent transition-opacity duration-500 xl:hidden ${
-            scrolled ? "opacity-100" : "opacity-0"
+          className={`pointer-events-none absolute inset-0 border-b border-ink/10 bg-night transition-opacity duration-300 ${
+            scrolled && !open ? "opacity-100" : "opacity-0"
           }`}
         />
-        <div className="relative mx-auto flex h-[88px] max-w-[1440px] items-center justify-between px-6 md:px-14">
-          <a href="#home" onClick={(e) => jump(e, "home")} className="text-ink" aria-label={t("nav.top")}>
+        <div className="relative mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-6 md:px-14">
+          <a href={localize("/", lang)} onClick={(e) => jump(e, "home")} className="text-ink" aria-label={t("nav.top")}>
             <Logo className="h-8 w-auto md:h-9" />
           </a>
 
           <nav
             aria-label={t("nav.sections")}
-            className={`absolute left-1/2 hidden -translate-x-1/2 rounded-full px-3 py-2 transition-all duration-500 xl:block ${
-              scrolled ? "glass shadow-[0_10px_40px_-15px_rgba(0,0,0,0.6)]" : "border border-transparent"
-            }`}
+            className="hidden xl:block"
           >
             <ul className="flex items-center">
               {NAV.map((id) => (
                 <li key={id}>
                   <a
-                    href={id === "notes" ? "/notes" : `/#${id}`}
+                    href={localize(id === "notes" ? "/notes" : `/#${id}`, lang)}
                     onClick={(e) => jump(e, id)}
                     aria-current={active === id ? "true" : undefined}
-                    className={`relative block px-4 py-2 font-display text-[15px] transition-colors duration-300 xl:px-5 ${
-                      active === id ? "text-ink" : "text-ink/55 hover:text-ink"
+                    className={`relative block px-3 py-2 font-display text-[15px] transition-colors duration-300 2xl:px-5 ${
+                      active === id ? "text-ink" : "text-ink/70 hover:text-ink"
                     }`}
                   >
                     {t(`nav.${id}`)}
                     {active === id && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute inset-x-4 -bottom-0.5 xl:inset-x-5 h-[2px] rounded bg-gradient-to-r from-azure to-cyan"
+                        className="absolute inset-x-3 -bottom-0.5 2xl:inset-x-5 h-[2px] rounded bg-gradient-to-r from-azure to-cyan"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
                       />
                     )}
@@ -179,7 +141,7 @@ export default function Header({ go, isHome }) {
               <ThemeIcon theme={theme} />
             </button>
             <a
-              href="/#contact"
+              href={localize("/#contact", lang)}
               onClick={(e) => jump(e, "contact")}
               className="group ms-3 hidden items-center gap-3 font-display text-[16px] text-ink sm:inline-flex md:ms-5"
             >
@@ -216,7 +178,7 @@ export default function Header({ go, isHome }) {
             role="dialog"
             aria-modal="true"
             aria-label={t("menu.label")}
-            className="fixed inset-0 z-[60] overflow-y-auto bg-night/95 backdrop-blur-xl"
+            className="fixed inset-0 z-[60] overflow-y-auto bg-night backdrop-blur-xl"
             initial={{ clipPath: "circle(0% at 95% 5%)" }}
             animate={{ clipPath: "circle(150% at 95% 5%)" }}
             exit={{ clipPath: "circle(0% at 95% 5%)" }}
@@ -232,7 +194,7 @@ export default function Header({ go, isHome }) {
                     transition={{ duration: 0.9, ease: EASE, delay: 0.15 + i * 0.06 }}
                   >
                     <a
-                      href={id === "notes" ? "/notes" : `/#${id}`}
+                      href={localize(id === "notes" ? "/notes" : `/#${id}`, lang)}
                       onClick={(e) => jump(e, id)}
                       className="group flex items-baseline gap-5 font-display text-[clamp(2.4rem,7vw,5.5rem)] font-bold uppercase leading-[1.08] text-ink/90 transition-colors hover:text-ink"
                     >
@@ -266,6 +228,11 @@ export default function Header({ go, isHome }) {
                   <li>
                     <Link to="/uses" onClick={() => setOpen(false)} className="hover:text-ink">
                       {t("uses.title")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/lab" onClick={() => setOpen(false)} className="hover:text-ink">
+                      {t("lab.title")}
                     </Link>
                   </li>
                   <li>

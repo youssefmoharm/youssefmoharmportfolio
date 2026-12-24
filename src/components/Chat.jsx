@@ -4,25 +4,23 @@ import { usePrefs } from "../lib/prefs";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-async function offlineAnswer(q, lang) {
-  const { searchAnswer } = await import("../lib/knowledge.js");
-  const hits = searchAnswer(q, 2);
-  if (!hits.length)
-    return lang === "ar"
-      ? "لم أجد ذلك في محتوى الموقع. يمكنك مراسلة يوسف على youssefmoharm74@gmail.com."
-      : "I couldn’t find that on the site. You can email Youssef at youssefmoharm74@gmail.com.";
-  const trim = (s) => (s.length > 420 ? s.slice(0, 420).replace(/\s+\S*$/, "") + "…" : s);
-  return hits.map((h) => `${h.title}\n${trim(h.text)}`).join("\n\n");
-}
-
 export default function Chat() {
-  const { t, lang } = usePrefs();
+  const { t } = usePrefs();
+  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState([]);
   const list = useRef(null);
   const field = useRef(null);
+
+  // The button only appears when the server has a model to answer with.
+  useEffect(() => {
+    fetch("/api/ask")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setReady(d?.ready === true))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
@@ -52,18 +50,15 @@ export default function Chat() {
       if (r.ok) {
         const data = await r.json();
         reply = data.answer ? { role: "assistant", content: data.answer, via: "model" } : { role: "assistant", content: t("chat.error"), error: true };
-      } else if (r.status === 429) {
-        reply = { role: "assistant", content: t("chat.error"), error: true };
-      } else {
-        reply = { role: "assistant", content: await offlineAnswer(question, lang), via: "offline" };
-      }
+      } else reply = { role: "assistant", content: t("chat.error"), error: true };
     } catch {
-      reply = { role: "assistant", content: await offlineAnswer(question, lang), via: "offline" };
+      reply = { role: "assistant", content: t("chat.error"), error: true };
     }
     setMsgs((m) => [...m, reply]);
     setBusy(false);
   };
 
+  if (!ready) return null;
   return (
     <>
       <motion.button
@@ -71,6 +66,7 @@ export default function Chat() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="portfolio-chat"
+        aria-label={open ? t("chat.close") : t("chat.open")}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.6, duration: 0.8, ease: EASE }}
@@ -132,7 +128,7 @@ export default function Chat() {
                     <p className={`whitespace-pre-line rounded-2xl rounded-ss-md px-4 py-3 text-[14px] leading-relaxed ${m.error ? "bg-bad/10 text-ink/80" : "bg-ink/[0.06] text-ink/85"}`}>
                       {m.content}
                     </p>
-                    {m.via && <p className="mt-1 ps-2 text-[10.5px] uppercase tracking-[0.14em] text-ink/35 rtl:tracking-normal">{t(m.via === "model" ? "chat.model" : "chat.offline")}</p>}
+                    {m.via && <p className="mt-1 ps-2 text-[10.5px] uppercase tracking-[0.14em] text-ink/35 rtl:tracking-normal">{t("chat.model")}</p>}
                   </div>
                 )
               )}

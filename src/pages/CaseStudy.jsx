@@ -4,7 +4,6 @@ import { CASES, caseById } from "../data/cases";
 import { PROJECTS } from "../data/portfolioData";
 import { usePrefs, pick } from "../lib/prefs";
 import { Link } from "../lib/router";
-import { useMeta } from "../lib/meta";
 import NotFound from "./NotFound";
 
 function Heading({ n, children }) {
@@ -19,7 +18,6 @@ function Heading({ n, children }) {
 export default function CaseStudy({ id }) {
   const { t, lang } = usePrefs();
   const c = caseById(id);
-  useMeta(c ? { title: `${pick(c.title, lang)} · Youssef Moharm`, description: pick(c.summary, lang), path: `/work/${id}`, type: "article" } : null);
   if (!c) return <NotFound />;
   const idx = CASES.indexOf(c);
   const next = CASES[(idx + 1) % CASES.length];
@@ -52,7 +50,7 @@ export default function CaseStudy({ id }) {
 
       <div data-field="dust" className="shell">
         <Fade className="glass overflow-hidden rounded-3xl p-2">
-          <img src={c.cover} alt={t("work.diagram", { name: pick(c.title, lang) })} className="block w-full rounded-[1.25rem]" />
+          <img src={c.cover} alt={t(c.cover.includes("/project-shots/") ? "work.screenshot" : "work.diagram", { name: pick(c.title, lang) })} className="block w-full rounded-[1.25rem]" />
         </Fade>
 
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">

@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Fade, Title } from "../components/Reveal";
-import { SKILLS } from "../data/portfolioData";
+import { PROJECTS, SKILLS } from "../data/portfolioData";
 import profileImg from "../assets/profile.jpg";
 import { usePrefs } from "../lib/prefs";
-import { CATEGORY_AR } from "../data/ar";
-
-const LEVEL = {
-  Expert: "border-cyan/50 bg-cyan/15 text-ink",
-  Proficient: "border-azure/40 bg-azure/10 text-ink/85",
-  Familiar: "border-ink/15 text-ink/55",
-};
+import { CATEGORY_AR, PROJECTS_AR } from "../data/ar";
+import { caseById } from "../data/cases";
+import { Link } from "../lib/router";
 
 const FACTS = [
   { n: 500, suffix: "+", label: "fact.iti" },
@@ -37,6 +33,27 @@ function Count({ n, suffix }) {
   );
 }
 
+const PILL = "inline-block rounded-full border px-3 py-1 text-[13px]";
+
+/* A skill with a project behind it links to the case study, or to the code. */
+function Skill({ skill, lang }) {
+  const p = PROJECTS.find((x) => x.id === skill.project);
+  if (!p) return <span className={`${PILL} border-ink/15 text-ink/70`}><bdi dir="ltr">{skill.name}</bdi></span>;
+  const props = {
+    title: (lang === "ar" && PROJECTS_AR[p.id]?.title) || p.title,
+    className: `${PILL} border-azure/40 bg-azure/10 text-ink/90 transition hover:border-cyan`,
+  };
+  return caseById(p.id) ? (
+    <Link to={`/work/${p.id}`} {...props}>
+      <bdi dir="ltr">{skill.name}</bdi> <span aria-hidden>↗</span>
+    </Link>
+  ) : (
+    <a href={p.github} target="_blank" rel="noopener noreferrer" {...props}>
+      <bdi dir="ltr">{skill.name}</bdi> <span aria-hidden>↗</span>
+    </a>
+  );
+}
+
 export default function About() {
   const { t, lang } = usePrefs();
   const ref = useRef(null);
@@ -45,7 +62,7 @@ export default function About() {
   const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-6%", "6%"]);
 
   return (
-    <section id="about" ref={ref} data-field="ring" data-field-x="-0.24" data-field-scale="0.75" className="relative py-28 md:py-40">
+    <section id="about" ref={ref} data-field="ring" data-field-x="-0.24" data-field-scale="0.75" className="relative py-20 md:py-24">
       <div className="shell grid items-center gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
         <Fade className="relative mx-auto w-full max-w-[420px]">
           <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-violet/30 via-azure/10 to-cyan/30 blur-3xl" aria-hidden />
@@ -86,23 +103,8 @@ export default function About() {
         </div>
       </div>
 
-      {/* principles */}
-      <div className="shell mt-24 grid gap-5 md:grid-cols-3">
-        {[
-          ["think", "01"],
-          ["build", "02"],
-          ["aim", "03"],
-        ].map(([k, n], i) => (
-          <Fade key={k} delay={i * 0.08} className="glass glow-edge rounded-3xl p-7 md:p-8">
-            <p className="font-mono text-[12px] text-cyan">{n}</p>
-            <h3 className="mt-4 font-display text-[clamp(1.2rem,1.7vw,1.5rem)] font-semibold text-ink">{t(`about.${k}.t`)}</h3>
-            <p className="mt-3 text-[15px] leading-[1.75] text-ink/65">{t(`about.${k}`)}</p>
-          </Fade>
-        ))}
-      </div>
-
       {/* toolkit */}
-      <div className="shell mt-28 md:mt-36">
+      <div className="shell mt-16">
         <Fade>
           <p className="eyebrow">{t("about.toolkit")}</p>
           <p className="mt-3 max-w-[40rem] text-[15px] text-ink/60">{t("about.toolsub")}</p>
@@ -113,25 +115,14 @@ export default function About() {
               <p className="border-b border-ink/10 pb-3 font-display text-[15px] font-semibold text-ink">{lang === "ar" ? CATEGORY_AR[g.category] || g.category : g.category}</p>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {g.items.map((s) => (
-                  <li
-                    key={s.name}
-                    title={t(`lvl.${s.level}`)}
-                    className={`rounded-full border px-3 py-1 text-[12.5px] ${LEVEL[s.level] || LEVEL.Familiar}`}
-                  >
-                    {s.name}
+                  <li key={s.name}>
+                    <Skill skill={s} lang={lang} />
                   </li>
                 ))}
               </ul>
             </Fade>
           ))}
         </div>
-        <ul className="mt-8 flex flex-wrap items-center gap-5 text-[12px] text-ink/55">
-          {Object.entries(LEVEL).map(([k, c]) => (
-            <li key={k} className="flex items-center gap-2">
-              <span className={`inline-block h-2.5 w-5 rounded-full border ${c}`} aria-hidden /> {t(`lvl.${k}`)}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

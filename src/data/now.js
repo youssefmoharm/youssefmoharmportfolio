@@ -28,10 +28,10 @@ export const NOW = {
 };
 
 export const USES = [
-  { group: { en: "Languages", ar: "اللغات" }, items: ["Python", "SQL", "Java", "C++", "JavaScript"] },
-  { group: { en: "Machine learning", ar: "تعلّم الآلة" }, items: ["PyTorch", "TensorFlow / Keras", "scikit-learn", "RoBERTa fine-tuning"] },
+  { group: { en: "Languages", ar: "اللغات" }, items: ["Python", "SQL", "Java", "C++", "TypeScript"] },
+  { group: { en: "Machine learning", ar: "تعلّم الآلة" }, items: ["PyTorch", "TensorFlow / Keras", "scikit-learn", "Imbalanced-learn"] },
   { group: { en: "Data", ar: "البيانات" }, items: ["pandas", "NumPy", "Jupyter", "OpenCV"] },
-  { group: { en: "Backend & databases", ar: "الخلفية وقواعد البيانات" }, items: ["FastAPI", "Flask", "PostgreSQL", "pgvector", "MySQL", "REST APIs"] },
+  { group: { en: "Backend & databases", ar: "الخلفية وقواعد البيانات" }, items: ["FastAPI", "Fastify", "Flask", "PostgreSQL", "pgvector", "MySQL", "REST APIs"] },
   { group: { en: "Tools", ar: "الأدوات" }, items: ["Git & GitHub", "Streamlit", "Docker"] },
   { group: { en: "This site", ar: "هذا الموقع" }, items: ["React", "Vite", "Tailwind CSS", "three.js", "Framer Motion", "Lenis", "Claude API", "Vercel"] },
 ];

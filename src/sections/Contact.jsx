@@ -6,23 +6,47 @@ import { usePrefs } from "../lib/prefs";
 import QuickContact from "../components/QuickContact";
 
 const EMAIL = "youssefmoharm74@gmail.com";
+const EMPTY = { name: "", email: "", company: "", message: "", website: "" };
 const TOPICS = ["full", "intern", "freelance", "other"];
 
 export default function Contact({ go }) {
   const { t } = usePrefs();
   const [topic, setTopic] = useState(TOPICS[0]);
-  const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
+  const [form, setForm] = useState(EMPTY);
+  const [status, setStatus] = useState("idle");
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = (e) => {
-    e.preventDefault();
-    const subject = `${t(`topic.${topic}`)} · ${form.name || "Hello"}${form.company ? ` (${form.company})` : ""}`;
-    const body = `${form.message}\n\n${form.name}${form.email ? `\n${form.email}` : ""}${form.company ? `\n${form.company}` : ""}`;
+  const mailto = () => {
+    const subject = `${t(`topic.${topic}`)} · ${form.name}${form.company ? ` (${form.company})` : ""}`;
+    const body = `${form.message}
+
+${form.name}
+${form.email}${form.company ? `
+${form.company}` : ""}`;
     window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
+  const submit = async (e) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    setStatus("sending");
+    try {
+      const r = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, topic }),
+      });
+      if (!r.ok) throw new Error(r.status);
+      setStatus("sent");
+      setForm(EMPTY);
+    } catch {
+      setStatus("mail");
+      mailto();
+    }
+  };
+
   return (
-    <section id="contact" data-field="wave" data-field-y="0.1" className="relative pb-10 pt-20 md:pt-28">
+    <section id="contact" data-field="wave" data-field-y="0.1" className="relative pb-10 pt-16 md:pt-20">
       <div className="shell">
         <Fade className="glass glow-edge rounded-[2rem] p-7 md:p-14">
           <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
@@ -64,13 +88,15 @@ export default function Contact({ go }) {
                 </label>
                 <label className="block">
                   <span className="sr-only">{t("contact.email")}</span>
-                  <input className="field" type="email" placeholder={t("contact.email")} value={form.email} onChange={set("email")} autoComplete="email" />
+                  <input className="field" type="email" placeholder={t("contact.email")} value={form.email} onChange={set("email")} autoComplete="email" required />
                 </label>
                 <label className="block sm:col-span-2">
                   <span className="sr-only">{t("contact.company")}</span>
                   <input className="field" placeholder={t("contact.company")} value={form.company} onChange={set("company")} autoComplete="organization" />
                 </label>
               </div>
+              {/* bots fill every field; people never see this one */}
+              <input className="hidden" name="website" tabIndex={-1} autoComplete="off" aria-hidden value={form.website} onChange={set("website")} />
               <fieldset>
                 <legend className="mb-4 font-sans text-[15px] text-ink">{t("contact.about")}</legend>
                 <div className="flex flex-wrap gap-2.5">
@@ -94,10 +120,12 @@ export default function Contact({ go }) {
                 <textarea className="field min-h-[120px] resize-y" placeholder={t("contact.message")} value={form.message} onChange={set("message")} required />
               </label>
               <div>
-                <button type="submit" className="btn-grad w-full justify-center">
-                  {t("contact.send")} <Arrow className="h-4 w-4" />
+                <button type="submit" disabled={status === "sending"} className="btn-grad w-full justify-center disabled:opacity-60">
+                  {status === "sending" ? t("contact.sending") : t("contact.send")} <Arrow className="h-4 w-4" />
                 </button>
-                <p className="mt-3 text-center text-[12px] text-ink/40">{t("contact.note")}</p>
+                <p role="status" className="mt-3 text-center text-[13px] text-ink/70">
+                  {t(status === "sent" ? "contact.sent" : status === "mail" ? "contact.mail" : "contact.note")}
+                </p>
               </div>
             </form>
           </div>

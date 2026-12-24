@@ -5,14 +5,61 @@
 
 export const CASES = [
   {
+    id: "cyrkil-voice",
+    cover: "/project-shots/cyrkil-voice.webp",
+    github: "https://github.com/youssefmoharm/cyrkil-live-voice-translation",
+    role: { en: "Prototype for CYRKIL · speech and LLM engineering", ar: "نموذج أولي لشركة CYRKIL · هندسة الصوت والنماذج اللغوية" },
+    title: { en: "Live voice translation for Arabic calls", ar: "ترجمة صوتية فورية للمكالمات العربية" },
+    summary: {
+      en: "A two-phone video call where each person speaks their own language and hears the other in a natural voice about a second and a half later. Spoken Egyptian Arabic was the starting point, not an afterthought.",
+      ar: "مكالمة فيديو بين هاتفين يتحدث فيها كل شخص بلغته ويسمع الآخر بصوت طبيعي بعد نحو ثانية ونصف. كانت العامية المصرية نقطة البداية، لا إضافة لاحقة.",
+    },
+    problem: {
+      en: [
+        "Spoken Egyptian Arabic is rarely supported by translation tools. Real speech is colloquial and mixes in English or French words.",
+        "A live call adds two harder constraints. The translation has to arrive before the conversation stalls, and a wrong price or phone number is worse than no translation.",
+      ],
+      ar: [
+        "نادرًا ما تدعم أدوات الترجمة العامية المصرية. الكلام الحقيقي عامي ويختلط بكلمات إنجليزية أو فرنسية.",
+        "وتضيف المكالمة الحية قيدين أصعب: يجب أن تصل الترجمة قبل أن يتعثر الحوار، والسعر أو رقم الهاتف الخاطئ أسوأ من غياب الترجمة.",
+      ],
+    },
+    steps: [
+      { h: { en: "Recognise in the browser", ar: "التعرّف داخل المتصفح" }, p: { en: "Azure Speech turns each sentence into text on the phone itself, with a confidence score. Call audio goes phone to phone over WebRTC and never reaches my server.", ar: "يحوّل Azure Speech كل جملة إلى نص على الهاتف نفسه مع درجة ثقة. ينتقل صوت المكالمة من هاتف إلى هاتف عبر WebRTC ولا يصل إلى خادمي." } },
+      { h: { en: "Translate with context", ar: "الترجمة مع السياق" }, p: { en: "A language model on Groq receives the sentence and the last six sentences, and returns structured JSON. If it is rate limited, the call falls back to a second model and then to Gemini.", ar: "يستقبل نموذج لغوي على Groq الجملة وآخر ست جمل ويعيد JSON منظمًا. وعند بلوغ حد الاستخدام ينتقل الطلب إلى نموذج ثانٍ ثم إلى Gemini." } },
+      { h: { en: "Review in code", ar: "المراجعة بالكود" }, p: { en: "Plain code, not a second model, compares numbers, prices, dates and names between source and translation. A mismatch holds playback, and very low recognition confidence asks the speaker to repeat. It takes about 1 ms.", ar: "كود عادي، لا نموذج ثانٍ، يقارن الأرقام والأسعار والتواريخ والأسماء بين الأصل والترجمة. أي اختلاف يوقف التشغيل، والثقة المنخفضة جدًا تطلب من المتحدث الإعادة. يستغرق ذلك نحو 1 مللي ثانية." } },
+      { h: { en: "Speak as it streams", ar: "النطق أثناء البث" }, p: { en: "Azure neural voices are streamed in chunks, so playback starts with the first chunk instead of waiting for the whole sentence.", ar: "تُبث أصوات Azure العصبية على أجزاء، فيبدأ التشغيل مع أول جزء بدل انتظار الجملة كاملة." } },
+      { h: { en: "Cut the delay", ar: "تقليل التأخير" }, p: { en: "The first real call averaged about 3.4 seconds. Warm connections, a shorter end-of-speech pause, a faster model, instant fallback and streamed audio brought it down.", ar: "بلغ متوسط أول مكالمة حقيقية نحو 3.4 ثانية. خفّضته الاتصالات الدافئة، وتقصير مهلة نهاية الكلام، ونموذج أسرع، والانتقال الفوري للبديل، والصوت المتدفق." } },
+    ],
+    metrics: [
+      { v: "1.47 s", l: { en: "median delay, Egyptian Arabic to English (22 samples)", ar: "وسيط التأخير من العامية المصرية إلى الإنجليزية (22 عينة)" } },
+      { v: "1.18 s", l: { en: "median delay, English to Egyptian Arabic (15 samples)", ar: "وسيط التأخير من الإنجليزية إلى العامية المصرية (15 عينة)" } },
+      { v: "1.98 s", l: { en: "90th percentile, Egyptian Arabic to English", ar: "المئين 90 من العامية المصرية إلى الإنجليزية" } },
+      { v: "≈ 1 ms", l: { en: "cost of the safety review per sentence", ar: "تكلفة مراجعة الأمان لكل جملة" } },
+    ],
+    lessons: {
+      en: [
+        "Measure each stage separately. The biggest savings came from connections and pauses, not only from the model.",
+        "Check facts with code. A number either matches or it does not, so it needs no second model.",
+        "State the limits. Recognition time is under-measured, so a cautious estimate for Arabic to English is about 1.6 seconds, and the sample is small.",
+      ],
+      ar: [
+        "قِس كل مرحلة على حدة. جاء أكبر توفير من الاتصالات والمهلات، لا من النموذج وحده.",
+        "تحقق من الحقائق بالكود. الرقم إما مطابق أو لا، فلا حاجة إلى نموذج ثانٍ.",
+        "اذكر الحدود. زمن التعرّف مقيس بأقل من حقيقته، لذا فالتقدير الحذر من العربية إلى الإنجليزية نحو 1.6 ثانية، والعينة صغيرة.",
+      ],
+    },
+    stack: ["TypeScript", "React", "WebRTC", "Node.js", "Fastify", "Azure Speech", "Groq", "Gemini", "Railway"],
+  },
+  {
     id: "text-to-sql-platform",
     cover: "/project-covers/text-to-sql-platform.svg",
     github: "https://github.com/youssefmoharm/iti-text-to-sql-platform",
     role: { en: "Backend & LLM engineering", ar: "هندسة الخلفية والنماذج اللغوية" },
     title: { en: "Multi-tenant text-to-SQL platform", ar: "منصة متعددة المستأجرين لتحويل الأسئلة إلى SQL" },
     summary: {
-      en: "A FastAPI backend that connects to each tenant’s own PostgreSQL database at runtime, lets people ask it questions in plain language, and refuses to run anything it cannot prove is a safe, permitted read.",
-      ar: "خلفية مبنية بـ FastAPI تتصل بقاعدة بيانات PostgreSQL الخاصة بكل مستأجر وقت التشغيل، وتتيح طرح الأسئلة بلغة طبيعية، وترفض تنفيذ أي شيء لا تستطيع إثبات أنه قراءة آمنة ومسموح بها.",
+      en: "A FastAPI backend that connects to each tenant’s own PostgreSQL database at runtime, lets people ask it questions in plain language, and refuses to run anything it cannot prove is a safe, permitted read. The public demo runs without a language model, on the built-in rule-based generator.",
+      ar: "خلفية مبنية بـ FastAPI تتصل بقاعدة بيانات PostgreSQL الخاصة بكل مستأجر وقت التشغيل، وتتيح طرح الأسئلة بلغة طبيعية، وترفض تنفيذ أي شيء لا تستطيع إثبات أنه قراءة آمنة ومسموح بها. يعمل العرض العام بدون نموذج لغوي، بالمولّد المدمج القائم على القواعد.",
     },
     problem: {
       en: [
@@ -70,11 +117,13 @@ export const CASES = [
     lessons: {
       en: [
         "Treat model output as untrusted input. Validating an AST is far more reliable than prompting the model to behave.",
+        "Safety is tested, accuracy is not yet: 42 tests cover isolation and validation, but there is no measured rate of correct SQL. That is the next piece of work.",
         "Keep permissions in the backend, not in the prompt. A row filter the model never sees cannot be talked around.",
         "Deterministic fallbacks for the LLM and the embeddings made the whole system testable offline, end to end.",
       ],
       ar: [
         "عامل مخرجات النموذج كمدخلات غير موثوقة. التحقق من الشجرة البنائية أكثر اعتمادية بكثير من مطالبة النموذج بحسن التصرف.",
+        "الأمان مُختبَر أما الدقة فليست بعد: 42 اختبارًا تغطي العزل والتحقق، لكن لا توجد نسبة مقيسة لصحة SQL. هذه هي الخطوة التالية.",
         "اجعل الصلاحيات في الخلفية لا في التعليمات. مرشح الصفوف الذي لا يراه النموذج لا يمكن إقناعه بتجاوزه.",
         "البدائل الحتمية للنموذج اللغوي وللمتجهات جعلت النظام كله قابلًا للاختبار دون إنترنت من البداية إلى النهاية.",
       ],
@@ -165,8 +214,8 @@ export const CASES = [
     role: { en: "Machine learning", ar: "تعلّم الآلة" },
     title: { en: "Credit card fraud detection", ar: "كشف احتيال بطاقات الائتمان" },
     summary: {
-      en: "A full supervised-learning pipeline on anonymised European cardholder transactions, built to compare classifiers fairly on a heavily imbalanced problem.",
-      ar: "خط تعلّم خاضع للإشراف كامل على معاملات مجهولة الهوية لحاملي بطاقات أوروبيين، مبني لمقارنة المصنّفات بإنصاف في مشكلة شديدة عدم التوازن.",
+      en: "A supervised-learning pipeline that compares classifiers fairly on a heavily imbalanced problem. Results are on synthetic transactions shaped like the public European cardholder dataset, not on real card data.",
+      ar: "خط تعلّم خاضع للإشراف يقارن المصنّفات بإنصاف في مشكلة شديدة عدم التوازن. النتائج على معاملات اصطناعية بنفس شكل البيانات الأوروبية العامة، لا على بيانات بطاقات حقيقية.",
     },
     problem: {
       en: [
@@ -185,8 +234,8 @@ export const CASES = [
       { h: { en: "Judge on the right metrics", ar: "التقييم بالمقاييس الصحيحة" }, p: { en: "Precision, recall, F1 and ROC-AUC rather than accuracy, which is misleading here.", ar: "الدقة النوعية والاسترجاع وF1 وROC-AUC بدلًا من الدقة العامة المضللة هنا." } },
     ],
     metrics: [
-      { v: "4", l: { en: "classifiers under one protocol", ar: "مصنّفات وفق بروتوكول واحد" } },
-      { v: "4", l: { en: "imbalance-aware metrics", ar: "مقاييس تراعي عدم التوازن" } },
+      { v: "0.86", l: { en: "precision of the original Random Forest on a small, balanced 98-row test set", ar: "الدقة النوعية للنموذج الأصلي على بيانات اختبار صغيرة ومتوازنة من 98 صفًا" } },
+      { v: "0.014", l: { en: "precision of the same model on 20,000 synthetic rows at a realistic fraud rate", ar: "الدقة النوعية للنموذج نفسه على 20,000 صف اصطناعي بنسبة احتيال واقعية" } },
     ],
     lessons: {
       en: [

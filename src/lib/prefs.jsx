@@ -1,19 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { STRINGS } from "../i18n/strings";
+import { currentPath, navigate, useLang } from "./router";
 
 const Ctx = createContext(null);
 
-const read = (k, fallback) => {
-  try {
-    return localStorage.getItem(k) || fallback;
-  } catch {
-    return fallback;
-  }
-};
-
 export function PrefsProvider({ children }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "dark");
-  const [lang, setLang] = useState(() => (read("lang", "en") === "ar" ? "ar" : "en"));
+  const lang = useLang(); // the address decides: Arabic pages live under /ar
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -29,11 +22,6 @@ export function PrefsProvider({ children }) {
     const html = document.documentElement;
     html.lang = lang;
     html.dir = lang === "ar" ? "rtl" : "ltr";
-    try {
-      localStorage.setItem("lang", lang);
-    } catch {
-      /* private mode */
-    }
   }, [lang]);
 
   const t = useCallback(
@@ -52,7 +40,7 @@ export function PrefsProvider({ children }) {
       dir: lang === "ar" ? "rtl" : "ltr",
       t,
       toggleTheme: () => setTheme((x) => (x === "dark" ? "light" : "dark")),
-      toggleLang: () => setLang((x) => (x === "en" ? "ar" : "en")),
+      toggleLang: () => navigate(currentPath(), lang === "en" ? "ar" : "en"),
     }),
     [theme, lang, t]
   );

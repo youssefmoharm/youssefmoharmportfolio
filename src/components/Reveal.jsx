@@ -27,12 +27,12 @@ export function Words({ text, className = "", wordClass = "", delay = 0, stagger
   return (
     <motion.span
       className={className}
-      aria-label={text}
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ staggerChildren: stagger, delayChildren: delay }}
     >
+      <span className="sr-only">{text}</span>
       {words.map((w, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom pb-[0.1em] -mb-[0.1em]">
           <motion.span

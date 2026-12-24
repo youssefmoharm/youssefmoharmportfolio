@@ -2,7 +2,7 @@
 /*
  * Vercel serverless function behind the "Ask my portfolio" chat.
  * Reads ANTHROPIC_API_KEY from the Vercel project's environment variables.
- * Without a key it answers 503 and the browser falls back to keyword search.
+ * GET says whether a key is set; the browser hides the chat when it is not.
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { knowledgeText } from "../src/lib/knowledge.js";
@@ -32,8 +32,9 @@ function limited(ip) {
 }
 
 export default async function handler(req, res) {
+  if (req.method === "GET") return res.status(200).json({ ready: Boolean(process.env.ANTHROPIC_API_KEY) });
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "method_not_allowed" });
   }
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "not_configured" });
