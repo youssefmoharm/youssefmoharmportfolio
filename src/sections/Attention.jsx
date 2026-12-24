@@ -26,7 +26,7 @@ export default function Attention() {
     .slice(0, 3);
 
   return (
-    <section id="attention" data-field="dust" className="relative py-24 md:py-32">
+    <section id="attention" data-field="dust" className="relative py-16 md:py-20">
       <div className="shell">
         <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-end">
           <Title top={t("att.top")} bottom={t("att.bottom")} />

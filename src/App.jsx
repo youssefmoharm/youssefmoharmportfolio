@@ -4,53 +4,43 @@ import { Analytics } from "@vercel/analytics/react";
 import Header from "./components/Header";
 import Cursor from "./components/Cursor";
 const ParticleField = lazy(() => import("./components/ParticleField"));
-import Chat from "./components/Chat";
+const Chat = lazy(() => import("./components/Chat"));
 import Intro from "./components/Intro";
 import PageCurtain from "./components/PageCurtain";
-import Marquee from "./sections/Marquee";
-import Attention from "./sections/Attention";
 import Testimonials from "./sections/Testimonials";
-import Terminal from "./components/Terminal";
-import TrainGame from "./components/TrainGame";
+const Terminal = lazy(() => import("./components/Terminal"));
+const TrainGame = lazy(() => import("./components/TrainGame"));
 import { sound } from "./lib/sound";
 import Hero from "./sections/Hero";
-import Statement from "./sections/Statement";
-import Reel from "./sections/Reel";
 import Showcase from "./sections/Showcase";
 import Work from "./sections/Work";
 import About from "./sections/About";
 import Experience from "./sections/Experience";
-import GitHub from "./sections/GitHub";
 import Notes from "./sections/Notes";
 import Certificates from "./sections/Certificates";
 import Contact from "./sections/Contact";
 import { usePrefs } from "./lib/prefs";
-import { matchRoute, navigate, usePath } from "./lib/router";
+import { currentLang, currentPath, matchRoute, navigate, usePath } from "./lib/router";
 import { useMeta } from "./lib/meta";
+import { localize } from "./lib/site";
 
 const CaseStudy = lazy(() => import("./pages/CaseStudy"));
 const NotesIndex = lazy(() => import("./pages/NotesIndex"));
 const NotePage = lazy(() => import("./pages/NotePage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Now = lazy(() => import("./pages/Now"));
+const Lab = lazy(() => import("./pages/Lab"));
 const Uses = lazy(() => import("./pages/Uses"));
 
 function Home({ go }) {
-  const { t } = usePrefs();
-  useMeta({ title: "Youssef Moharm · AI Engineer", description: t("hero.body"), path: "/" });
   return (
     <>
       <Hero go={go} />
-      <Marquee />
-      <Statement />
-      <Reel />
-      <Showcase />
-      <Attention />
       <Work />
+      <Showcase />
       <About />
       <Experience />
       <Testimonials />
-      <GitHub />
       <Notes />
       <Certificates />
     </>
@@ -63,6 +53,7 @@ export default function App() {
   const pending = useRef(null);
   const path = usePath();
   const route = matchRoute(path);
+  useMeta();
 
   useEffect(() => {
     const onClick = (e) => e.target.closest?.("a, button") && sound.click();
@@ -100,9 +91,9 @@ export default function App() {
   const go = useCallback(
     (id) => {
       if (id === "notes") return navigate("/notes");
-      if (matchRoute(window.location.pathname).name === "home") {
+      if (matchRoute(currentPath()).name === "home") {
         scrollToEl(id);
-        window.history.replaceState(null, "", id === "home" ? "/" : `/#${id}`);
+        window.history.replaceState(null, "", localize(id === "home" ? "/" : `/#${id}`, currentLang()));
       } else {
         pending.current = id;
         navigate(id === "home" ? "/" : `/#${id}`);
@@ -134,6 +125,7 @@ export default function App() {
   else if (route.name === "note") page = <NotePage slug={route.id} />;
   else if (route.name === "now") page = <Now />;
   else if (route.name === "uses") page = <Uses />;
+  else if (route.name === "lab") page = <Lab />;
   else page = <NotFound />;
 
   return (
@@ -153,11 +145,13 @@ export default function App() {
         <Suspense fallback={<div className="min-h-[100svh]" />}>{page}</Suspense>
         <Contact go={go} />
       </main>
-      <Chat />
       <PageCurtain path={path} />
       <Intro />
-      <Terminal />
-      <TrainGame />
+      <Suspense fallback={null}>
+        <Chat />
+        <Terminal />
+        <TrainGame />
+      </Suspense>
       <Analytics />
     </>
   );

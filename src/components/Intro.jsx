@@ -4,8 +4,8 @@ import { introShouldPlay, markIntroDone } from "../lib/intro";
 import { usePrefs } from "../lib/prefs";
 
 const EASE = [0.76, 0, 0.24, 1];
-const LOAD = 2000; // ms for the monogram to draw itself
-const LIT = 750; // ms it glows once complete
+const LOAD = 450; // ms for the monogram to draw itself
+const LIT = 200; // ms it glows once complete
 
 // the monogram's strokes, in the order they are drawn, with where each starts and ends
 const STROKES = [
@@ -63,7 +63,7 @@ export default function Intro() {
           className="fixed inset-0 z-[120] grid place-items-center overflow-hidden bg-night"
           exit={{ clipPath: "inset(0 0 100% 0)" }}
           initial={{ clipPath: "inset(0 0 0% 0)" }}
-          transition={{ duration: 1.05, ease: EASE }}
+          transition={{ duration: 0.5, ease: EASE }}
         >
           {/* soft light behind the mark that grows as it loads and blooms when lit */}
           <motion.div

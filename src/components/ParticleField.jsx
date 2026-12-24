@@ -386,14 +386,13 @@ export default function ParticleField() {
           state.y = parseFloat(el.dataset.fieldY || "0");
           state.scale = parseFloat(el.dataset.fieldScale || "1");
           state.alpha = ALPHA[state.shape] ?? 1;
+          if (!small && state.shape !== "brain") state.alpha *= 0.5;
           if (small) {
             state.x = 0;
-            state.alpha *= 0.75;
+            state.alpha *= 0.18; // text covers the full width on phones, so keep the field faint
             if (state.shape === "brain") {
-              // on phones the network sits up by the name, away from the paragraph
               state.y = -0.27;
               state.scale *= 0.8;
-              state.alpha *= 0.8;
             }
           }
           return;

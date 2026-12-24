@@ -216,7 +216,7 @@ export default function Showcase() {
   const [tab, setTab] = useState("guard");
 
   return (
-    <section ref={ref} data-field="dust" className="relative py-24 md:py-32">
+    <section ref={ref} data-field="dust" className="relative py-16 md:py-20">
       <div className="shell">
         <div role="tablist" aria-label="Demos" className="mx-auto mb-6 flex w-fit gap-1 rounded-full border border-ink/10 p-1 glass">
           {[

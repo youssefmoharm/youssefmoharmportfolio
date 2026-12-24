@@ -53,7 +53,7 @@ function Kinetic({ text, className = "", delay = 0, play, lang, gradient = false
                     style={gradient ? { color: tone(total > 1 ? i / (total - 1) : 0) } : undefined}
                     initial={reduce ? false : { y: "115%", rotate: 10 }}
                     animate={play ? { y: "0%", rotate: 0 } : undefined}
-                    transition={{ duration: 1.1, ease: EASE, delay: delay + i * 0.035 }}
+                    transition={{ duration: 0.7, ease: EASE, delay: delay * 0.3 + i * 0.02 }}
                   >
                     {ch}
                   </motion.span>
@@ -64,35 +64,6 @@ function Kinetic({ text, className = "", delay = 0, play, lang, gradient = false
           </span>
         );
       })}
-    </span>
-  );
-}
-
-/* Cycles through roles like a terminal typing them out. */
-function Roles({ items, play }) {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  const [n, setN] = useState(reduce ? items[0].length : 0);
-  const [del, setDel] = useState(false);
-  useEffect(() => {
-    if (!play || reduce) return;
-    const word = items[i % items.length];
-    let id;
-    if (!del && n < word.length) id = setTimeout(() => setN(n + 1), 70);
-    else if (!del) id = setTimeout(() => setDel(true), 1800);
-    else if (n > 0) id = setTimeout(() => setN(n - 1), 40);
-    else
-      id = setTimeout(() => {
-        setDel(false);
-        setI(i + 1);
-      }, 250);
-    return () => clearTimeout(id);
-  }, [play, reduce, items, i, n, del]);
-  const word = items[i % items.length];
-  return (
-    <span aria-label={items.join(", ")}>
-      <span aria-hidden>{word.slice(0, n)}</span>
-      <span aria-hidden className="ms-1 inline-block w-[0.5ch] animate-pulse text-cyan">|</span>
     </span>
   );
 }
@@ -108,9 +79,9 @@ export default function Hero({ go }) {
   const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const blur = useTransform(scrollYProgress, [0, 0.8], ["blur(0px)", "blur(10px)"]);
   const rise = (d) => ({
-    initial: reduce ? false : { opacity: 0, y: 40, filter: "blur(8px)" },
-    animate: play ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined,
-    transition: { duration: 1.3, ease: EASE, delay: d },
+    initial: reduce ? false : { opacity: 0, y: 24 },
+    animate: play ? { opacity: 1, y: 0 } : undefined,
+    transition: { duration: 0.6, ease: EASE, delay: d * 0.3 },
   });
 
   return (
@@ -132,9 +103,9 @@ export default function Hero({ go }) {
         </p>
         <motion.p
           {...rise(0.7)}
-          className="mt-6 font-display text-[clamp(1.4rem,2.6vw,2.4rem)] font-light leading-[1.1] tracking-[-0.01em] text-ink/70"
+          className="mt-6 font-display text-[clamp(1.4rem,2.6vw,2.4rem)] font-light leading-[1.2] tracking-[-0.01em] text-ink/80"
         >
-          <Roles items={t("hero.roles").split("|")} play={play} />
+          {t("hero.role")}
         </motion.p>
         <motion.p {...rise(0.85)} className="mt-6 max-w-[33rem] text-[17px] leading-[1.75] text-ink/75">
           {t("hero.body")}

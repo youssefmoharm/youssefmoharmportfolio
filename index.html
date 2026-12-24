@@ -5,37 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Primary SEO -->
-    <title>Youssef Moharm | AI / Machine Learning Engineer</title>
-    <meta
-      name="description"
-      content="Youssef Moharm — AI/ML Engineer from Alexandria, Egypt. Building machine learning systems, NLP pipelines, and deployable AI applications. Open to AI/ML engineering opportunities."
-    />
+    <!-- page-head -->
+    <title>Youssef Moharm · AI engineer</title>
+    <!-- /page-head -->
     <meta name="author" content="Youssef Moharm" />
-    <meta name="keywords" content="AI Engineer, Machine Learning, Python, NLP, Deep Learning, Data Science, Portfolio, Youssef Moharm" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#030817" />
-
-    <!-- Open Graph (LinkedIn, Facebook, WhatsApp) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://youssefmoharm.dev/" />
-    <meta property="og:title" content="Youssef Moharm | AI / Machine Learning Engineer" />
-    <meta
-      property="og:description"
-      content="AI/ML Engineer specialising in machine learning systems, NLP, and applied Python. Open to opportunities — check out my projects and experience."
-    />
-    <meta property="og:image" content="https://youssefmoharm.dev/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Youssef Moharm | AI / ML Engineer" />
-    <meta
-      name="twitter:description"
-      content="AI/ML Engineer from Alexandria, Egypt. Building ML systems, NLP pipelines, and deployable AI applications."
-    />
-    <meta name="twitter:image" content="https://youssefmoharm.dev/og-image.png" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,20 +20,18 @@
       rel="stylesheet"
     />
 
-    <!-- Canonical -->
-    <link rel="canonical" href="https://youssefmoharm.dev/" />
     <script>
       (function () {
         try {
           var t = localStorage.getItem("theme");
           if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           document.documentElement.dataset.theme = t;
-          if (localStorage.getItem("lang") === "ar") {
-            document.documentElement.lang = "ar";
-            document.documentElement.dir = "rtl";
-          }
         } catch (e) {
           document.documentElement.dataset.theme = "dark";
+        }
+        if (/^\/ar(\/|$)/.test(location.pathname)) {
+          document.documentElement.lang = "ar";
+          document.documentElement.dir = "rtl";
         }
       })();
     </script>
@@ -68,16 +41,14 @@
         "@type": "Person",
         "name": "Youssef Moharm",
         "jobTitle": "AI Engineer",
-        "url": "https://youssefmoharm.dev/",
-        "image": "https://youssefmoharm.dev/og-image.png",
+        "url": "https://youssefmoharmportfolio.vercel.app/",
+        "image": "https://youssefmoharmportfolio.vercel.app/og-image.png",
         "address": { "@type": "PostalAddress", "addressLocality": "Alexandria", "addressCountry": "EG" },
         "alumniOf": { "@type": "CollegeOrUniversity", "name": "Alamein International University" },
-        "knowsAbout": ["Machine Learning", "Natural Language Processing", "Large Language Models", "Python", "Text-to-SQL"],
+        "knowsAbout": ["Machine Learning", "Natural Language Processing", "Speech Translation", "Large Language Models", "Python", "Text-to-SQL"],
         "sameAs": ["https://github.com/youssefmoharm", "https://www.linkedin.com/in/youssefmoharm"]
       }
     </script>
-    <link rel="alternate" hreflang="en" href="https://youssefmoharm.dev/" />
-    <link rel="alternate" hreflang="ar" href="https://youssefmoharm.dev/" />
   </head>
   <body>
     <div id="root"></div>

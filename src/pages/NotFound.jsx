@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <section data-field="ring" className="grid min-h-[100svh] place-items-center px-6 text-center">
       <div>
-        <p className="font-display text-[6rem] font-extrabold leading-none grad-text">404</p>
+        <h1 className="font-display text-[6rem] font-extrabold leading-none grad-text">404</h1>
         <p className="mt-4 font-display text-xl text-ink/80">{t("case.missing")}</p>
         <Link to="/" className="btn-grad mt-10">
           {t("case.home")}

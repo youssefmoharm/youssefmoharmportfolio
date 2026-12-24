@@ -2,13 +2,11 @@ import { Fade } from "../components/Reveal";
 import { noteBySlug } from "../data/notes";
 import { usePrefs, pick } from "../lib/prefs";
 import { Link } from "../lib/router";
-import { useMeta } from "../lib/meta";
 import NotFound from "./NotFound";
 
 export default function NotePage({ slug }) {
   const { t, lang } = usePrefs();
   const n = noteBySlug(slug);
-  useMeta(n ? { title: `${pick(n.title, lang)} · Youssef Moharm`, description: pick(n.excerpt, lang), path: `/notes/${slug}`, type: "article" } : null);
   if (!n) return <NotFound />;
   const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(n.date));
 

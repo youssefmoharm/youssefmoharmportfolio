@@ -1,33 +1,33 @@
 import { useEffect } from "react";
+import { usePrefs } from "./prefs";
+import { usePath } from "./router";
+import { SITE, localize, pageMeta } from "./site";
+import { STRINGS } from "../i18n/strings";
 
-export const SITE = "https://youssefmoharm.dev";
+const set = (selector, attr, value) => document.head.querySelector(selector)?.setAttribute(attr, value);
 
-function set(selector, attr, value) {
-  let el = document.head.querySelector(selector);
-  if (!el) {
-    el = document.createElement(selector.startsWith("link") ? "link" : "meta");
-    const m = selector.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/);
-    if (m) el.setAttribute(m[1], m[2]);
-    document.head.appendChild(el);
-  }
-  el.setAttribute(attr, value);
-}
-
-/** Keeps the document title, description, canonical URL and social tags in step with the page. */
-export function useMeta(meta) {
+/** Keeps the tab title and head tags right after in-page navigation. The first load already has them in its HTML. */
+export function useMeta() {
+  const { lang } = usePrefs();
+  const path = usePath();
   useEffect(() => {
-    if (!meta) return;
-    const { title, description, path = "/", type = "website", image = "/og-image.png" } = meta;
-    document.title = title;
-    set('meta[name="description"]', "content", description);
-    set('link[rel="canonical"]', "href", SITE + path);
-    set('meta[property="og:title"]', "content", title);
-    set('meta[property="og:description"]', "content", description);
-    set('meta[property="og:url"]', "content", SITE + path);
-    set('meta[property="og:type"]', "content", type);
-    set('meta[property="og:image"]', "content", SITE + image);
-    set('meta[name="twitter:title"]', "content", title);
-    set('meta[name="twitter:description"]', "content", description);
-    set('meta[name="twitter:image"]', "content", SITE + image);
-  }, [meta?.title, meta?.description, meta?.path]); // eslint-disable-line react-hooks/exhaustive-deps
+    const m = pageMeta(path, lang);
+    if (!m) {
+      document.title = `404 · ${STRINGS[lang]["case.missing"]}`;
+      return;
+    }
+    const url = SITE + localize(path, lang);
+    document.title = m.title;
+    set('link[rel="canonical"]', "href", url);
+    set('link[hreflang="en"]', "href", SITE + path);
+    set('link[hreflang="ar"]', "href", SITE + localize(path, "ar"));
+    set('link[hreflang="x-default"]', "href", SITE + path);
+    set('meta[name="description"]', "content", m.description);
+    for (const p of ["og", "twitter"]) {
+      const attr = p === "og" ? "property" : "name";
+      set(`meta[${attr}="${p}:title"]`, "content", m.title);
+      set(`meta[${attr}="${p}:description"]`, "content", m.description);
+    }
+    set('meta[property="og:url"]', "content", url);
+  }, [path, lang]);
 }

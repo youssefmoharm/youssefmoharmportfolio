@@ -4,7 +4,7 @@ import { NOTES } from "../data/notes";
 import { usePrefs, pick } from "../lib/prefs";
 import { Link } from "../lib/router";
 
-export function NoteCard({ n, i = 0 }) {
+export function NoteCard({ n, i = 0, as: Heading = "h3" }) {
   const { t, lang } = usePrefs();
   const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(n.date));
   return (
@@ -14,7 +14,7 @@ export function NoteCard({ n, i = 0 }) {
           <span>{date}</span>
           <span>{t("notes.min", { n: n.minutes })}</span>
         </p>
-        <h3 className="mt-5 font-display text-[clamp(1.4rem,2.2vw,1.9rem)] font-semibold leading-tight text-ink group-hover:text-cyan">{pick(n.title, lang)}</h3>
+        <Heading className="mt-5 font-display text-[clamp(1.4rem,2.2vw,1.9rem)] font-semibold leading-tight text-ink group-hover:text-cyan">{pick(n.title, lang)}</Heading>
         <p className="mt-4 text-[15px] leading-relaxed text-ink/65">{pick(n.excerpt, lang)}</p>
         <ul className="mt-6 flex flex-wrap gap-2">
           {n.tags.map((x) => (
@@ -34,7 +34,7 @@ export function NoteCard({ n, i = 0 }) {
 export default function Notes() {
   const { t } = usePrefs();
   return (
-    <section id="notes" data-field="helix" data-field-x="0.32" data-field-scale="0.6" className="relative py-28 md:py-36">
+    <section id="notes" data-field="helix" data-field-x="0.32" data-field-scale="0.6" className="relative py-16 md:py-20">
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>

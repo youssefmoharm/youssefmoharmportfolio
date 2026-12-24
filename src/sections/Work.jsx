@@ -53,11 +53,11 @@ function Links({ project, live }) {
   );
 }
 
-function Row({ field, top, bottom, text, stat, tech, visual, flip = false, children }) {
+function Row({ field, top, bottom, text, stat, credit, tech, visual, flip = false, children }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [90, -90]);
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [40, -40]);
   const rotate = useTransform(scrollYProgress, [0, 0.5, 1], reduce ? [0, 0, 0] : [flip ? 5 : -5, 0, flip ? -3 : 3]);
 
   return (
@@ -66,11 +66,10 @@ function Row({ field, top, bottom, text, stat, tech, visual, flip = false, child
       data-field={field}
       data-field-x={flip ? "-0.2" : "0.2"}
       data-field-scale="0.8"
-      className="grid items-center gap-14 py-20 md:min-h-[100svh] md:grid-cols-2 md:gap-10"
-
+      className="grid items-center gap-10 py-12 md:grid-cols-2 md:py-16"
     >
       <div className={flip ? "md:order-2 md:ps-10" : "md:pe-6"}>
-        <Title top={top} bottom={bottom} as="h3" />
+        <Title top={top} bottom={bottom} />
         <Fade delay={0.15}>
           <p className="mt-7 max-w-[32rem] font-display text-[clamp(1rem,1.35vw,1.15rem)] leading-[1.8] text-ink/85">{text}</p>
           {tech && (
@@ -83,6 +82,7 @@ function Row({ field, top, bottom, text, stat, tech, visual, flip = false, child
             </ul>
           )}
           <p className="stat-line mt-8">{stat}</p>
+          {credit && <p className="mt-3 text-[14px] text-ink/70">{credit}</p>}
           {children}
         </Fade>
       </div>
@@ -93,7 +93,7 @@ function Row({ field, top, bottom, text, stat, tech, visual, flip = false, child
   );
 }
 
-const MORE = ["cyrkil-voice", "refuel-reach", "fraud-detection", "medical-diagnosis", "smart-city", "image-enhancer", "image-enhancement-web", "computer-network"];
+const MORE = ["medical-diagnosis", "fraud-detection", "examly", "nerve", "image-enhancer"];
 
 function Carousel() {
   const { t, lang, dir: textDir } = usePrefs();
@@ -107,7 +107,7 @@ function Carousel() {
   };
 
   return (
-    <div data-field="wave" className="py-24 md:py-32">
+    <div data-field="wave" className="py-14 md:py-20">
       <div className="shell flex flex-wrap items-end justify-between gap-6">
         <div>
           <Title top={t("work.more.top")} bottom={t("work.more.bottom")} />
@@ -158,14 +158,15 @@ function Carousel() {
                 </div>
                 <div className="flex flex-1 flex-col p-6">
                   <p className="eyebrow !text-[10px]">{p.discipline}</p>
-                  <h4 className="mt-3 font-display text-xl font-semibold leading-snug text-ink">{p.title}</h4>
+                  <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-ink">{p.title}</h3>
                   {p.result && (
                     <p className="mt-3 flex items-start gap-2 font-display text-[14px] font-medium leading-snug text-cyan">
                       <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
                       {p.result}
                     </p>
                   )}
-                  <p className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-ink/60">{p.description}</p>
+                  {p.credit && <p className="mt-2 text-[13px] text-ink/70">{p.credit}</p>}
+                  <p className="mt-3 line-clamp-3 text-[14px] leading-relaxed text-ink/70">{p.description}</p>
                   <ul className="mt-5 flex flex-wrap gap-1.5">
                     {p.tech.slice(0, 4).map((t) => (
                       <li key={t} className="rounded-full border border-ink/10 px-2.5 py-0.5 font-mono text-[10.5px] text-ink/50">
@@ -201,63 +202,37 @@ function Carousel() {
   );
 }
 
+const FEATURED = [
+  { id: "cyrkil-voice", key: "voice", field: "wave", url: "CYRKIL Live Voice" },
+  { id: "text-to-sql-platform", key: "sql", field: "net", url: "iti-text-to-sql-platform.vercel.app" },
+  { id: "misinformation", key: "news", field: "sphere", url: "second-read-youssef-moharm.vercel.app" },
+  { id: "refuel-reach", key: "fuel", field: "helix", url: "Refuel-Reach" },
+];
+
 export default function Work() {
-  const { t } = usePrefs();
-  const sql = byId("text-to-sql-platform");
-  const news = byId("misinformation");
-  const examly = byId("examly");
-  const nerve = byId("nerve");
-
+  const { t, lang } = usePrefs();
   return (
-    <section id="work" className="relative">
+    <section id="work" aria-label={t("nav.work")} className="relative">
       <div className="shell">
-        <Row
-          field="net"
-          top={t("work.sql.top")}
-          bottom={t("work.sql.bottom")}
-          text={t("work.sql.text")}
-          tech={["FastAPI", "PostgreSQL", "SQLGlot", "pgvector", "SQLAlchemy", "Docker"]}
-          stat={t("work.sql.stat")}
-          visual={<Frame src={sql.shot} alt="The live text-to-SQL workbench answering a question with the SQL it ran" url="iti-text-to-sql-platform.vercel.app" />}
-        >
-          <Links project={sql} live={sql.demo} />
-        </Row>
-
-        <Row
-          flip
-          field="sphere"
-          top={t("work.news.top")}
-          bottom={t("work.news.bottom")}
-          text={t("work.news.text")}
-          tech={["Scikit-learn", "TF-IDF", "PyTorch", "RoBERTa", "NLP"]}
-          stat={t("work.news.stat")}
-          visual={<Frame src={news.shot} alt="Second Read, the live misinformation detector, flagging an article as likely fake" url="second-read-youssef-moharm.vercel.app" />}
-        >
-          <Links project={news} live={news.demo} />
-        </Row>
-
-        <Row
-          field="helix"
-          top={t("work.prod.top")}
-          bottom={t("work.prod.bottom")}
-          text={t("work.prod.text")}
-          stat={t("work.prod.stat")}
-          visual={
-            <div className="relative pb-16 md:pb-24">
-              <Frame src={examly.shot} alt="Examly home page" url="examly.site" className="w-[88%]" />
-              <Frame src={nerve.shot} alt="NERVE store collections" url="nerveey.shop" className="absolute bottom-0 end-0 w-[62%]" />
-            </div>
-          }
-        >
-          <div className="mt-9 flex flex-wrap gap-4">
-            <a href={examly.demo} target="_blank" rel="noopener noreferrer" className="btn-grad group !px-6 !py-3 !text-[14px]">
-              Examly <Arrow className="h-3.5 w-3.5" />
-            </a>
-            <a href={nerve.demo} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-6 !py-3 !text-[14px]">
-              NERVE <Arrow className="h-3.5 w-3.5" />
-            </a>
-          </div>
-        </Row>
+        {FEATURED.map((f, i) => {
+          const p = loc(byId(f.id), lang);
+          return (
+            <Row
+              key={f.id}
+              flip={i % 2 === 1}
+              field={f.field}
+              top={t(`work.${f.key}.top`)}
+              bottom={t(`work.${f.key}.bottom`)}
+              text={t(`work.${f.key}.text`)}
+              stat={t(`work.${f.key}.stat`)}
+              credit={p.credit}
+              tech={p.tech.slice(0, 6)}
+              visual={<Frame src={p.shot} alt={t("work.screenshot", { name: p.title })} url={f.url} />}
+            >
+              <Links project={p} live={p.demo} />
+            </Row>
+          );
+        })}
       </div>
 
       <Carousel />

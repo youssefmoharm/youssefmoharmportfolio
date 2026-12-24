@@ -13,10 +13,10 @@ export default function Certificates() {
   const [cat, setCat] = useState("All");
   const [all, setAll] = useState(false);
   const list = CERTIFICATIONS.filter((c) => cat === "All" || c.category === cat);
-  const shown = all ? list : list.slice(0, 8);
+  const shown = all ? list : list.slice(0, 6);
 
   return (
-    <section id="certificates" data-field="sphere" data-field-x="0.4" data-field-y="-0.25" data-field-scale="0.45" className="relative py-28 md:py-40">
+    <section id="certificates" data-field="sphere" data-field-x="0.4" data-field-y="-0.25" data-field-scale="0.45" className="relative py-16 md:py-20">
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
@@ -63,7 +63,7 @@ export default function Certificates() {
                   <span>
                     <span className="block font-display text-[16px] text-ink transition-colors group-hover:text-cyan">{c.title}</span>
                     <span className="mt-1 block text-[13px] text-ink/50">
-                      {c.issuer} · {catName(c.category)}
+                      {c.issuer} · {c.date}
                     </span>
                   </span>
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 text-ink/60 transition-all duration-300 group-hover:border-cyan group-hover:bg-cyan/10 group-hover:text-cyan">
@@ -75,7 +75,7 @@ export default function Certificates() {
           </AnimatePresence>
         </motion.ul>
 
-        {list.length > 8 && (
+        {list.length > 6 && (
           <div className="mt-10 text-center">
             <button type="button" onClick={() => setAll((v) => !v)} className="btn-ghost">
               {all ? t("cert.fewer") : t("cert.showAll", { n: list.length })}

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Youssef Moharm · CV</title>
+<style>
+  @page { size: A4; margin: 13mm 15mm; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 9.6pt/1.42 "Helvetica Neue", Arial, "Liberation Sans", sans-serif; color: #1a1f2b; }
+  a { color: #1d4ed8; text-decoration: none; }
+  h1 { font-size: 21pt; letter-spacing: -0.01em; }
+  header p { margin-top: 2pt; }
+  .role { font-size: 11pt; color: #1d4ed8; font-weight: 600; }
+  h2 { margin: 11pt 0 5pt; padding-bottom: 2pt; border-bottom: 0.8pt solid #1a1f2b; font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.06em; break-after: avoid; }
+  section > div { break-inside: avoid; margin-bottom: 6.5pt; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .row span:last-child { white-space: nowrap; color: #4b5563; }
+  .meta { color: #4b5563; font-size: 9pt; }
+  ul { padding-left: 13pt; margin-top: 1.5pt; }
+  li { margin-top: 1pt; }
+  .skills p { margin-top: 1.5pt; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Youssef Moharm</h1>
+  <p class="role">AI Engineer · Speech and language systems</p>
+  <p>Alexandria, Egypt · 01229392276 · <a href="mailto:youssefmoharm74@gmail.com">youssefmoharm74@gmail.com</a></p>
+  <p><a href="https://youssefmoharmportfolio.vercel.app">youssefmoharmportfolio.vercel.app</a> · <a href="https://github.com/youssefmoharm">github.com/youssefmoharm</a> · <a href="https://www.linkedin.com/in/youssefmoharm">linkedin.com/in/youssefmoharm</a></p>
+</header>
+
+<section>
+  <h2>Summary</h2>
+  <p>Computer Science student at Alamein International University (expected graduation 2027) who builds speech and language systems where code checks the model before anything reaches a user. Recent work covers live Arabic call translation, text-to-SQL with enforced permissions, and a news classifier that runs in the browser. Looking for an AI/ML engineering role or internship.</p>
+</section>
+
+<section>
+  <h2>Projects</h2>
+  <div>
+    <p class="row"><span><b>CYRKIL Live Voice Translation</b> · <a href="https://github.com/youssefmoharm/cyrkil-live-voice-translation">GitHub</a> · <a href="https://youssefmoharmportfolio.vercel.app/work/cyrkil-voice">Case study</a></span><span>2026</span></p>
+    <p class="meta">TypeScript, React, WebRTC, Fastify, Azure Speech, Groq, Gemini · Prototype built as a practical assignment</p>
+    <ul>
+      <li>Built translated video calls between two phones in Arabic dialects, English and French, with captions on both sides.</li>
+      <li>Measured a median delay of 1.47 s for Egyptian Arabic to English and 1.18 s for English to Egyptian Arabic.</li>
+      <li>Added a reviewer that checks numbers, prices, names and addresses before the translated voice speaks.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>Multi-Tenant Text-to-SQL Platform</b> · <a href="https://github.com/youssefmoharm/iti-text-to-sql-platform">GitHub</a> · <a href="https://iti-text-to-sql-platform.vercel.app">Demo</a></span><span>2026</span></p>
+    <p class="meta">Python, FastAPI, PostgreSQL, SQLGlot, pgvector, SQLAlchemy, Docker</p>
+    <ul>
+      <li>Enforced tenant isolation and table, column and row permissions in code, so drafted SQL cannot bypass them.</li>
+      <li>Validated every query as read-only, with row filters, timeouts and result limits, covered by 42 tests.</li>
+      <li>Added document retrieval and combined database and document answers with citations.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>Second Read: Misinformation Detection</b> · <a href="https://github.com/youssefmoharm/Detecting-Misinformation-in-News-Articles">GitHub</a> · <a href="https://second-read-youssef-moharm.vercel.app">Demo</a></span><span>2026</span></p>
+    <p class="meta">Python, Scikit-learn, PyTorch, RoBERTa, JavaScript · Course project, team of 3</p>
+    <ul>
+      <li>Reached 95.9% accuracy on 7,965 held-out articles with TF-IDF and eight readable style features.</li>
+      <li>Cleaned the dataset from 72,134 to 53,097 articles, removing duplicates and source giveaways before splitting.</li>
+      <li>Exported the model to JavaScript, matching Python to 1e-9, so the demo needs no server.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>FuelQuest: Reinforcement Learning with Limited Fuel</b> · <a href="https://github.com/youssefmoharm/Refuel-Reach">GitHub</a></span><span>2026</span></p>
+    <p class="meta">Python, NumPy, Q-learning, REINFORCE, Pygame · Team of 3</p>
+    <ul>
+      <li>Built the Q-learning and REINFORCE agents. REINFORCE reached 78.8% success on held-out seeds; a random driver reached 0%.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>Credit Card Fraud Detection</b> · <a href="https://github.com/youssefmoharm/Credit-card-fraud-detector-">GitHub</a> · <a href="https://credit-card-fraud-detector-zeta.vercel.app">Demo</a></span><span>2025</span></p>
+    <p class="meta">Python, Scikit-learn, Pandas, SMOTE · Synthetic transactions</p>
+    <ul>
+      <li>Showed how a precision of 0.86 on a small balanced test falls to 0.014 at a realistic fraud rate, then compared models by PR AUC.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>Medical Diagnosis Expert System</b> · <a href="https://github.com/youssefmoharm/medical-diagnosis-knowledge-base-system-">GitHub</a> · <a href="https://medtriage-eta.vercel.app">Demo</a></span><span>2025</span></p>
+    <p class="meta">Python, Flask · Academic team project</p>
+    <ul>
+      <li>Forward-chaining engine with MYCIN certainty factors that shows which rules fired and why.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>NERVE: E-commerce Store</b> · <a href="https://www.nerveey.shop/">Website</a></span><span>2026</span></p>
+    <p class="meta">React, TypeScript, Supabase, Tailwind CSS</p>
+    <ul>
+      <li>Storefront with catalog, filtering, cart, checkout and order management, on Supabase authentication and data.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Experience</h2>
+  <div>
+    <p class="row"><span><b>Freelance AI Consultant</b>, Outlier AI · Remote</span><span>Jun 2024 – Jul 2025</span></p>
+    <ul>
+      <li>Refined 500+ training datasets, checking data quality and finding edge cases.</li>
+      <li>Evaluated model outputs across computer vision, NLP and reasoning tasks.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>AI and Machine Learning Trainee</b>, Information Technology Institute (ITI) · Remote</span><span>Jan 2025 – Oct 2025</span></p>
+    <ul>
+      <li>Completed a 6-month bootcamp with 500+ hours in Python, machine learning and backend development.</li>
+      <li>Built a multilingual NLP chatbot, and Java and Python backends using SOLID principles.</li>
+    </ul>
+  </div>
+  <div>
+    <p class="row"><span><b>AI Member and Organizing Committee Member</b>, IEEE Community · Alexandria</span><span>2025 – Present</span></p>
+    <ul>
+      <li>Organized 8+ technical AI workshops for 150+ students and professionals, and mentored 20+ junior members.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Education</h2>
+  <div>
+    <p class="row"><span><b>B.Sc. in Computer Science</b>, Alamein International University</span><span>Oct 2023 – Expected 2027</span></p>
+    <p>GPA 3.0 / 4.0. Coursework: Algorithms, Databases, Artificial Intelligence, Machine Learning, Data Structures, OOP.</p>
+  </div>
+</section>
+
+<section class="skills">
+  <h2>Skills</h2>
+  <div>
+    <p><b>LLM and speech:</b> LLM pipelines, text-to-SQL, retrieval with pgvector, Azure Speech, output guardrails</p>
+    <p><b>Machine learning:</b> Scikit-learn, PyTorch, TensorFlow / Keras, reinforcement learning, Pandas, NumPy, OpenCV</p>
+    <p><b>Languages:</b> Python, TypeScript, JavaScript, SQL, Java, C++, R</p>
+    <p><b>Backend and web:</b> FastAPI, Flask, Fastify, PostgreSQL, MySQL, Supabase, Docker, React, WebRTC, Linux, Git</p>
+    <p><b>Spoken:</b> Arabic (native), English (full professional proficiency)</p>
+  </div>
+</section>
+
+<section>
+  <h2>Selected certificates</h2>
+  <div>
+    <p class="row"><span>Neural Networks and Deep Learning, DeepLearning.AI</span><span>2025</span></p>
+    <p class="row"><span>Building multi-agent systems, Microsoft</span><span>2026</span></p>
+    <p class="row"><span>Inferential Statistics, Duke University</span><span>2024</span></p>
+    <p class="row"><span>Fundamentals of Digital Image and Video Processing, Northwestern University</span><span>2025</span></p>
+    <p class="row"><span>Engineering Practices for Building Quality Software, University of Minnesota</span><span>2025</span></p>
+    <p class="meta">All 21 certificates: <a href="https://youssefmoharmportfolio.vercel.app/#certificates">youssefmoharmportfolio.vercel.app/#certificates</a></p>
+  </div>
+</section>
+</body>
+</html>

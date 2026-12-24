@@ -12,7 +12,7 @@ export default function Experience() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
 
   return (
-    <section id="experience" data-field="dust" className="relative py-28 md:py-40">
+    <section id="experience" data-field="dust" className="relative py-16 md:py-20">
       <div className="shell">
         <div className="grid gap-10 md:grid-cols-[1fr_1.6fr]">
           <div className="md:sticky md:top-36 md:self-start">
