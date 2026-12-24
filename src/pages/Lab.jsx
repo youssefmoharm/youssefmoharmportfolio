@@ -1,6 +1,5 @@
 import { Title } from "../components/Reveal";
 import Attention from "../sections/Attention";
-import Reel from "../sections/Reel";
 import { usePrefs } from "../lib/prefs";
 
 const fire = (name) => () => window.dispatchEvent(new Event(name));
@@ -23,7 +22,6 @@ export default function Lab() {
         </div>
       </section>
       <Attention />
-      <Reel />
     </>
   );
 }
