@@ -31,7 +31,7 @@ export const SKILLS = [
     items: [
       { name: "Scikit-learn", project: "misinformation" },
       { name: "PyTorch", project: "misinformation" },
-      { name: "Reinforcement learning", project: "refuel-reach" },
+      { name: "Reinforcement learning" },
       { name: "Imbalanced data", project: "fraud-detection" },
       { name: "TensorFlow / Keras" },
     ],
@@ -152,27 +152,6 @@ export const PROJECTS = [
     github: "https://github.com/youssefmoharm/cyrkil-live-voice-translation",
     demo: "https://cyrkil-live-voice-translation-production-0bc335ed.up.railway.app/",
     accent: "primary",
-  },
-  {
-    id: "refuel-reach",
-    credit: "Team of 3. I built the Q-learning and REINFORCE agents and the training logs",
-    result: "My REINFORCE agent: 78.8% success on held-out seeds, vs 0% for a random driver",
-    shot: "/project-shots/refuel-reach.webp",
-    discipline: "Reinforcement Learning",
-    title: "FuelQuest: RL with Limited Fuel",
-    description:
-      "A team project comparing Value Iteration, Q-learning and REINFORCE in a stochastic 8×8 grid world, where the agent must reach the goal, avoid hazards and decide when a detour to refuel is worth it.",
-    highlights: [
-      "Implemented the Q-learning and REINFORCE (policy gradient with baseline) agents and their training logs",
-      "All methods share one environment, reward scheme, seeds and held-out evaluation protocol",
-      "Tuned hyperparameters on validation seeds and reported mean and spread across 5 training seeds",
-    ],
-    tech: ["Python", "NumPy", "Reinforcement Learning", "Q-learning", "REINFORCE", "Pygame"],
-    impact:
-      "On held-out seeds my REINFORCE agent reaches 78.8% success. My Q-learning agent reaches 40.0% at the specified 5,000 episodes and 75.6% at 20,000. A teammate's Value Iteration, which knows the environment's rules, sets the ceiling at 91%.",
-    github: "https://github.com/youssefmoharm/Refuel-Reach",
-    demo: null,
-    accent: "accent",
   },
   {
     id: "medical-diagnosis",
@@ -314,7 +293,7 @@ export const EXPERIENCE = [
       "Focused coursework spanning AI, algorithms, and software engineering with a consistent emphasis on building deployable, tested systems.",
     points: [
       "Relevant coursework: Design & Analysis of Algorithms, Database Management, AI, Machine Learning, Data Structures, OOP",
-      "Built working projects alongside coursework, from expert systems to reinforcement learning",
+      "Built working projects alongside coursework, from expert systems to language models",
     ],
   },
 ];
