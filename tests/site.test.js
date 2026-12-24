@@ -6,6 +6,7 @@ import { PROJECTS, SKILLS } from "../src/data/portfolioData.js";
 import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
+import { PLACES } from "../src/lib/worldPlaces.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -50,4 +51,9 @@ test("language prefixes round-trip", () => {
   assert.deepEqual(parsePath("/ar/work/x"), { lang: "ar", path: "/work/x" });
   assert.deepEqual(parsePath("/ar/"), { lang: "ar", path: "/" });
   assert.deepEqual(parsePath("/article"), { lang: "en", path: "/article" });
+});
+
+test("every project has a building on the island, with a name", () => {
+  assert.deepEqual([...PLACES].sort(), [...ids].sort());
+  for (const id of PLACES) assert.ok(STRINGS.en[`world.${id}`], id);
 });

@@ -3,6 +3,7 @@ import { Arrow } from "../components/Header";
 import { CASES, caseById } from "../data/cases";
 import { PROJECTS } from "../data/portfolioData";
 import { usePrefs, pick } from "../lib/prefs";
+import ProjectDemo, { hasDemo } from "../sections/ProjectDemo";
 import { Link } from "../lib/router";
 import NotFound from "./NotFound";
 
@@ -23,6 +24,7 @@ export default function CaseStudy({ id }) {
   const next = CASES[(idx + 1) % CASES.length];
   const demo = PROJECTS.find((p) => p.id === c.id)?.demo;
   const title = pick(c.title, lang).split(" ");
+  const shift = hasDemo(c.id) ? 1 : 0; // the demo section takes number 3
   const half = Math.ceil(title.length / 2);
 
   return (
@@ -75,8 +77,17 @@ export default function CaseStudy({ id }) {
           </ol>
         </section>
 
+        {hasDemo(c.id) && (
+          <section className="mt-24">
+            <Heading n={3}>{t("case.try")}</Heading>
+            <div className="mt-10">
+              <ProjectDemo id={c.id} />
+            </div>
+          </section>
+        )}
+
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">
-          <Heading n={3}>{t("case.metrics")}</Heading>
+          <Heading n={3 + shift}>{t("case.metrics")}</Heading>
           <dl className="grid gap-4 sm:grid-cols-2">
             {c.metrics.map((m, i) => (
               <Fade key={i} delay={i * 0.06} className="glass glow-edge rounded-2xl p-6">
@@ -90,7 +101,7 @@ export default function CaseStudy({ id }) {
         </section>
 
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">
-          <Heading n={4}>{t("case.lessons")}</Heading>
+          <Heading n={4 + shift}>{t("case.lessons")}</Heading>
           <ul className="space-y-5">
             {pick(c.lessons, lang).map((l, i) => (
               <Fade as="li" key={l} delay={i * 0.06} className="flex gap-4 text-[17px] leading-[1.75] text-ink/80">
@@ -102,7 +113,7 @@ export default function CaseStudy({ id }) {
         </section>
 
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">
-          <Heading n={5}>{t("case.stack")}</Heading>
+          <Heading n={5 + shift}>{t("case.stack")}</Heading>
           <ul className="flex flex-wrap gap-2">
             {c.stack.map((s) => (
               <li key={s} className="rounded-full border border-ink/15 px-4 py-1.5 font-mono text-[12.5px] text-ink/70">

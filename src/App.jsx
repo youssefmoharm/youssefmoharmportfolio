@@ -12,7 +12,7 @@ const Terminal = lazy(() => import("./components/Terminal"));
 const TrainGame = lazy(() => import("./components/TrainGame"));
 import { sound } from "./lib/sound";
 import Hero from "./sections/Hero";
-import Showcase from "./sections/Showcase";
+import World from "./sections/World";
 import Reel from "./sections/Reel";
 import Work from "./sections/Work";
 import About from "./sections/About";
@@ -39,7 +39,7 @@ function Home({ go }) {
       <Hero go={go} />
       <Reel />
       <Work />
-      <Showcase />
+      <World />
       <About />
       <Experience />
       <Testimonials />

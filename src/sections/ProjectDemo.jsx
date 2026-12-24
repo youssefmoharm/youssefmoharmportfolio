@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Fade } from "../components/Reveal";
 import { usePrefs, pick } from "../lib/prefs";
 import { analyse, EXAMPLES } from "../lib/newsSignals";
@@ -206,58 +206,28 @@ function News() {
   );
 }
 
-export default function Showcase() {
+const DEMOS = {
+  "text-to-sql-platform": { Demo: Guard, title: "demo.tabGuard", bar: "demo.window", caption: "demo.caption" },
+  misinformation: { Demo: News, title: "demo.tabNews", bar: "demo.windowNews", caption: "news.caption" },
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const hasDemo = (id) => id in DEMOS;
+
+/** The small in-browser demo shown on a project's own page. */
+export default function ProjectDemo({ id }) {
   const { t } = usePrefs();
-  const ref = useRef(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.78, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], [40, 24]);
-  const [tab, setTab] = useState("guard");
-
+  const { Demo, title, bar, caption } = DEMOS[id];
   return (
-    <section ref={ref} data-field="dust" className="relative py-16 md:py-20">
-      <div className="shell">
-        <div role="tablist" aria-label="Demos" className="mx-auto mb-6 flex w-fit gap-1 rounded-full border border-ink/10 p-1 glass">
-          {[
-            ["guard", t("demo.tabGuard")],
-            ["news", t("demo.tabNews")],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              role="tab"
-              type="button"
-              aria-selected={tab === k}
-              onClick={() => setTab(k)}
-              className={`rounded-full px-5 py-2 font-display text-[13.5px] transition ${
-                tab === k ? "bg-gradient-to-r from-azure to-cyan text-white" : "text-ink/60 hover:text-ink"
-              }`}
-            >
-              {l}
-            </button>
-          ))}
+    <Fade>
+      <div role="group" aria-label={t(title)} className="glass overflow-hidden rounded-3xl shadow-[0_0_120px_-30px_rgba(34,199,232,0.45)]">
+        <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3.5">
+          <p className="font-mono text-[11px] text-ink/50">{t(bar)}</p>
+          <p className="font-mono text-[11px] text-cyan">{t("demo.live")}</p>
         </div>
-
-        <motion.div
-          style={{ scale, borderRadius: radius }}
-          className="glass relative mx-auto max-w-[1100px] overflow-hidden shadow-[0_0_120px_-30px_rgba(34,199,232,0.45)]"
-        >
-          <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3.5">
-            <div className="flex gap-2" aria-hidden>
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-            </div>
-            <p className="font-mono text-[11px] text-ink/50">{t(tab === "guard" ? "demo.window" : "demo.windowNews")}</p>
-            <p className="font-mono text-[11px] text-cyan">{t("demo.live")}</p>
-          </div>
-          <div role="tabpanel">{tab === "guard" ? <Guard /> : <News />}</div>
-        </motion.div>
-
-        <Fade className="mx-auto mt-8 max-w-[900px]">
-          <p className="text-center text-[14px] leading-relaxed text-ink/50">{t(tab === "guard" ? "demo.caption" : "news.caption")}</p>
-        </Fade>
+        <Demo />
       </div>
-    </section>
+      <p className="mt-6 text-[14px] leading-relaxed text-ink/50">{t(caption)}</p>
+    </Fade>
   );
 }
