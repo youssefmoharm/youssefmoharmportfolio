@@ -4,8 +4,8 @@ import FloatingProjectScene from "../components/hero/FloatingProjectScene";
 import HeroWords from "../components/hero/HeroWords";
 import StoryScene from "../components/hero/StoryScene";
 import StoryWords from "../components/hero/StoryWords";
-import { STORY, STORY_PHOTOS } from "../data/story";
-import { swing } from "../lib/cameraSwing";
+import { STORY } from "../data/story";
+import { loadSwing, swing } from "../lib/cameraSwing";
 import { SPRING } from "../lib/heroMotion";
 import { useIntroDone } from "../lib/intro";
 import { pick, usePrefs } from "../lib/prefs";
@@ -33,7 +33,7 @@ export default function CinematicHero({ go }) {
   const shoulder = useRef(null);
   const hand = useRef(null);
   const film = useRef(null);
-  const extras = useRef({});
+  const move = useRef(null);
   const [scene, setScene] = useState(0);
   const [view, setView] = useState({ step: 0, part: "rest" });
 
@@ -71,36 +71,40 @@ export default function CinematicHero({ go }) {
       dots(scene > 0 ? "story" : "portrait", scene > 0 ? phone() : [{ imgs: [portrait.current], covers: true }], rest);
       return;
     }
+    move.current?.wake().catch(() => {}); // unpacked while the dots cover the portrait
     dots("enter", [{ imgs: [portrait.current], covers: true }], () => {
+      const land = () => {
+        setView({ step: goal.current, part: "landed" });
+        dots("story", phone(), rest);
+      };
+      if (!move.current?.ready) return land();
       const imgs = [...hand.current.querySelectorAll("img")];
-      const { facing, turned } = extras.current;
-      const pictures = {
+      const on = {
         portrait: portrait.current,
         shoulder: shoulder.current,
         hand: imgs.at(-1),
         screen: imgs[goal.current - 1],
-        screens: [...stage.current.querySelectorAll(".hero-screen img")].filter((img) => !img.src.includes("nerve")),
-        facing,
-        turned,
+        // the store's own pictures of people would crowd the face
+        cards: [...stage.current.querySelectorAll(".hero-screen img")].filter((img) => !img.src.includes("nerve")),
       };
       setView({ step: 0, part: "swing" });
-      const land = () => {
-        setView({ step: goal.current, part: "landed" });
+      const clear = swing(film.current, stage.current, move.current.pictures, on, () => {
+        land();
         // the page's own pictures are in place one frame later
         requestAnimationFrame(() => requestAnimationFrame(clear));
-        dots("story", phone(), rest);
-      };
-      const clear = swing(film.current, stage.current, pictures, land);
+      });
       stops.push(clear);
     });
   }, [scene, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => run.current?.stop(), []);
 
-  // the pictures only the camera move uses
+  // the pictures of the camera move, once the page itself is done; they are not
+  // loaded for people who asked for less motion or less data
   useEffect(() => {
-    const load = (src) => Object.assign(new Image(), { src });
-    extras.current = { facing: load(STORY_PHOTOS.facing), turned: load(STORY_PHOTOS.turned) };
-  }, []);
+    if (!play || reduce || navigator.connection?.saveData) return undefined;
+    const id = setTimeout(() => (move.current = loadSwing()), 800);
+    return () => clearTimeout(id);
+  }, [play, reduce]);
 
   useEffect(() => {
     const el = ref.current;

@@ -415,8 +415,7 @@
 .story {
   --k: min(0.196svh, 0.13vw);
   --x: 67%;
-  --y: 47%;
-  --near: 0;
+  --y: 44%;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -436,7 +435,8 @@
   opacity: 0;
 }
 /* Both pictures come from one photo, 1344 by 756. --k is the size of one of its
-   pixels, so with --near at 0 they stand exactly as they were taken. */
+   pixels. They stand where the video leaves them, with the hand a little lower
+   than in the photo. */
 .story-shoulder,
 .story-hand {
   position: absolute;
@@ -446,7 +446,7 @@
 .story-shoulder {
   width: calc(var(--k) * 900);
   height: calc(var(--k) * 756);
-  margin-left: calc(var(--k) * (var(--near) - 915));
+  margin-left: calc(var(--k) * -915);
   margin-top: calc(var(--k) * -370);
 }
 .story-shoulder img {
@@ -460,7 +460,7 @@
   width: calc(var(--k) * 400);
   height: calc(var(--k) * 566);
   margin-left: calc(var(--k) * -135);
-  margin-top: calc(var(--k) * -180);
+  margin-top: calc(var(--k) * -146);
 }
 .story-swing {
   position: absolute;
@@ -691,9 +691,12 @@
   }
   .story {
     --k: min(calc(var(--tall) * 0.00165), 0.19vw);
-    --x: 66%;
-    --y: 34%;
-    --near: 24;
+    --x: 69%;
+    --y: 30%;
+  }
+  .story-card-side {
+    left: -21%;
+    top: 34%;
   }
   .story-words {
     right: calc(var(--edge) + 30px);
@@ -727,10 +730,9 @@
     background: linear-gradient(to top, var(--room) 34%, rgba(11, 11, 12, 0.7) 40%, transparent 50%);
   }
   .story {
-    --k: min(calc(var(--tall) * 0.0012), 0.23vw);
-    --x: 62%;
+    --k: min(calc(var(--tall) * 0.0011), 0.2vw);
+    --x: 69%;
     --y: 32%;
-    --near: 62;
   }
   .story-words {
     flex-direction: column;
@@ -753,6 +755,9 @@
 
 /* ---------- the smallest phones ---------- */
 @media (max-width: 359px) {
+  .story {
+    --y: 26%;
+  }
   .hero-ticks,
   .story-card-low {
     display: none;

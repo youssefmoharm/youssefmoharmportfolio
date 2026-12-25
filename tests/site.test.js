@@ -8,6 +8,7 @@ import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
 import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
+import { SCREENS, SWING } from "../src/data/swing.js";
 import { STORY, STORY_PHOTOS } from "../src/data/story.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
@@ -69,6 +70,11 @@ test("every step on the phone has its picture, both languages and a real page", 
     assert.equal(s.cards.length, 3, s.id);
     for (const words of [s.title, s.text, ...s.cards.flat().filter((w) => typeof w !== "string")]) assert.ok(words.en && words.ar, s.id);
   }
+});
+
+test("the camera move has every picture, in both sizes, and a place for the phone's screen", () => {
+  for (const size of ["lg", "sm"]) for (let i = 0; i < SWING.count; i++) assert.ok(inPublic(`hero/swing/${size}/${String(i).padStart(2, "0")}.webp`), `${size} ${i}`);
+  assert.equal(SCREENS.length, SWING.count - SWING.from);
 });
 
 test("every hero card has its picture, both languages and a working target", () => {

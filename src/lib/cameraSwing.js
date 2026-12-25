@@ -1,18 +1,30 @@
+import { SCREENS, SWING } from "../data/swing";
+
 /*
  * The camera move from the portrait to the phone: the person faces you with the
  * phone up, the camera swings round them past the project cards, and stops over
- * the shoulder with the phone in the hand. It is drawn on one canvas from still
- * photos (facing, turned, over the shoulder), so the turn between two photos is a
- * quick blend hidden by motion blur, not real footage.
+ * the shoulder with the phone in the hand. The person comes from a video, cut
+ * into pictures (src/data/swing.js); the cards and the phone's screen are drawn
+ * here, on the same canvas.
  *
- * Every place is a fraction of the stage or of the head's size, and the move
- * starts and ends exactly on the pictures of the page, wherever the layout puts
- * them.
+ * The first picture lands on the portrait's head and the last one on the photo
+ * of the phone scene, wherever the layout puts them, so nothing jumps.
  */
-const HOLD = 0.6; // seconds facing the camera while the dots clear
-const SWING = 1.15;
-const BLUR = [10, 6]; // pictures averaged into one frame of motion blur, and on a slow device
-const SHUTTER = 0.05; // how much of the move one frame spans
+const HOLD = 0.55; // seconds facing the camera while the dots clear
+const MOVE = 1.5;
+const BLUR = [9, 5]; // moments averaged into one frame of motion blur, and on a slow device
+const SHUTTER = 0.035; // how much of the move one frame spans
+
+// centre x and y, and height, of the head: in the portrait as fractions, in the
+// first and last pictures of the video in its own pixels
+const PORTRAIT_HEAD = [0.505, 0.32, 0.407];
+const FIRST_HEAD = [640, 209, 327];
+const LAST_HEAD = [380, 213, 456];
+// the last picture on the photo of the phone scene, which is 1344 by 756
+const PHOTO = { width: 1344, scale: 1.053, x: -13.9, y: 2 };
+
+// the box round the phone's screen in the screen pictures, a little turned there
+const SCREEN_BOX = [209, 105, 400, 875];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => {
@@ -21,33 +33,19 @@ const smooth = (a, b, v) => {
 };
 const mix = (a, b, t) => a + (b - a) * t;
 
-/* A smooth curve through [time, value] points. */
-function track(points) {
-  const slope = points.map(([t, v], i) => {
-    const a = points[i - 1];
-    const b = points[i + 1];
-    return a && b ? (b[1] - a[1]) / (b[0] - a[0]) : 0 * (t + v);
-  });
-  return (t) => {
-    let i = 0;
-    while (i < points.length - 2 && t > points[i + 1][0]) i++;
-    const [t0, a] = points[i];
-    const [t1, b] = points[i + 1];
-    const d = t1 - t0;
-    const s = clamp((t - t0) / d);
-    const s2 = s * s;
-    const s3 = s2 * s;
-    return a * (2 * s3 - 3 * s2 + 1) + slope[i] * d * (s3 - 2 * s2 + s) + b * (3 * s2 - 2 * s3) + slope[i + 1] * d * (s3 - s2);
-  };
+/* The pictures of the move. They load quietly after the page; until all are
+   here `ready` is false and the page changes scene without the move. */
+export function loadSwing() {
+  const size = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1100 ? "lg" : "sm";
+  const swing = { ready: false, pictures: [] };
+  swing.pictures = Array.from({ length: SWING.count }, (_, i) => Object.assign(new Image(), { src: `/hero/swing/${size}/${String(i).padStart(2, "0")}.webp` }));
+  swing.wake = () => Promise.all(swing.pictures.map((p) => p.decode()));
+  swing.wake().then(
+    () => (swing.ready = true),
+    () => {},
+  );
+  return swing;
 }
-
-/* Where the head sits in each photo: centre x and y, and height, as fractions. */
-const HEADS = {
-  portrait: [0.505, 0.32, 0.407],
-  facing: [0.51, 0.291, 0.455],
-  turned: [0.5, 0.278, 0.427],
-  shoulder: [0.43, 0.3, 0.635],
-};
 
 /* A screen on its pane of glass, ready to be drawn at any angle. */
 function glass(img) {
@@ -76,127 +74,121 @@ function pane(g, card, angle, height, head, radius, distance, alpha) {
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
   const steps = 10;
+  const at = (k) => {
+    const s = (k / steps - 0.5) * w;
+    const depth = distance - (radius * cos - s * sin);
+    return depth > 0.35 ? { x: ((radius * sin + s * cos) * distance) / depth, z: distance / depth } : null;
+  };
   g.globalAlpha = alpha;
   for (let i = 0; i < steps; i++) {
-    const at = (k) => {
-      const s = (k / steps - 0.5) * w;
-      const depth = distance - (radius * cos - s * sin);
-      return depth > 0.35 ? { x: ((radius * sin + s * cos) * distance) / depth, z: distance / depth } : null;
-    };
     const a = at(i);
     const b = at(i + 1);
     if (!a || !b) continue;
-    const back = b.x < a.x;
     const z = (a.z + b.z) / 2;
-    const x = Math.min(a.x, b.x);
-    const from = back ? steps - 1 - i : i; // seen from behind, the text still reads
-    g.drawImage(card, (from * card.width) / steps, 0, card.width / steps, card.height, x * head, (height - h / 2) * z * head, Math.abs(b.x - a.x) * head + 0.6, h * z * head);
+    const from = b.x < a.x ? steps - 1 - i : i; // seen from behind, the text still reads
+    g.drawImage(card, (from * card.width) / steps, 0, card.width / steps, card.height, Math.min(a.x, b.x) * head, (height - h / 2) * z * head, Math.abs(b.x - a.x) * head + 0.6, h * z * head);
   }
 }
 
 /*
- * Plays the move and calls `done` on its last frame. `pictures` holds the loaded
- * images; `portrait`, `shoulder` and `hand` are the ones on the page whose places
- * the move starts from and ends on. Returns a function that stops and clears it.
+ * Plays the move and calls `done` on its last frame. `on` holds the pictures on
+ * the page: `portrait`, `shoulder` and `hand`, whose places the move starts from
+ * and ends on, the phone's `screen`, and the `cards`. Returns a function that
+ * stops and clears it.
  */
-export function swing(canvas, stage, pictures, done) {
+export function swing(canvas, stage, pictures, on, done) {
   const g = canvas.getContext("2d");
   const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-  const W = stage.clientWidth;
-  const H = stage.clientHeight;
-  canvas.width = W * ratio;
-  canvas.height = H * ratio;
+  canvas.width = stage.clientWidth * ratio;
+  canvas.height = stage.clientHeight * ratio;
   const layer = Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height });
   const l = layer.getContext("2d");
   const tiny = document.createElement("canvas");
-  const cards = pictures.screens.map(glass);
+  const t2 = tiny.getContext("2d");
+  const cards = on.cards.map(glass);
   const box = stage.getBoundingClientRect();
   const place = (el) => {
     const r = el.getBoundingClientRect();
     return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
   };
-  const head = (el, [x, y, h]) => {
-    const r = place(el);
-    return { x: r.x + x * r.w, y: r.y + y * r.h, s: h * r.h };
-  };
-  const start = head(pictures.portrait, HEADS.portrait);
+  const from = place(on.portrait);
+  const zoom = (PORTRAIT_HEAD[2] * from.h) / FIRST_HEAD[2];
+  const start = { k: zoom, x: from.x + PORTRAIT_HEAD[0] * from.w - FIRST_HEAD[0] * zoom, y: from.y + PORTRAIT_HEAD[1] * from.h - FIRST_HEAD[1] * zoom };
 
   const draw = (t) => {
-    const end = head(pictures.shoulder, HEADS.shoulder); // follows the mouse
-    const hand = place(pictures.hand);
-    const wide = W > H ? 1 : 0.5;
-    const x = track([[0, start.x], [0.2, start.x], [0.42, mix(start.x, end.x, 0.78)], [0.66, end.x - 0.07 * W * wide], [1, end.x]])(t);
-    const y = track([[0, start.y], [0.2, start.y], [0.42, mix(start.y, end.y, 0.4)], [0.66, end.y - 0.05 * H], [1, end.y]])(t);
-    const s = track([[0, start.s * 1.02], [0.2, start.s * 1.22], [0.42, mix(start.s, end.s, 0.55)], [0.66, end.s * 1.04], [1, end.s]])(t);
+    const shoulder = place(on.shoulder); // follows the mouse
+    const hand = place(on.hand);
+    const unit = (shoulder.w / on.shoulder.naturalWidth) * 1.5; // the photo is saved at one and a half times its size
+    const go = clamp(t / 0.86); // the video ends first, then the sharp photo takes over
+    const near = smooth(0, 1, go);
+    const k = start.k * ((unit * PHOTO.scale) / start.k) ** near;
+    const x = mix(start.x, shoulder.x + unit * PHOTO.x, near);
+    const y = mix(start.y, shoulder.y + unit * PHOTO.y, smooth(0, 0.7, go));
+    const n = Math.round(clamp(mix(2, SWING.count - 1, go) + Math.min(0, t) * 5, 0, SWING.count - 1));
+    const landed = smooth(0.86, 0.99, t);
 
-    const person = (img, [hx, hy, hh], alpha, squash = 1) => {
-      if (alpha <= 0) return;
-      const h = s / hh;
-      const w = ((h * img.naturalWidth) / img.naturalHeight) * squash;
-      l.globalAlpha = alpha;
-      l.drawImage(img, x - hx * w, y - hy * h, w, h);
-    };
-
-    const show = smooth(-0.35, 0.05, t) * (1 - smooth(0.56, 0.74, t));
-    const angle = smooth(0.02, 0.8, t) * 1.9;
+    const show = smooth(-0.3, 0.02, t) * (1 - smooth(0.6, 0.8, t));
+    const angle = smooth(0.02, 0.85, t) * 1.9;
     const ring = (front) => {
       if (show <= 0) return;
+      const at = LAST_HEAD.map((v, i) => mix(FIRST_HEAD[i], v, go));
+      const head = at[2] * k;
       l.save();
-      l.translate(x, y + s * 0.08);
+      l.translate(x + at[0] * k, y + at[1] * k + head * 0.08);
       l.rotate(0.16 + 0.12 * smooth(0.1, 0.5, t));
       for (let i = 0; i < 12; i++) {
         const a = ((i % 6) / 6 + (i > 5 ? 1 / 12 : 0)) * Math.PI * 2 + 0.35 + angle;
-        const near = Math.cos(a) > 0;
-        if (near === front) pane(l, cards[i % cards.length][t > 0.1 ? "soft" : "sharp"], a, i > 5 ? 0.42 : -0.36, s, 1.3 + angle * 0.16, mix(5.2, 2.7, smooth(0.1, 0.5, t)), show * (near ? 0.95 : 0.55));
+        const close = Math.cos(a) > 0;
+        if (close === front) pane(l, cards[i % cards.length][t > 0.12 ? "soft" : "sharp"], a, i > 5 ? 0.42 : -0.36, head, 1.3 + angle * 0.16, mix(5.2, 2.7, smooth(0.1, 0.5, t)), show * (close ? 0.95 : 0.55));
       }
       l.restore();
     };
 
     ring(false);
-    person(pictures.shoulder, HEADS.shoulder, smooth(0.4, 0.52, t));
-    person(pictures.turned, HEADS.turned, smooth(0.13, 0.22, t) * (1 - smooth(0.46, 0.56, t)), 1 - 0.1 * smooth(0.25, 0.55, t));
-    person(pictures.facing, HEADS.facing, 1 - smooth(0.17, 0.26, t), 1 - 0.12 * smooth(0, 0.25, t));
-    ring(true);
-
-    // the hand comes in from the right; its screen starts as blocks
-    const arrive = smooth(0.38, 0.5, t);
-    if (arrive > 0) {
-      const k = track([[0.38, 1], [0.66, 0.3], [1, 0]])(t);
+    // the project on the phone, behind the hole in the picture: blocks at first
+    const quad = SCREENS[n - SWING.from];
+    if (quad && landed < 1) {
+      const [ax, ay, bx, by, cx, cy] = quad;
+        const block = Math.round(mix(9, 90, smooth(0.6, 0.95, go) ** 2));
       l.save();
-      l.globalAlpha = arrive;
-      l.translate(hand.x + hand.w / 2 + k * 0.5 * hand.w, hand.y + hand.h / 2 + k * 0.42 * hand.h);
-      l.rotate(k * 0.42);
-      l.scale(1 - k * 0.12, 1 - k * 0.12);
-      const block = mix(26, 1, smooth(0.62, 0.95, t));
-      if (block > 1.5) {
-        tiny.width = Math.max(1, hand.w / block);
-        tiny.height = Math.max(1, hand.h / block);
-        tiny.getContext("2d").drawImage(pictures.screen, 0, 0, tiny.width, tiny.height);
+      l.globalAlpha = smooth(0.42, 0.6, go);
+      l.transform((bx - ax) * k, (by - ay) * k, (cx - ax) * k, (cy - ay) * k, x + ax * k, y + ay * k);
+      if (block < 88) {
+        tiny.width = block;
+        tiny.height = block * 2;
+        t2.drawImage(on.screen, ...SCREEN_BOX, 0, 0, tiny.width, tiny.height);
         l.imageSmoothingEnabled = false;
-        l.drawImage(tiny, -hand.w / 2, -hand.h / 2, hand.w, hand.h);
-        l.imageSmoothingEnabled = true;
-      } else l.drawImage(pictures.screen, -hand.w / 2, -hand.h / 2, hand.w, hand.h);
-      l.drawImage(pictures.hand, -hand.w / 2, -hand.h / 2, hand.w, hand.h);
+        l.drawImage(tiny, 0, 0, 1, 1);
+      } else l.drawImage(on.screen, ...SCREEN_BOX, 0, 0, 1, 1);
       l.restore();
     }
+    l.globalAlpha = 1;
+    if (landed < 1) l.drawImage(pictures[n], x, y, SWING.width * k, SWING.height * k);
+    // the sharp photo takes over as the camera comes to rest
+    if (landed > 0) {
+      l.globalAlpha = landed;
+      l.drawImage(on.shoulder, shoulder.x, shoulder.y, shoulder.w, shoulder.h);
+      l.drawImage(on.screen, hand.x, hand.y, hand.w, hand.h);
+      l.drawImage(on.hand, hand.x, hand.y, hand.w, hand.h);
+    }
+    ring(true);
   };
 
   // slow to leave, quick in the middle, slow to arrive; below 0 it holds still
-  const ease = (t) => (t <= 0 ? t : mix(t, smooth(0, 1, t), 0.75));
+  const ease = (t) => (t <= 0 ? t : mix(t, smooth(0, 1, t), 0.8));
   let slow = false;
   const render = (t) => {
     const n = t <= 0 || t >= 1 ? 1 : BLUR[slow ? 1 : 0];
-    g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalCompositeOperation = "source-over";
     g.clearRect(0, 0, canvas.width, canvas.height);
-    // averaging whole pictures along the path gives true motion blur
+    // averaging whole pictures along the way gives true motion blur
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = 1 / n;
     for (let i = 0; i < n; i++) {
       l.setTransform(1, 0, 0, 1, 0, 0);
       l.clearRect(0, 0, layer.width, layer.height);
       l.setTransform(ratio, 0, 0, ratio, 0, 0);
-      draw(clamp(ease(t - (SHUTTER * i) / n), -1, 1));
+      draw(ease(clamp(t - (SHUTTER * i) / n, -1, 1)));
       g.drawImage(layer, 0, 0);
     }
     g.globalAlpha = 1;
@@ -209,12 +201,12 @@ export function swing(canvas, stage, pictures, done) {
     begun ||= now;
     if (begun < last && now - last > 40) slow = true;
     last = now;
-    const t = Math.min(1, ((now - begun) / 1000 - HOLD) / SWING);
+    const t = Math.min(1, ((now - begun) / 1000 - HOLD) / MOVE);
     render(t);
     if (t < 1) raf = requestAnimationFrame(frame);
     else done();
   };
-  render(-HOLD / SWING);
+  render(-HOLD / MOVE);
   raf = requestAnimationFrame(frame);
   return () => {
     cancelAnimationFrame(raf);
