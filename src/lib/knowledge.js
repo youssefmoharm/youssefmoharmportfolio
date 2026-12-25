@@ -12,7 +12,7 @@ He is a Computer Science student at Alamein International University (AIU), expe
 He is open to AI / ML engineering roles: full-time positions and internships.
 Contact: email youssefmoharm74@gmail.com, GitHub github.com/youssefmoharm, LinkedIn linkedin.com/in/youssefmoharm. A downloadable CV is on the site.
 Focus: speech and language systems where code checks the model before anything reaches a user. He cares about data quality, evaluation and shipping reliable systems.
-Key numbers: 500+ hours of AI/ML training at ITI; 500+ training datasets refined for Outlier AI; 150+ students reached through IEEE workshops.`;
+Key numbers: 500+ hours in ITI's AI/ML bootcamp; 120 hours in ITI's Applied AI Development Level 2 program; 150+ students reached through IEEE workshops.`;
 
 export function passages() {
   const out = [{ title: "Profile", text: PROFILE }];
