@@ -97,9 +97,9 @@ export default function TrainGame() {
     const X = (w) => ((w + 5) / 10) * W;
     const Y = (l) => H - 18 - (l / 3.6) * (H - 40);
     const grd = g.createLinearGradient(0, 0, W, 0);
-    grd.addColorStop(0, "#8f5c44");
-    grd.addColorStop(0.5, "#c98a66");
-    grd.addColorStop(1, "#f0c3a3");
+    grd.addColorStop(0, "#80632f");
+    grd.addColorStop(0.5, "#ba9552");
+    grd.addColorStop(1, "#ecd6a4");
     g.lineWidth = 2.5;
     g.strokeStyle = grd;
     g.beginPath();
@@ -121,13 +121,13 @@ export default function TrainGame() {
     g.setLineDash([]);
     s.trail.forEach((w, i) => {
       if (Math.abs(w) > 5) return;
-      g.fillStyle = `rgba(240,195,163,${0.15 + (0.6 * i) / s.trail.length})`;
+      g.fillStyle = `rgba(236,214,164,${0.15 + (0.6 * i) / s.trail.length})`;
       g.beginPath();
       g.arc(X(w), Y(loss(w)), 3, 0, Math.PI * 2);
       g.fill();
     });
     if (Math.abs(s.w) <= 5) {
-      g.shadowColor = "#f0c3a3";
+      g.shadowColor = "#ecd6a4";
       g.shadowBlur = 20;
       g.fillStyle = s.status === "win" ? "#9cc7a0" : "#ffffff";
       g.beginPath();

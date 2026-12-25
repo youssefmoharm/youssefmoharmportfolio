@@ -227,7 +227,7 @@ export default function Terminal() {
               {lines.map((l, i) =>
                 l.t === "in" ? (
                   <p key={i} className="whitespace-pre-wrap">
-                    <span className="text-[#e0a684]">{PROMPT}</span> {l.s}
+                    <span className="text-[#d0ae6e]">{PROMPT}</span> {l.s}
                   </p>
                 ) : (
                   <p key={i} className="min-h-[1.4em] whitespace-pre-wrap text-[#efe6de]/80">
@@ -236,7 +236,7 @@ export default function Terminal() {
                 )
               )}
               <form onSubmit={submit} className="flex items-center gap-2">
-                <label htmlFor="term-in" className="shrink-0 text-[#e0a684]">
+                <label htmlFor="term-in" className="shrink-0 text-[#d0ae6e]">
                   {PROMPT}
                 </label>
                 <input
@@ -248,7 +248,7 @@ export default function Terminal() {
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  className="min-w-0 flex-1 bg-transparent text-white caret-[#e0a684] outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-white caret-[#d0ae6e] outline-none"
                 />
               </form>
               <div ref={end} />

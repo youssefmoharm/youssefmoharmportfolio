@@ -25,8 +25,8 @@ import {
    brightness is the attention weight. Sparks run along the bridges from the
    selected token. Drag to turn the scene. */
 
-const A = new Color("#9a6248");
-const B = new Color("#f0c3a3");
+const A = new Color("#8f7038");
+const B = new Color("#ecd6a4");
 const PULSES = 14;
 
 const pulseVert = /* glsl */ `

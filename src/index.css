@@ -3,19 +3,19 @@
 @tailwind utilities;
 
 @layer base {
-  /* The whole palette: near-black, warm off-white and one clay accent taken from
-     the skin tones of the hero. Everything else on the site reads these. */
+  /* The whole palette: near-black, warm off-white and one muted gold accent that
+     suits the warm light on the portrait. Everything else on the site reads these. */
   :root,
   [data-theme="dark"] {
     --night: 11 11 12;
     --ink: 247 243 238;
-    --accent: 224 166 132;
-    --accent-soft: 243 214 192;
-    --accent-deep: 201 138 102;
-    --on-accent: 24 17 13;
+    --accent: 208 174 110;
+    --accent-soft: 238 220 178;
+    --accent-deep: 172 138 76;
+    --on-accent: 22 17 8;
     --ok: 156 199 160;
     --bad: 226 125 105;
-    --glow: 96 88 84;
+    --glow: 96 90 78;
     --glass-a: rgba(46, 44, 43, 0.5);
     --glass-b: rgba(23, 22, 22, 0.55);
     --glass-line: rgba(255, 245, 236, 0.1);
@@ -24,13 +24,13 @@
   [data-theme="light"] {
     --night: 246 243 239;
     --ink: 28 23 20;
-    --accent: 150 77 47;
-    --accent-soft: 164 88 56;
-    --accent-deep: 122 60 36;
+    --accent: 122 88 28;
+    --accent-soft: 138 101 36;
+    --accent-deep: 96 68 18;
     --on-accent: 255 250 245;
     --ok: 54 110 66;
     --bad: 176 58 40;
-    --glow: 206 160 128;
+    --glow: 212 184 132;
     --glass-a: rgba(255, 255, 255, 0.8);
     --glass-b: rgba(250, 246, 241, 0.7);
     --glass-line: rgba(90, 60, 40, 0.15);

@@ -29,8 +29,8 @@ const STILL = { net: true, wave: true, cradle: true, brain: true };
 // resting pose per formation: [tilt, yaw, roll]
 const POSE = { galaxy: [0.95, 0, -0.32], brain: [0.14, -0.38, 0.03] };
 const ALPHA = { brain: 1, galaxy: 1, ring: 1, cradle: 1, sphere: 0.95, net: 1, helix: 0.95, wave: 0.8, dust: 0.5 };
-const DARK = ["#e0a684", "#f3dcc9", "#b07a5e"];
-const LIGHT = ["#9c5233", "#b07a5a", "#6b4a38"];
+const DARK = ["#d0ae6e", "#eedcb2", "#ac8a4c"];
+const LIGHT = ["#7a581c", "#a98a4e", "#5c4a2a"];
 const VIEW_H = 2 * 6 * Math.tan((35 / 2) * (Math.PI / 180)); // world units visible at z=0
 
 // the pointer pushes things aside in view space; shared by every layer of the field
