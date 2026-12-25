@@ -135,6 +135,19 @@
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
   }
+  /* A phone redraws that blur on every frame of a scroll. A denser pane reads the same. */
+  @media (max-width: 767px) {
+    .glass {
+      --glass-a: rgba(38, 36, 35, 0.86);
+      --glass-b: rgba(20, 19, 19, 0.9);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    [data-theme="light"] .glass {
+      --glass-a: rgba(255, 255, 255, 0.94);
+      --glass-b: rgba(250, 246, 241, 0.92);
+    }
+  }
   .glow-edge {
     position: relative;
   }

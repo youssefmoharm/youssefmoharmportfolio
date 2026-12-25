@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { BURN } from "../../lib/burn";
-import { glPicture, loadPicture } from "../../lib/glPicture";
+import { BURN, grain } from "../../lib/burn";
+import { glPicture, loadPicture, steadyRatio } from "../../lib/glPicture";
 
 /*
  * The robot behind the photo. The mouse, or a finger, burns a hole in the
@@ -14,6 +14,7 @@ const BLOBS = 16;
 const SIZE = 0.19; // the blob under the pointer, as a part of the photo's height
 const LIFE = 620; // ms until a dropped blob has closed
 const TAP = 700; // ms the hole stays after a finger lifts
+const HELD = 220; // ms a still finger waits before the hole opens
 const GAP = 0.028; // how far the pointer goes between two drops
 
 const FRAG = `precision highp float;
@@ -46,12 +47,12 @@ ${BURN}void main(){
 
 const ease = (x) => x * x * (3 - 2 * x);
 
-export default function RobotReveal({ robot, photo, away }) {
+export default function RobotReveal({ robot, photo, off }) {
   const ref = useRef(null);
-  const gone = useRef(away);
+  const gone = useRef(off);
   useEffect(() => {
-    gone.current = away;
-  }, [away]);
+    gone.current = off;
+  }, [off]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -63,17 +64,30 @@ export default function RobotReveal({ robot, photo, away }) {
     let last = 0;
     let over = false;
     let lifted = 0;
+    let at = null; // the pointer on the screen, until the next frame looks at it
+    let finger = null; // a touch that may still turn out to be a scroll
+    let held = 0;
     const shape = 1432 / 1790;
     const to = { x: 0, y: 0 };
     const head = { x: 0, y: 0, r: 0 };
     const drops = []; // { x, y, r, born }
     const data = new Float32Array(BLOBS * 3);
+    const ratio = steadyRatio(1.5);
     let spots, time;
 
     const frame = (now) => {
       raf = 0;
-      const dt = Math.min(50, now - (last || now - 16));
+      const gap = last ? now - last : 16;
+      const dt = Math.min(50, gap);
       last = now;
+      if (at) {
+        const b = canvas.getBoundingClientRect();
+        const x = (at.x - b.left) / b.width;
+        const y = (at.y - b.top) / b.height;
+        over = x > 0 && x < 1 && y > 0.08 && y < 1;
+        if (over) Object.assign(to, { x: x * shape, y });
+        at = null;
+      }
       if (gone.current) over = false;
       const pull = 1 - Math.exp(-dt / 48);
       if (head.r < 0.004) Object.assign(head, to);
@@ -89,12 +103,19 @@ export default function RobotReveal({ robot, photo, away }) {
       while (drops.length && (gone.current || now - drops[0].born > LIFE)) drops.shift();
 
       data.fill(0);
-      data.set([head.x, head.y, head.r]);
-      drops.forEach((d, i) => data.set([d.x, d.y, d.r * (1 - ease((now - d.born) / LIFE))], (i + 1) * 3));
-      stage.fit(1.5);
+      const box = [1, 1, 0, 0];
+      [{ ...head, born: now }, ...drops].forEach((d, i) => {
+        const r = d.r * (1 - ease((now - d.born) / LIFE));
+        data.set([d.x, d.y, r], i * 3);
+        box[0] = Math.min(box[0], (d.x - r) / shape);
+        box[1] = Math.min(box[1], d.y - r);
+        box[2] = Math.max(box[2], (d.x + r) / shape);
+        box[3] = Math.max(box[3], d.y + r);
+      });
+      stage.fit(ratio(gap));
       stage.gl.uniform3fv(spots, data);
       stage.gl.uniform1f(time, (now / 1000) % 1000);
-      stage.draw();
+      stage.draw(box);
       if (over || drops.length || head.r > 0.002) raf = requestAnimationFrame(frame);
       else last = 0;
     };
@@ -104,23 +125,45 @@ export default function RobotReveal({ robot, photo, away }) {
 
     const point = (e) => {
       if (gone.current) return;
-      const b = canvas.getBoundingClientRect();
-      const x = (e.clientX - b.left) / b.width;
-      const y = (e.clientY - b.top) / b.height;
       clearTimeout(lifted);
-      over = x > 0 && x < 1 && y > 0.08 && y < 1;
-      if (!over) return;
-      to.x = x * shape;
-      to.y = y;
+      at = { x: e.clientX, y: e.clientY };
       wake();
     };
-    const leave = () => (over = false);
-    // a tap is over at once, so its hole stays a little longer
-    const lift = (e) => {
-      if (e.pointerType !== "mouse") lifted = setTimeout(leave, TAP);
+    const leave = () => {
+      clearTimeout(held);
+      finger = null;
+      at = null;
+      over = false;
     };
-    hero.addEventListener("pointermove", point, { passive: true });
-    hero.addEventListener("pointerdown", point, { passive: true });
+    // a finger opens the hole by moving sideways, staying still or tapping, and
+    // never by scrolling the page
+    const down = (e) => {
+      if (e.pointerType === "mouse") return point(e);
+      clearTimeout(held);
+      finger = { x: e.clientX, y: e.clientY };
+      held = setTimeout(() => ((finger = null), point(e)), HELD);
+    };
+    const move = (e) => {
+      if (finger) {
+        const dx = Math.abs(e.clientX - finger.x);
+        const dy = Math.abs(e.clientY - finger.y);
+        if (dy > 8 && dy >= dx) clearTimeout(held);
+        if (dx < 8 || dy >= dx) return;
+        clearTimeout(held);
+        finger = null;
+      }
+      point(e);
+    };
+    const lift = (e) => {
+      if (e.pointerType === "mouse") return;
+      const tap = finger && Math.hypot(e.clientX - finger.x, e.clientY - finger.y) < 8;
+      clearTimeout(held);
+      finger = null;
+      if (tap) point(e);
+      lifted = setTimeout(leave, TAP); // a tap is over at once, so its hole stays a little longer
+    };
+    hero.addEventListener("pointermove", move, { passive: true });
+    hero.addEventListener("pointerdown", down, { passive: true });
     hero.addEventListener("pointerleave", leave);
     hero.addEventListener("pointerup", lift);
     hero.addEventListener("pointercancel", leave);
@@ -128,21 +171,22 @@ export default function RobotReveal({ robot, photo, away }) {
     Promise.all([loadPicture(robot), loadPicture(photo)])
       .then(([a, b]) => {
         if (!alive) return;
-        stage = glPicture(canvas, FRAG, { robot: a, photo: b });
+        stage = glPicture(canvas, FRAG, { robot: a, photo: b, grain: grain() });
         if (!stage) return;
         spots = stage.at("blobs");
         time = stage.at("t");
         stage.gl.uniform1f(stage.at("shape"), shape);
-        if (over) wake();
+        stage.draw(); // empty, but it gets the slow first use out of the way
       })
       .catch(() => {}); // without its picture the photo simply stays as it is
 
     return () => {
       alive = false;
       clearTimeout(lifted);
+      clearTimeout(held);
       cancelAnimationFrame(raf);
-      hero.removeEventListener("pointermove", point);
-      hero.removeEventListener("pointerdown", point);
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerdown", down);
       hero.removeEventListener("pointerleave", leave);
       hero.removeEventListener("pointerup", lift);
       hero.removeEventListener("pointercancel", leave);

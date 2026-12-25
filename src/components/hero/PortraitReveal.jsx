@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { BURN } from "../../lib/burn";
-import { glPicture, loadPicture } from "../../lib/glPicture";
+import { BURN, grain } from "../../lib/burn";
+import { glPicture, loadPicture, steadyRatio } from "../../lib/glPicture";
 
 /*
  * The portrait's entrance, drawn once on a small WebGL canvas: the photo
@@ -21,7 +21,8 @@ varying vec2 uv;
 uniform sampler2D front, turned, robot;
 uniform float t, slide, burn, clock;
 const vec2 GRID = vec2(116., 145.);
-${BURN}void main(){
+${BURN}float hash(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
   vec2 id = floor(uv * GRID), c = (id + .5) / GRID, q = (fract(uv * GRID) - .5) * 2.;
   float n = hash(id), d = length(q);
   // grey dots, sized by how light the photo is; each one switches pose in its own moment
@@ -58,16 +59,18 @@ ${BURN}void main(){
 }`;
 
 function setup(canvas, [front, turned, robot]) {
-  const stage = glPicture(canvas, FRAG, { front, turned, robot: robot ?? turned });
+  const stage = glPicture(canvas, FRAG, { front, turned, robot: robot ?? turned, grain: grain() });
   if (!stage) return null;
   const { gl, at } = stage;
   // one photo for both poses has nothing to turn, so its dots stay in place
   gl.uniform1f(at("slide"), front.src === turned.src ? 0 : 0.035);
-  stage.fit(2);
+  const ratio = steadyRatio(matchMedia("(pointer: coarse)").matches ? 1.5 : 2, 1);
+  stage.fit(ratio(0));
   const [time, burn, clock] = ["t", "burn", "clock"].map(at);
   return {
     length: robot ? DOTS + HOLD + BURNING : DOTS,
-    draw(ms) {
+    draw(ms, dt) {
+      stage.fit(ratio(dt));
       gl.uniform1f(time, Math.min(1, ms / DOTS));
       gl.uniform1f(burn, Math.max(0, (ms - DOTS - HOLD) / BURNING));
       gl.uniform1f(clock, ms / 1000);
@@ -79,37 +82,58 @@ function setup(canvas, [front, turned, robot]) {
 
 export default function PortraitReveal({ front, turned, robot, play, onDone }) {
   const ref = useRef(null);
+  const getting = useRef(null);
+
+  // everything slow happens here, while the loader still covers the page
+  useEffect(() => {
+    let alive = true;
+    let stage = null;
+    getting.current = Promise.all([loadPicture(front), loadPicture(turned), loadPicture(robot).catch(() => null)]).then((images) => {
+      if (alive) stage = setup(ref.current, images);
+      stage?.draw(0, 0); // the first use of the pictures is the slow one
+      return stage;
+    });
+    getting.current.catch(() => {}); // told below, once it is time to play
+    return () => {
+      alive = false;
+      stage?.free();
+    };
+  }, [front, turned, robot]);
+
   useEffect(() => {
     if (!play) return undefined;
     let raf = 0;
-    let stage = null;
     let alive = true;
-    const late = setTimeout(() => ((alive = false), onDone()), WAIT);
-    Promise.all([loadPicture(front), loadPicture(turned), loadPicture(robot).catch(() => null)])
-      .then((images) => {
+    const end = () => {
+      if (alive) onDone();
+      alive = false;
+    };
+    const late = setTimeout(end, WAIT);
+    getting.current
+      .then((stage) => {
         clearTimeout(late);
         if (!alive) return;
-        stage = setup(ref.current, images);
-        if (!stage) return onDone();
+        if (!stage) return end();
         let start = 0;
+        let last = 0;
         const frame = (now) => {
           start ||= now;
           const ms = Math.min(stage.length, now - start);
-          stage.draw(ms);
+          stage.draw(ms, last ? now - last : 0);
+          last = now;
           if (ms < stage.length) raf = requestAnimationFrame(frame);
-          else onDone();
+          else end();
         };
         raf = requestAnimationFrame(frame);
       })
       .catch(() => {
         clearTimeout(late);
-        if (alive) onDone();
+        end();
       });
     return () => {
       alive = false;
       clearTimeout(late);
       cancelAnimationFrame(raf);
-      stage?.free();
     };
   }, [play, front, turned, robot, onDone]);
   return <canvas ref={ref} aria-hidden />;

@@ -101,7 +101,7 @@ test("every hero card has its picture, both languages and a working target", () 
     if (p.to) assert.ok(CASES.some((c) => p.to === `/work/${c.id}`), p.to);
     else assert.match(p.href, /^https:\/\//);
   }
-  for (const k of ["src", "small", "front", "robot", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
+  for (const k of ["src", "small", "front", "robot", "robotSmall", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
 });
 
 test("an address that moved leads to a page that exists", () => {

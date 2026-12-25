@@ -273,7 +273,7 @@ export default function ParticleField() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const small = window.innerWidth < 768;
-    const N = small ? 9000 : 24000;
+    const N = small ? 6000 : 24000;
 
     const shapes = {};
     Object.entries(BUILDERS).forEach(([k, fn], i) => (shapes[k] = fn(N, rand(97 + i * 13))));
@@ -338,7 +338,7 @@ export default function ParticleField() {
     const resize = () => {
       w = window.innerWidth;
       h = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;

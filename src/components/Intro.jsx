@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { introShouldPlay, loadCritical, markIntroDone } from "../lib/intro";
 import { currentPath } from "../lib/router";
-import { HERO_CRITICAL } from "../data/heroScreens";
+import { HERO_CRITICAL, robotFile } from "../data/heroScreens";
 import { usePrefs } from "../lib/prefs";
 
 const EASE = [0.76, 0, 0.24, 1];
@@ -38,7 +38,7 @@ export default function Intro() {
     let last = 0;
     let shown = 0;
     let alive = true;
-    loadCritical(currentPath() === "/" ? HERO_CRITICAL : [], (f) => {
+    loadCritical(currentPath() === "/" ? [...HERO_CRITICAL, { src: robotFile() }] : [], (f) => {
       if (!alive) return;
       real.current = f;
       setLoaded(f);

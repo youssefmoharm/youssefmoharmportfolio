@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { PORTRAIT } from "../../data/heroScreens";
+import { PORTRAIT, robotFile } from "../../data/heroScreens";
 import { usePrefs } from "../../lib/prefs";
 import PortraitReveal from "./PortraitReveal";
 import RobotReveal from "./RobotReveal";
@@ -11,10 +11,11 @@ export default function CentralPortrait({ ref, play, away, lightLeft, lightRight
   const { t } = usePrefs();
   const reduce = useReducedMotion();
   const [ready, setReady] = useState(reduce);
+  const [robot] = useState(robotFile);
   const done = useCallback(() => setReady(true), []);
   return (
     <div className="hero-portrait">
-      {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} robot={PORTRAIT.robot} play={play} onDone={done} />}
+      {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} robot={robot} play={play} onDone={done} />}
       <div className="hero-photo" data-ready={ready ? "" : undefined}>
         <img
           ref={ref}
@@ -30,7 +31,7 @@ export default function CentralPortrait({ ref, play, away, lightLeft, lightRight
         <motion.img src={PORTRAIT.lightLeft} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightLeft }} />
         <motion.img src={PORTRAIT.lightRight} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightRight }} />
       </div>
-      {ready && !reduce && <RobotReveal robot={PORTRAIT.robot} photo={PORTRAIT.small} away={away} />}
+      {!reduce && <RobotReveal robot={robot} photo={PORTRAIT.small} off={away || !ready} />}
     </div>
   );
 }
