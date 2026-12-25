@@ -8,7 +8,7 @@ import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
 import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
-import { SCREENS, SWING } from "../src/data/swing.js";
+import { SCREENS, SIZES, SWING } from "../src/data/swing.js";
 import { STORY, STORY_PHOTOS } from "../src/data/story.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
@@ -74,7 +74,16 @@ test("every step on the phone has its picture, both languages and a real page", 
 });
 
 test("the camera move has every picture, in both sizes, and a place for the phone's screen", () => {
-  for (const size of ["lg", "sm"]) for (let i = 0; i < SWING.count; i++) assert.ok(inPublic(`hero/swing/${size}/${String(i).padStart(2, "0")}.webp`), `${size} ${i}`);
+  for (const [size, sizes] of Object.entries(SIZES)) {
+    const file = readFileSync(new URL(`../public/hero/swing-${size}.bin`, import.meta.url));
+    assert.equal(sizes.length, SWING.count, size);
+    let at = 0;
+    for (const n of sizes) {
+      assert.equal(file.toString("latin1", at + 8, at + 12), "WEBP", `${size} at ${at}`);
+      at += n;
+    }
+    assert.equal(at, file.length, size);
+  }
   assert.equal(SCREENS.length, SWING.count - SWING.from);
 });
 

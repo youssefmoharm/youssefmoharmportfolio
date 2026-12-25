@@ -1,7 +1,9 @@
 /*
- * The camera move, cut from the owner's video into see-through pictures in
- * public/hero/swing (lg for wide screens, sm for phones). The green phone screen
- * is a hole in them: from picture `from` on, SCREENS says where the screen is, as
+ * The camera move, cut from the owner's video into see-through WebP pictures.
+ * They sit end to end in one file per size, public/hero/swing-lg.bin for wide
+ * screens and swing-sm.bin for phones, so a visit makes one request and not 72;
+ * SIZES has the length of each picture in bytes. The green phone screen is a hole
+ * in them: from picture `from` on, SCREENS says where the screen is, as
  * its top left, top right and bottom left corners in the video's 1280 by 720.
  */
 export const SWING = { count: 72, from: 31, width: 1280, height: 720 };
@@ -48,3 +50,7 @@ export const SCREENS = [
   [840, 241, 968, 256, 809, 516],
   [833, 241, 961, 255, 802, 515],
 ];
+export const SIZES = {
+  lg: [11710, 11822, 11816, 11996, 11984, 12442, 12104, 11974, 11964, 11964, 11932, 11876, 11872, 12340, 11836, 12050, 11446, 11312, 11324, 11758, 13614, 12074, 11642, 11810, 12360, 13238, 13110, 13144, 13718, 14912, 14692, 16260, 16124, 17078, 17228, 18084, 18184, 18128, 18256, 18056, 17580, 17434, 17758, 17608, 17852, 18996, 19452, 18640, 17664, 17540, 17574, 17566, 17516, 17134, 16998, 16796, 17172, 16368, 16698, 16374, 16876, 16632, 17370, 23148, 24522, 23416, 16948, 18034, 16260, 16150, 16220, 16150],
+  sm: [5924, 6070, 5936, 6020, 6000, 6158, 6094, 6216, 6132, 6136, 6112, 6116, 6200, 6088, 6026, 6278, 5830, 5834, 5770, 5982, 7056, 6222, 6054, 6230, 6448, 6834, 6726, 6752, 7110, 7500, 7400, 7940, 8006, 8466, 8708, 8766, 9022, 8974, 9278, 9064, 8762, 8540, 8744, 8796, 8934, 9562, 9998, 9366, 8650, 8828, 8882, 8890, 8998, 8802, 8870, 8626, 8752, 8616, 8730, 8442, 8730, 8532, 9216, 12580, 13460, 13208, 8902, 9732, 8662, 8570, 8392, 8350],
+};

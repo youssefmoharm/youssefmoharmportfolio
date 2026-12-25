@@ -1,4 +1,4 @@
-import { SCREENS, SWING } from "../data/swing";
+import { SCREENS, SIZES, SWING } from "../data/swing";
 
 /*
  * The camera move from the portrait to the phone: the person faces you with the
@@ -33,17 +33,32 @@ const smooth = (a, b, v) => {
 };
 const mix = (a, b, t) => a + (b - a) * t;
 
-/* The pictures of the move. They load quietly after the page; until all are
-   here `ready` is false and the page changes scene without the move. */
+/* One picture after another, cut out of the file they share. */
+async function cut(size) {
+  const res = await fetch(`/hero/swing-${size}.bin`);
+  if (!res.ok) throw new Error(`swing ${res.status}`);
+  const file = await res.blob();
+  let end = 0;
+  return SIZES[size].map((n) => Object.assign(new Image(), { src: URL.createObjectURL(file.slice(end, (end += n), "image/webp")) }));
+}
+
+/* The pictures of the move. They load quietly after the page, with one more try
+   if that fails; until all are here `ready` is false and the page changes scene
+   without the move. */
 export function loadSwing() {
   const size = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1100 ? "lg" : "sm";
   const swing = { ready: false, pictures: [] };
-  swing.pictures = Array.from({ length: SWING.count }, (_, i) => Object.assign(new Image(), { src: `/hero/swing/${size}/${String(i).padStart(2, "0")}.webp` }));
   swing.wake = () => Promise.all(swing.pictures.map((p) => p.decode()));
-  swing.wake().then(
-    () => (swing.ready = true),
-    () => {},
-  );
+  cut(size)
+    .catch(() => new Promise((again) => setTimeout(again, 3000)).then(() => cut(size)))
+    .then((pictures) => {
+      swing.pictures = pictures;
+      return swing.wake();
+    })
+    .then(
+      () => (swing.ready = true),
+      () => {},
+    );
   return swing;
 }
 
