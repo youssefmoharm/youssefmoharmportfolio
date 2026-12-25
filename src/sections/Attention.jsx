@@ -1,9 +1,11 @@
-import { lazy, Suspense, useDeferredValue, useMemo, useState } from "react";
+import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import { Fade, Title } from "../components/Reveal";
+import Guard from "../components/Guard";
+import { part } from "../lib/retry";
 import { attend, HEADS, tokenize } from "../lib/attention";
 import { pick, usePrefs } from "../lib/prefs";
 
-const AttentionScene = lazy(() => import("../components/AttentionScene"));
+const AttentionScene = part(() => import("../components/AttentionScene"));
 
 const SAMPLES = ["The model checks every SQL query before it runs.", "Fake news spreads faster than real news.", "Attention is all you need, they said."];
 
@@ -60,9 +62,11 @@ export default function Attention() {
 
           <div className="grid lg:grid-cols-[1.6fr_1fr]">
             <div className="relative h-[380px] md:h-[460px]">
-              <Suspense fallback={null}>
-                <AttentionScene tokens={tokens} att={att[head]} sel={s} onSelect={setSel} light={theme === "light"} />
-              </Suspense>
+              <Guard>
+                <Suspense fallback={null}>
+                  <AttentionScene tokens={tokens} att={att[head]} sel={s} onSelect={setSel} light={theme === "light"} />
+                </Suspense>
+              </Guard>
               <p className="pointer-events-none absolute start-5 top-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/45 rtl:tracking-normal">{t("att.hint")}</p>
             </div>
 

@@ -1,7 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Arrow } from "../components/Header";
 import { Fade, Title } from "../components/Reveal";
+import Guard from "../components/Guard";
+import { part } from "../lib/retry";
 import { PROJECTS } from "../data/portfolioData";
 import { PROJECTS_AR } from "../data/ar";
 import { caseById } from "../data/cases";
@@ -9,7 +11,7 @@ import { usePrefs } from "../lib/prefs";
 import { Link } from "../lib/router";
 import { PLACES } from "../lib/worldPlaces";
 
-const WorldScene = lazy(() => import("../components/WorldScene"));
+const WorldScene = part(() => import("../components/WorldScene"));
 
 /** A small island where every building is a project. */
 export default function World() {
@@ -46,9 +48,11 @@ export default function World() {
         <div className="relative mt-6 lg:grid lg:grid-cols-[1fr_340px] lg:items-center lg:gap-6">
           <div ref={stage} className={`relative -mx-6 md:mx-0 ${failed ? "py-10" : "h-[min(86vw,440px)] md:h-[min(76vh,660px)]"}`}>
             {near && !failed && (
-              <Suspense fallback={null}>
-                <WorldScene selected={id} onSelect={setId} names={names} theme={theme} still={!!still} onFail={() => setFailed(true)} />
-              </Suspense>
+              <Guard onFail={() => setFailed(true)}>
+                <Suspense fallback={null}>
+                  <WorldScene selected={id} onSelect={setId} names={names} theme={theme} still={!!still} onFail={() => setFailed(true)} />
+                </Suspense>
+              </Guard>
             )}
             {failed && (
               <ul className="flex flex-wrap content-center justify-center gap-3 px-6">

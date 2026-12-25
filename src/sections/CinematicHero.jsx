@@ -87,6 +87,8 @@ export default function CinematicHero({ go }) {
         // the store's own pictures of people would crowd the face
         cards: [...stage.current.querySelectorAll(".hero-screen img")].filter((img) => !img.src.includes("nerve")),
       };
+      // a picture that did not arrive cannot be drawn, so the dots do it alone
+      if (![on.shoulder, on.hand, on.screen].every((img) => img?.complete && img.naturalWidth)) return land();
       setView({ step: 0, part: "swing" });
       const clear = swing(film.current, stage.current, move.current.pictures, on, () => {
         land();

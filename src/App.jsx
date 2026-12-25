@@ -1,15 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { Analytics } from "@vercel/analytics/react";
 import Header from "./components/Header";
 import Cursor from "./components/Cursor";
-const ParticleField = lazy(() => import("./components/ParticleField"));
-const Chat = lazy(() => import("./components/Chat"));
 import Intro from "./components/Intro";
 import PageCurtain from "./components/PageCurtain";
 import Testimonials from "./sections/Testimonials";
-const Terminal = lazy(() => import("./components/Terminal"));
-const TrainGame = lazy(() => import("./components/TrainGame"));
 import { sound } from "./lib/sound";
 import CinematicHero from "./sections/CinematicHero";
 import World from "./sections/World";
@@ -24,14 +20,35 @@ import { usePrefs } from "./lib/prefs";
 import { currentLang, currentPath, matchRoute, navigate, usePath } from "./lib/router";
 import { useMeta } from "./lib/meta";
 import { localize } from "./lib/site";
+import { part, retryImages } from "./lib/retry";
+import Guard from "./components/Guard";
 
-const CaseStudy = lazy(() => import("./pages/CaseStudy"));
-const NotesIndex = lazy(() => import("./pages/NotesIndex"));
-const NotePage = lazy(() => import("./pages/NotePage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const Now = lazy(() => import("./pages/Now"));
-const Lab = lazy(() => import("./pages/Lab"));
-const Uses = lazy(() => import("./pages/Uses"));
+const ParticleField = part(() => import("./components/ParticleField"));
+const Chat = part(() => import("./components/Chat"));
+const Terminal = part(() => import("./components/Terminal"));
+const TrainGame = part(() => import("./components/TrainGame"));
+const CaseStudy = part(() => import("./pages/CaseStudy"));
+const NotesIndex = part(() => import("./pages/NotesIndex"));
+const NotePage = part(() => import("./pages/NotePage"));
+const NotFound = part(() => import("./pages/NotFound"));
+const Now = part(() => import("./pages/Now"));
+const Lab = part(() => import("./pages/Lab"));
+const Uses = part(() => import("./pages/Uses"));
+
+/* In place of a page whose files did not arrive. */
+function Unloaded() {
+  const { t } = usePrefs();
+  return (
+    <section className="grid min-h-[100svh] place-items-center px-6 text-center">
+      <div>
+        <p className="font-display text-xl text-ink/80">{t("page.failed")}</p>
+        <button type="button" onClick={() => window.location.reload()} className="btn-grad mt-10">
+          {t("page.reload")}
+        </button>
+      </div>
+    </section>
+  );
+}
 
 function Home({ go }) {
   return (
@@ -56,6 +73,8 @@ export default function App() {
   const path = usePath();
   const route = matchRoute(path);
   useMeta();
+
+  useEffect(retryImages, []);
 
   useEffect(() => {
     const onClick = (e) => e.target.closest?.("a, button") && sound.click();
@@ -140,22 +159,28 @@ export default function App() {
       >
         {t("skip")}
       </a>
-      <Suspense fallback={null}>
-        <ParticleField key={route.name + (route.id || "")} />
-      </Suspense>
+      <Guard>
+        <Suspense fallback={null}>
+          <ParticleField key={route.name + (route.id || "")} />
+        </Suspense>
+      </Guard>
       <Cursor />
       <Header go={go} isHome={route.name === "home"} />
       <main id="main" className="relative z-10 overflow-x-clip">
-        <Suspense fallback={<div className="min-h-[100svh]" />}>{page}</Suspense>
+        <Guard key={path} fallback={<Unloaded />}>
+          <Suspense fallback={<div className="min-h-[100svh]" />}>{page}</Suspense>
+        </Guard>
         <Contact go={go} />
       </main>
       <PageCurtain path={path} />
       <Intro />
-      <Suspense fallback={null}>
-        <Chat />
-        <Terminal />
-        <TrainGame />
-      </Suspense>
+      {[Chat, Terminal, TrainGame].map((Extra, i) => (
+        <Guard key={i}>
+          <Suspense fallback={null}>
+            <Extra />
+          </Suspense>
+        </Guard>
+      ))}
       <Analytics />
     </>
   );
