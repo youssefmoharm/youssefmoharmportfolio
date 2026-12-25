@@ -2,6 +2,9 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1];
 
+// blurring a block of text while the page scrolls is too much for a phone
+const blur = (px) => (typeof window !== "undefined" && window.innerWidth < 768 ? {} : { filter: `blur(${px}px)` });
+
 /** Fades a block up into place the first time it scrolls into view. */
 export function Fade({ as = "div", children, delay = 0, y = 28, className = "", ...rest }) {
   const reduce = useReducedMotion();
@@ -9,8 +12,8 @@ export function Fade({ as = "div", children, delay = 0, y = 28, className = "", 
   return (
     <Tag
       className={className}
-      initial={reduce ? false : { opacity: 0, y, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduce ? false : { opacity: 0, y, ...blur(6) }}
+      whileInView={{ opacity: 1, y: 0, ...blur(0) }}
       viewport={{ once: true, margin: "-12% 0px -12% 0px" }}
       transition={{ duration: 1.1, ease: EASE, delay }}
       {...rest}

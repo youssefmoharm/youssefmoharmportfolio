@@ -74,6 +74,7 @@ export const HERO_RING = [
  * to start from, portrait-front.webp. To switch, change VERSION. robot.webp is
  * what the entrance opens on and the mouse uncovers: a drawn android in the same
  * place and pose, on the same canvas size (1432 x 1790). Its face is nobody's.
+ * Phones and tablets get robot-sm.webp (760 px wide).
  */
 const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
 const VERSION = "smile";
@@ -84,14 +85,19 @@ export const PORTRAIT = {
   small: file("portrait-sm"),
   front: file(VERSIONS[VERSION].front ? "portrait-front" : "portrait-sm"),
   robot: "/hero/robot.webp",
+  robotSmall: "/hero/robot-sm.webp",
   lightLeft: file("light-left"),
   lightRight: file("light-right"),
   srcSet: `${file("portrait-sm")} 760w, ${file("portrait")} 1432w`,
   sizes: "(max-width: 1023px) 58svh, 90svh",
 };
 
+/** The robot picture that suits this screen. */
+export const robotFile = () =>
+  typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches ? PORTRAIT.robotSmall : PORTRAIT.robot;
+
 /* What the loader waits for: the portrait and the cards nearest the front. */
 export const HERO_CRITICAL = [
   PORTRAIT,
-  ...new Set([PORTRAIT.small, PORTRAIT.front, PORTRAIT.robot, ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`)]),
+  ...new Set([PORTRAIT.small, PORTRAIT.front, ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`)]),
 ].map((x) => (x.src ? x : { src: x }));

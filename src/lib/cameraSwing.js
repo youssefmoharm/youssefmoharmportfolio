@@ -12,7 +12,7 @@ import { SCREENS, SIZES, SWING } from "../data/swing";
  */
 const HOLD = 0.55; // seconds facing the camera while the dots clear
 const MOVE = 1.5;
-const BLUR = [9, 5]; // moments averaged into one frame of motion blur, and on a slow device
+const BLUR = [9, 5, 2]; // moments averaged into one frame of motion blur, on a slow device, and on a phone
 const SHUTTER = 0.035; // how much of the move one frame spans
 
 // centre x and y, and height, of the head: in the portrait as fractions, in the
@@ -62,8 +62,13 @@ export function loadSwing() {
   return swing;
 }
 
-/* A screen on its pane of glass, ready to be drawn at any angle. */
-function glass(img) {
+const panes = new WeakMap();
+
+/** A screen on its pane of glass, ready to be drawn at any angle. Each is made once;
+    the page makes them ahead, so the move itself starts without a pause. */
+export function glass(img) {
+  const known = panes.get(img);
+  if (known) return known;
   const c = Object.assign(document.createElement("canvas"), { width: 360, height: 262 });
   const g = c.getContext("2d");
   g.beginPath();
@@ -78,7 +83,9 @@ function glass(img) {
   // a small copy, soft when drawn large, for when the pane rushes past
   const soft = Object.assign(document.createElement("canvas"), { width: 60, height: 44 });
   soft.getContext("2d").drawImage(c, 0, 0, 60, 44);
-  return { sharp: c, soft };
+  const made = { sharp: c, soft };
+  if (img.complete && img.naturalWidth) panes.set(img, made);
+  return made;
 }
 
 /* One pane standing on a circle round the head, seen in perspective: it is drawn
@@ -113,7 +120,8 @@ function pane(g, card, angle, height, head, radius, distance, alpha) {
  */
 export function swing(canvas, stage, pictures, on, done) {
   const g = canvas.getContext("2d");
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const phone = stage.clientWidth < 768;
+  const ratio = Math.min(window.devicePixelRatio || 1, phone ? 1 : 1.5);
   canvas.width = stage.clientWidth * ratio;
   canvas.height = stage.clientHeight * ratio;
   const layer = Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height });
@@ -193,7 +201,7 @@ export function swing(canvas, stage, pictures, on, done) {
   const ease = (t) => (t <= 0 ? t : mix(t, smooth(0, 1, t), 0.8));
   let slow = false;
   const render = (t) => {
-    const n = t <= 0 || t >= 1 ? 1 : BLUR[slow ? 1 : 0];
+    const n = t <= 0 || t >= 1 ? 1 : BLUR[phone ? 2 : slow ? 1 : 0];
     g.globalCompositeOperation = "source-over";
     g.clearRect(0, 0, canvas.width, canvas.height);
     // averaging whole pictures along the way gives true motion blur

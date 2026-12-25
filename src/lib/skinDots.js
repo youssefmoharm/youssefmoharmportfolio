@@ -12,6 +12,21 @@ const DARK = "#a86f55";
 const GROW = 0.26; // seconds for one dot to reach full size
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
+const TINY = 160; // px wide: enough to read one pixel per dot
+const tinies = new WeakMap();
+
+/** A tiny copy of a picture, made once. Reading the full one mid-scroll is slow on
+    a phone, so the page makes these ahead, while nothing is happening. */
+export function tiny(img) {
+  const known = tinies.get(img);
+  if (known?.src === img.currentSrc) return known.copy;
+  const height = Math.max(1, Math.round((TINY * img.naturalHeight) / img.naturalWidth));
+  const copy = Object.assign(document.createElement("canvas"), { width: TINY, height });
+  copy.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, TINY, height);
+  tinies.set(img, { src: img.currentSrc, copy });
+  return copy;
+}
+
 /* The dots a set of pictures covers, each with its place in the sweep (0 to 1). */
 function shape(stage, pictures, cell, order, leave) {
   const box = stage.getBoundingClientRect();
@@ -25,7 +40,7 @@ function shape(stage, pictures, cell, order, leave) {
     imgs.forEach((img) => {
       if (!img?.complete || !img.naturalWidth) return;
       const r = img.getBoundingClientRect();
-      ctx.drawImage(img, (r.left - box.left) / cell, (r.top - box.top) / cell, r.width / cell, r.height / cell);
+      ctx.drawImage(tiny(img), (r.left - box.left) / cell, (r.top - box.top) / cell, r.width / cell, r.height / cell);
     });
     const px = ctx.getImageData(0, 0, cols, rows).data;
     for (let i = 0; i < cols * rows; i++)
@@ -67,7 +82,7 @@ export function sweep(canvas, stage, kind, pictures, swap) {
     swap();
     return () => {};
   }
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const ratio = Math.min(window.devicePixelRatio || 1, stage.clientWidth < 768 ? 1 : 1.5);
   canvas.width = stage.clientWidth * ratio;
   canvas.height = stage.clientHeight * ratio;
   const covered = Math.max(...covering.map((d) => d.at)) * spread + GROW;

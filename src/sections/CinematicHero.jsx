@@ -5,11 +5,11 @@ import HeroWords from "../components/hero/HeroWords";
 import StoryScene from "../components/hero/StoryScene";
 import StoryWords from "../components/hero/StoryWords";
 import { STORY } from "../data/story";
-import { loadSwing, swing } from "../lib/cameraSwing";
+import { glass, loadSwing, swing } from "../lib/cameraSwing";
 import { SPRING } from "../lib/heroMotion";
 import { useIntroDone } from "../lib/intro";
 import { pick, usePrefs } from "../lib/prefs";
-import { sweep } from "../lib/skinDots";
+import { sweep, tiny } from "../lib/skinDots";
 import "./hero.css";
 
 /*
@@ -100,11 +100,31 @@ export default function CinematicHero({ go }) {
   }, [scene, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => run.current?.stop(), []);
 
-  // the pictures of the camera move, once the page itself is done; they are not
+  // the pictures of the camera move, once the entrance has played; they are not
   // loaded for people who asked for less motion or less data
   useEffect(() => {
     if (!play || reduce || navigator.connection?.saveData) return undefined;
-    const id = setTimeout(() => (move.current = loadSwing()), 800);
+    const id = setTimeout(() => (move.current = loadSwing()), 4200);
+    return () => clearTimeout(id);
+  }, [play, reduce]);
+
+  // the small copies the sweeps and the move are drawn from, one at a time, so that
+  // scrolling never has to wait for them
+  useEffect(() => {
+    if (!play || reduce) return undefined;
+    let id = setTimeout(() => {
+      const jobs = [
+        ...[portrait.current, shoulder.current, ...hand.current.querySelectorAll("img")].map((img) => [tiny, img]),
+        ...[...stage.current.querySelectorAll(".hero-screen img")].map((img) => [glass, img]),
+      ];
+      const next = () => {
+        const [make, img] = jobs.shift() ?? [];
+        if (!make) return;
+        if (img?.complete && img.naturalWidth) make(img);
+        id = setTimeout(next, 30);
+      };
+      next();
+    }, 3900);
     return () => clearTimeout(id);
   }, [play, reduce]);
 

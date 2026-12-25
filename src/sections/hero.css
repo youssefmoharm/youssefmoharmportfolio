@@ -643,6 +643,11 @@
 }
 
 /* ---------- tablet and phone: pictures on top, words under them ---------- */
+@media (max-width: 767px) {
+  .hero-words[data-away] {
+    filter: none;
+  }
+}
 @media (max-width: 1023px) {
   .hero {
     --stage: calc(var(--tall) * 0.66);
