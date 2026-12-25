@@ -4,6 +4,7 @@ import { Link, currentPath } from "../lib/router";
 import { localize } from "../lib/site";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import Logo from "./Logo";
+import ContactMenu from "./ContactMenu";
 import { SOCIAL_LINKS } from "../data/portfolioData";
 import { usePrefs } from "../lib/prefs";
 
@@ -116,7 +117,7 @@ export default function Header({ go, isHome }) {
                 <span className={`block h-px bg-ink transition-transform duration-500 ${open ? "translate-y-[3px] rotate-45" : ""}`} />
                 <span className={`block h-px bg-ink transition-transform duration-500 ${open ? "-translate-y-[3px] -rotate-45" : ""}`} />
               </span>
-              <span className="max-[359px]:hidden">{t("menu.word")}</span>
+              <span className="max-[374px]:hidden">{t("menu.word")}</span>
             </button>
           </div>
 
@@ -128,16 +129,19 @@ export default function Header({ go, isHome }) {
             <button type="button" onClick={toggleLang} aria-label={t("lang.label")} lang={lang === "en" ? "ar" : "en"} className={`${CHIP} min-w-10 px-3 text-[13px]`}>
               {lang === "en" ? "ع" : "EN"}
             </button>
-            <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")} className={`${CHIP} w-10`}>
+            <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")} className={`${CHIP} w-10 max-sm:hidden`}>
               <ThemeIcon theme={theme} />
             </button>
             <a
-              href={localize("/#contact", lang)}
-              onClick={(e) => jump(e, "contact")}
-              className="inline-flex h-10 items-center rounded-full bg-ink px-3.5 sm:ms-1 sm:px-4 text-night transition-opacity hover:opacity-85"
+              href="/Youssef-Moharm-resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("reach.cv")}
+              className={`${CHIP} px-3 sm:px-4`}
             >
-              {t("nav.contact")}
+              {t("reach.cvShort")}
             </a>
+            <ContactMenu onOpen={() => setOpen(false)} onWrite={() => go("write", false)} />
           </div>
         </div>
       </header>
@@ -210,6 +214,11 @@ export default function Header({ go, isHome }) {
                   <li>
                     <button type="button" onClick={() => (setOpen(false), window.dispatchEvent(new Event("ym:terminal")))} className="font-mono hover:text-ink">
                       &gt;_ terminal
+                    </button>
+                  </li>
+                  <li className="sm:hidden">
+                    <button type="button" onClick={toggleTheme} className="hover:text-ink">
+                      {theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
                     </button>
                   </li>
                   <li>
