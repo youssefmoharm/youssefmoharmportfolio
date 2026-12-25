@@ -161,13 +161,13 @@ export const PROJECTS = [
     discipline: "Expert Systems",
     title: "Medical Diagnosis Knowledge Base System",
     description:
-      "Clinical decision support system with forward-chaining inference engine, MYCIN-style confidence factors, and professional web UI covering disease symptoms and diagnostic procedures.",
+      "Clinical decision support system with forward-chaining inference engine, urgency-ranked results, and professional web UI covering disease symptoms and diagnostic procedures.",
     highlights: [
-      "Forward chaining inference engine with MYCIN certainty factors",
-      "Conflict resolution strategies: LEX, MEA, and Complexity",
+      "Forward chaining inference engine that derives new facts in cycles",
+      "Conflict resolution by urgency, then by each rule's confidence",
       "Professional web UI for interactive diagnosis sessions",
     ],
-    tech: ["Python", "HTML/CSS", "Expert Systems", "MYCIN", "Forward Chaining"],
+    tech: ["Python", "HTML/CSS", "Expert Systems", "Forward Chaining"],
     impact:
       "A working classical AI system that shows which rules fired and why.",
     github: "https://github.com/youssefmoharm/medical-diagnosis-knowledge-base-system-",

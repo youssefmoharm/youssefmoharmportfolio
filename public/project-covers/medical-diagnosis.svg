@@ -26,7 +26,7 @@
 <g>
 <rect x="302" y="140" width="200" height="84" rx="14" fill="#1d1b17" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.4"/>
 <text x="402" y="178" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">Rule base</text>
-<text x="402" y="202" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.5">IF … THEN … CF</text>
+<text x="402" y="202" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.5">IF … THEN …</text>
 </g>
 <path d="M402 226 L402 298" stroke="#c7b38e" stroke-opacity="0.8" stroke-width="1.8" stroke-dasharray="6 6" marker-end="url(#ar)"/>
 <path d="M502 342 L562 342" stroke="#c7b38e" stroke-opacity="0.8" stroke-width="1.8"  marker-end="url(#ar)"/>
@@ -41,14 +41,14 @@
 <g>
 <rect x="856" y="300" width="140" height="84" rx="14" fill="#1d1b17" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.4"/>
 <text x="926" y="338" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fff">Conflict</text>
-<text x="926" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.5">LEX · MEA</text>
+<text x="926" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.5">by urgency</text>
 </g>
 <path d="M996 342 L1030 342" stroke="#c7b38e" stroke-opacity="0.8" stroke-width="1.8"  marker-end="url(#ar)"/>
 <g>
 <rect x="1032" y="300" width="120" height="84" rx="14" fill="#1d1b17" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.4"/>
 <text x="1092" y="338" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#fff">Result</text>
-<text x="1092" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.5">+ CF</text>
+<text x="1092" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.5">+ WHY / HOW</text>
 </g>
-<text x="600" y="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.4">MYCIN-style certainty factors combine evidence from every rule that fires</text>
+<text x="600" y="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#fff" opacity="0.4">The most urgent matching rule wins; confidence breaks ties</text>
 
 </svg>
