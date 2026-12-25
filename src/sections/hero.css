@@ -27,7 +27,8 @@
 /* ---------- the room: near-black, faint folds of grey, a fine dot grid ---------- */
 .hero-room,
 .hero-shade,
-.hero-dots {
+.hero-dots,
+.hero-swing {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -439,7 +440,6 @@
 }
 .story-shoulder img {
   height: 168svh;
-  filter: saturate(0.7) brightness(0.84);
   max-width: none;
   margin-top: -20svh;
   margin-left: -12px;
@@ -461,6 +461,11 @@
   inset: 0;
   transform: translate(12%, 14%) rotate(7deg) scale(1.12);
   transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* the camera move draws these two itself and hands over in place */
+.hero:not([data-part="rest"]) :is(.story, .story-swing, .story-shoulder img) {
+  transform: none;
+  transition: none;
 }
 .story[data-on] :is(.story-swing, .story-shoulder img) {
   transform: none;

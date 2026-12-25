@@ -7,8 +7,9 @@ const PLACES = ["top", "low", "side"];
 
 /* The pictures of the phone scene: the shoulder at the left edge, the hand with
    the phone, the project on its screen and three glass cards around it.
-   `step` is the project showing, or -1 while the hero is. */
-export default function StoryScene({ step, mx, my, shoulder, hand }) {
+   `step` is the project showing, or -1 while the hero is; the cards come last,
+   when `cards` says so. */
+export default function StoryScene({ step, cards, mx, my, shoulder, hand }) {
   const { lang } = usePrefs();
   const reduce = useReducedMotion();
   const near = useTransform(mx, [-0.5, 0.5], [16, -16]);
@@ -27,7 +28,7 @@ export default function StoryScene({ step, mx, my, shoulder, hand }) {
           ))}
           <img src={STORY_PHOTOS.hand} alt="" draggable="false" />
           <AnimatePresence>
-            {step >= 0 &&
+            {cards &&
               story.cards.map(([label, main, last], i) => (
                 <motion.div
                   key={story.id + i}

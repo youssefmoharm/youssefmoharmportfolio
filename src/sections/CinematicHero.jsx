@@ -4,7 +4,9 @@ import FloatingProjectScene from "../components/hero/FloatingProjectScene";
 import HeroWords from "../components/hero/HeroWords";
 import StoryScene from "../components/hero/StoryScene";
 import StoryWords from "../components/hero/StoryWords";
-import { STORY } from "../data/story";
+import { PORTRAIT } from "../data/heroScreens";
+import { STORY, STORY_PHOTOS } from "../data/story";
+import { swing } from "../lib/cameraSwing";
 import { SPRING } from "../lib/heroMotion";
 import { useIntroDone } from "../lib/intro";
 import { pick, usePrefs } from "../lib/prefs";
@@ -14,10 +16,12 @@ import "./hero.css";
 /*
  * The opening. One screen stays pinned while you scroll through four scenes:
  * the portrait with the projects circling it (scene 0), then the phone with one
- * project per step (scenes 1 to 3). A sweep of dots carries one into the next.
+ * project per step (scenes 1 to 3). A sweep of dots carries one into the next, and
+ * the way in to the phone also swings the camera round the person.
  *
- * `scene` is where the scroll is; `shown` is what the pictures show. `shown`
- * follows once the dots have covered the old picture.
+ * `scene` is where the scroll is; `view` is what the pictures show, and follows
+ * once the dots have covered the old ones. Its part is "swing" while the camera
+ * moves, "landed" when the phone is there without its cards, and "rest".
  */
 export default function CinematicHero({ go }) {
   const { t, lang } = usePrefs();
@@ -29,8 +33,10 @@ export default function CinematicHero({ go }) {
   const portrait = useRef(null);
   const shoulder = useRef(null);
   const hand = useRef(null);
+  const film = useRef(null);
+  const extras = useRef({});
   const [scene, setScene] = useState(0);
-  const [shown, setShown] = useState(0);
+  const [view, setView] = useState({ step: 0, part: "rest" });
 
   // mouse and scroll run on motion values, so neither re-renders anything
   const px = useMotionValue(0);
@@ -43,14 +49,60 @@ export default function CinematicHero({ go }) {
   const still = useMotionValue(0);
   const zoom = useTransform(at, [0, 0.6], [0, 0.6], { clamp: true });
 
+  // one move at a time: the way in from the portrait plays to its end and lands on
+  // whichever step the scroll has reached; anything else starts again from here
+  const goal = useRef(0);
+  const run = useRef(null);
   useEffect(() => {
-    if (scene === shown) return undefined;
-    const story = scene > 0 && shown > 0;
-    let pictures = story ? [{ imgs: [shoulder.current] }, { imgs: [...hand.current.querySelectorAll("img")], covers: true }] : [{ imgs: [portrait.current], covers: true }];
-    if (reduce) pictures = []; // nothing to sweep over: the change is instant
-    return sweep(canvas.current, stage.current, story ? "story" : "portrait", pictures, () => setShown(scene));
-    // a sweep must outlive the change of `shown` that it causes itself
+    goal.current = scene;
+    if (run.current?.entering && scene > 0) return;
+    run.current?.stop();
+    run.current = null;
+    if (scene === view.step && view.part === "rest") return;
+
+    const stops = [];
+    run.current = { entering: scene > 0 && view.step === 0, stop: () => stops.forEach((f) => f()) };
+    const dots = (kind, pictures, swap) => stops.push(sweep(canvas.current, stage.current, kind, reduce ? [] : pictures, swap));
+    const phone = () => [{ imgs: [shoulder.current] }, { imgs: [...hand.current.querySelectorAll("img")], covers: true }];
+    const rest = () => {
+      if (run.current) run.current.entering = false;
+      setView({ step: goal.current, part: "rest" });
+    };
+    if (reduce || !run.current.entering) {
+      dots(scene > 0 ? "story" : "portrait", scene > 0 ? phone() : [{ imgs: [portrait.current], covers: true }], rest);
+      return;
+    }
+    dots("enter", [{ imgs: [portrait.current], covers: true }], () => {
+      const imgs = [...hand.current.querySelectorAll("img")];
+      const { front, turned, phone: back } = extras.current;
+      const pictures = {
+        portrait: portrait.current,
+        shoulder: shoulder.current,
+        hand: imgs.at(-1),
+        screen: imgs[goal.current - 1],
+        screens: [...stage.current.querySelectorAll(".hero-screen img")].filter((img) => !img.src.includes("nerve")),
+        front,
+        turned,
+        phone: back,
+      };
+      setView({ step: 0, part: "swing" });
+      const land = () => {
+        setView({ step: goal.current, part: "landed" });
+        // the page's own pictures are in place one frame later
+        requestAnimationFrame(() => requestAnimationFrame(clear));
+        dots("story", phone(), rest);
+      };
+      const clear = swing(film.current, stage.current, pictures, land);
+      stops.push(clear);
+    });
   }, [scene, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => run.current?.stop(), []);
+
+  // the pictures only the camera move uses
+  useEffect(() => {
+    const load = (src) => Object.assign(new Image(), { src });
+    extras.current = { front: load(PORTRAIT.front), turned: load(STORY_PHOTOS.turned), phone: load(STORY_PHOTOS.phone) };
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -87,7 +139,8 @@ export default function CinematicHero({ go }) {
         data-field="dust"
         data-field-cover
         data-scene={scene}
-        data-shown={shown}
+        data-shown={view.part === "swing" ? "swing" : view.step}
+        data-part={view.part}
         className="hero"
         style={{ "--scenes": STORY.length }}
       >
@@ -95,11 +148,12 @@ export default function CinematicHero({ go }) {
           <h1 className="sr-only">{t("hero.h1")}</h1>
           <div aria-hidden className="hero-room" />
           <FloatingProjectScene play={play} mx={mx} my={my} scroll={reduce ? still : zoom} away={scene > 0} portrait={portrait} />
-          <StoryScene step={shown - 1} mx={mx} my={my} shoulder={shoulder} hand={hand} />
+          <StoryScene step={view.step - 1} cards={view.step > 0 && view.part === "rest"} mx={mx} my={my} shoulder={shoulder} hand={hand} />
+          <canvas ref={film} aria-hidden className="hero-swing" />
           <canvas ref={canvas} aria-hidden className="hero-dots" />
           <div aria-hidden className="hero-shade" />
           <HeroWords go={go} play={play} away={scene > 0} />
-          <StoryWords step={shown ? scene - 1 : -1} at={at} toScene={toScene} />
+          <StoryWords step={view.step > 0 && view.part === "rest" ? scene - 1 : -1} at={at} toScene={toScene} />
           <nav className="hero-ticks" aria-label={t("story.scenes")}>
             {[{ id: "home", title: t("intro.name") }, ...STORY].map((s, i) => (
               <button key={s.id} type="button" onClick={() => toScene(i)} aria-label={pick(s.title, lang)} aria-current={i === scene ? "true" : undefined} />

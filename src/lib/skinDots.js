@@ -13,7 +13,7 @@ const GROW = 0.26; // seconds for one dot to reach full size
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /* The dots a set of pictures covers, each with its place in the sweep (0 to 1). */
-function shape(stage, pictures, cell, order) {
+function shape(stage, pictures, cell, order, leave) {
   const box = stage.getBoundingClientRect();
   const cols = Math.ceil(box.width / cell);
   const rows = Math.ceil(box.height / cell);
@@ -32,13 +32,20 @@ function shape(stage, pictures, cell, order) {
       if (px[i * 4 + 3] > 80) {
         const x = i % cols;
         const y = Math.floor(i / cols);
-        dots.push({ x, y, covers, at: order(x / cols, y / rows) });
+        dots.push({ x, y, covers, at: order(x / cols, y / rows), out: leave?.(x / cols, y / rows) });
       }
   });
   return dots;
 }
 
 const SWEEPS = {
+  // the person: up from the shoulders and out from the middle of the face, then
+  // clearing from the middle, so the outline goes last
+  enter: {
+    order: (x, y) => Math.min((1 - y) * 1.25, 0.2 + Math.hypot((x - 0.5) * 2.2, y - 0.36) * 1.5, 0.85),
+    leave: (x, y) => clamp(Math.hypot((x - 0.5) * 2.2, (y - 0.4) * 0.9) * 1.15),
+    spread: 0.5,
+  },
   // up from the lower right over the portrait
   portrait: { order: (x, y) => clamp((1 - y) * 0.8 + (1 - x) * 0.25), spread: 0.55 },
   // across from the shoulder to the hand
@@ -51,9 +58,9 @@ const SWEEPS = {
  * stops it.
  */
 export function sweep(canvas, stage, kind, pictures, swap) {
-  const { order, spread } = SWEEPS[kind];
+  const { order, leave, spread } = SWEEPS[kind];
   const cell = Math.max(6, Math.min(11, stage.clientWidth / 170));
-  const dots = shape(stage, pictures, cell, order);
+  const dots = shape(stage, pictures, cell, order, leave);
   const covering = dots.filter((d) => d.covers);
   const ctx = canvas.getContext("2d");
   if (!covering.length || !ctx) {
@@ -86,7 +93,7 @@ export function sweep(canvas, stage, kind, pictures, swap) {
     let left = false;
     for (const d of dots) {
       const on = d.at * spread;
-      const off = d.covers ? covered + 0.06 + (on - first) * 0.8 : on + GROW + 0.1;
+      const off = d.covers ? covered + 0.06 + (d.out === undefined ? on - first : d.out * spread) * 0.8 : on + GROW + 0.1;
       const s = clamp((t - on) / GROW) * (1 - clamp((t - off) / GROW));
       if (t < off + GROW) left = true;
       if (s < 0.06) continue;
