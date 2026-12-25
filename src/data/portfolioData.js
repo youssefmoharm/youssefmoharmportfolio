@@ -243,17 +243,16 @@ export const PROJECTS = [
 
 export const EXPERIENCE = [
   {
-    type: "work",
-    title: "Freelance AI Consultant",
-    org: "Outlier AI",
-    period: "2024 — 2025",
-    location: "Remote",
+    type: "training",
+    title: "Applied AI Development Trainee (Level 2)",
+    org: "Information Technology Institute (ITI)",
+    period: "Jul 2026 — Aug 2026",
+    location: "120 hours",
     description:
-      "Analyzed and refined training datasets for ML model improvement, evaluated model outputs, and contributed to AI projects across computer vision, NLP, and reasoning domains.",
+      "A 120-hour program covering Python for applied AI, computer vision with pretrained models, YOLO object detection, NLP, LLMs and generative AI, and retrieval-augmented generation (RAG).",
     points: [
-      "Analyzed and refined 500+ training datasets focusing on data quality validation and edge case identification",
-      "Evaluated model outputs and provided feedback across computer vision, NLP, and reasoning domains",
-      "Collaborated on data annotation, model testing, and performance evaluation projects",
+      "Applied the material in NLP, RAG and computer vision modules",
+      "Closed with a 30-hour final project and demo: a text-to-SQL platform with enforced permissions",
     ],
   },
   {

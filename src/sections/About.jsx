@@ -10,7 +10,7 @@ import { Link } from "../lib/router";
 
 const FACTS = [
   { n: 500, suffix: "+", label: "fact.iti" },
-  { n: 500, suffix: "+", label: "fact.outlier" },
+  { n: 120, suffix: "", label: "fact.applied" },
   { n: 150, suffix: "+", label: "fact.ieee" },
   { n: 2027, suffix: "", label: "fact.degree" },
 ];
