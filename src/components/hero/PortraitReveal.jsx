@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { glPicture, loadPicture } from "../../lib/glPicture";
 
 /*
  * The portrait's entrance, drawn once on a small WebGL canvas: the photo
@@ -10,7 +11,6 @@ import { useEffect, useRef } from "react";
 const LENGTH = 2600; // ms
 const WAIT = 1800; // ms to wait for the two pictures before giving up
 
-const VERT = `attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
 const FRAG = `precision mediump float;
 varying vec2 uv;
 uniform sampler2D front, turned;
@@ -43,54 +43,20 @@ void main(){
   gl_FragColor = o;
 }`;
 
-function load(src) {
-  const img = new Image();
-  img.src = src;
-  return img.decode().then(() => img);
-}
-
-function setup(canvas, images) {
-  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
-  if (!gl) return null;
-  const prog = gl.createProgram();
-  for (const [type, src] of [
-    [gl.VERTEX_SHADER, VERT],
-    [gl.FRAGMENT_SHADER, FRAG],
-  ]) {
-    const s = gl.createShader(type);
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    gl.attachShader(prog, s);
-  }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.bindAttribLocation(prog, 0, "p");
-  gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
-  images.forEach((img, i) => {
-    gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-    gl.uniform1i(gl.getUniformLocation(prog, i ? "turned" : "front"), i);
-  });
+function setup(canvas, [front, turned]) {
+  const stage = glPicture(canvas, FRAG, { front, turned });
+  if (!stage) return null;
+  const { gl, at } = stage;
   // one photo for both poses has nothing to turn, so its dots stay in place
-  gl.uniform1f(gl.getUniformLocation(prog, "slide"), images[0].src === images[1].src ? 0 : 0.035);
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = canvas.clientWidth * ratio;
-  canvas.height = canvas.clientHeight * ratio;
-  gl.viewport(0, 0, canvas.width, canvas.height);
-  const time = gl.getUniformLocation(prog, "t");
+  gl.uniform1f(at("slide"), front.src === turned.src ? 0 : 0.035);
+  stage.fit(2);
+  const time = at("t");
   return {
     draw(t) {
       gl.uniform1f(time, t);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      stage.draw();
     },
-    free: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
+    free: stage.free,
   };
 }
 
@@ -102,7 +68,7 @@ export default function PortraitReveal({ front, turned, play, onDone }) {
     let stage = null;
     let alive = true;
     const late = setTimeout(() => ((alive = false), onDone()), WAIT);
-    Promise.all([load(front), load(turned)])
+    Promise.all([loadPicture(front), loadPicture(turned)])
       .then((images) => {
         clearTimeout(late);
         if (!alive) return;

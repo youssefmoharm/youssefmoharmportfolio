@@ -3,10 +3,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import { PORTRAIT } from "../../data/heroScreens";
 import { usePrefs } from "../../lib/prefs";
 import PortraitReveal from "./PortraitReveal";
+import RobotReveal from "./RobotReveal";
 
 /* The person in the middle of the scene. The photo's files, and how to switch
    or replace it, are described at PORTRAIT in src/data/heroScreens.js. */
-export default function CentralPortrait({ ref, play, lightLeft, lightRight }) {
+export default function CentralPortrait({ ref, play, away, lightLeft, lightRight }) {
   const { t } = usePrefs();
   const reduce = useReducedMotion();
   const [ready, setReady] = useState(reduce);
@@ -29,6 +30,7 @@ export default function CentralPortrait({ ref, play, lightLeft, lightRight }) {
         <motion.img src={PORTRAIT.lightLeft} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightLeft }} />
         <motion.img src={PORTRAIT.lightRight} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightRight }} />
       </div>
+      {ready && !reduce && <RobotReveal robot={PORTRAIT.robot} photo={PORTRAIT.small} away={away} />}
     </div>
   );
 }

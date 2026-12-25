@@ -71,7 +71,9 @@ export const HERO_RING = [
  * The portrait. Each folder in public/hero holds one version: portrait.webp,
  * portrait-sm.webp (760 px wide), light-left.webp and light-right.webp (the edge
  * light that follows the mouse), and, if there is a second pose for the entrance
- * to start from, portrait-front.webp. To switch, change VERSION.
+ * to start from, portrait-front.webp. To switch, change VERSION. robot.webp is
+ * what the mouse uncovers: a drawn robot in the same place and pose, on the same
+ * canvas size (1432 x 1790).
  */
 const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
 const VERSION = "smile";
@@ -81,6 +83,7 @@ export const PORTRAIT = {
   src: file("portrait"),
   small: file("portrait-sm"),
   front: file(VERSIONS[VERSION].front ? "portrait-front" : "portrait-sm"),
+  robot: "/hero/robot.webp",
   lightLeft: file("light-left"),
   lightRight: file("light-right"),
   srcSet: `${file("portrait-sm")} 760w, ${file("portrait")} 1432w`,

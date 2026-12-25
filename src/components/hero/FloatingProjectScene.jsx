@@ -18,7 +18,7 @@ export default function FloatingProjectScene({ play, mx, my, scroll, away, portr
     <div className="hero-scene" dir="ltr">
       <motion.div className="hero-world" style={{ rotateX, rotateY, z, "--spread": scroll }}>
         <div className="hero-halo" aria-hidden />
-        <CentralPortrait ref={portrait} play={play} lightLeft={lightLeft} lightRight={lightRight} />
+        <CentralPortrait ref={portrait} play={play} away={away} lightLeft={lightLeft} lightRight={lightRight} />
         <ProjectRing play={play} away={away} />
       </motion.div>
     </div>
