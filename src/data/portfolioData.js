@@ -99,10 +99,10 @@ export const PROJECTS = [
     discipline: "Machine Learning",
     title: "Credit Card Fraud Detection",
     description:
-      "Fraud-detection pipeline and live demo on synthetic transactions, shaped like the public European cardholder dataset. It shows why a model that looks good on balanced data can fail at a realistic fraud rate.",
+      "Fraud-detection pipeline and live demo on synthetic transactions (100,000 in the main test), shaped like the public European cardholder dataset. It shows why a model that looks good on balanced data can fail at a realistic fraud rate.",
     highlights: [
       "Scaling and resampling fitted on training rows only, inside one pipeline",
-      "Original Random Forest re-tested on 20,000 rows at a realistic fraud rate",
+      "Original Random Forest re-tested on 20,000 held-out synthetic rows at a realistic fraud rate",
       "Compared by PR AUC, with a threshold slider for false alarms against missed fraud",
     ],
     tech: ["Python", "Scikit-learn", "Pandas", "NumPy", "SMOTE"],
