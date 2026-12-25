@@ -6,6 +6,10 @@ import { PROJECTS, SKILLS } from "../src/data/portfolioData.js";
 import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
+import { PLACES } from "../src/lib/worldPlaces.js";
+import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
+import { SCREENS, SWING } from "../src/data/swing.js";
+import { STORY, STORY_PHOTOS } from "../src/data/story.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -50,4 +54,43 @@ test("language prefixes round-trip", () => {
   assert.deepEqual(parsePath("/ar/work/x"), { lang: "ar", path: "/work/x" });
   assert.deepEqual(parsePath("/ar/"), { lang: "ar", path: "/" });
   assert.deepEqual(parsePath("/article"), { lang: "en", path: "/article" });
+});
+
+test("every project has a building on the island, with a name", () => {
+  assert.deepEqual([...PLACES].sort(), [...ids].sort());
+  for (const id of PLACES) assert.ok(STRINGS.en[`world.${id}`], id);
+});
+
+test("every step on the phone has its picture, both languages and a real page", () => {
+  const routes = new Set(pages("en").map((p) => p.path));
+  for (const src of Object.values(STORY_PHOTOS)) assert.ok(inPublic(src.slice(1)), src);
+  for (const s of STORY) {
+    assert.ok(inPublic(s.screen.slice(1)), s.screen);
+    assert.ok(routes.has(s.to), s.to);
+    assert.ok(PROJECTS.find((p) => p.id === s.to.split("/").pop())?.demo.startsWith("https://"), `${s.id} live site`);
+    assert.equal(s.cards.length, 3, s.id);
+    for (const words of [s.title, s.text, ...s.cards.flat().filter((w) => typeof w !== "string")]) assert.ok(words.en && words.ar, s.id);
+  }
+});
+
+test("the camera move has every picture, in both sizes, and a place for the phone's screen", () => {
+  for (const size of ["lg", "sm"]) for (let i = 0; i < SWING.count; i++) assert.ok(inPublic(`hero/swing/${size}/${String(i).padStart(2, "0")}.webp`), `${size} ${i}`);
+  assert.equal(SCREENS.length, SWING.count - SWING.from);
+});
+
+test("every hero card has its picture, both languages and a working target", () => {
+  const used = new Set();
+  for (const [id, image] of HERO_RING.flat()) {
+    assert.ok(HERO_PROJECTS[id], id);
+    assert.ok(inPublic(`hero/screens/${image}.webp`), image);
+    used.add(id);
+  }
+  for (const [id, p] of Object.entries(HERO_PROJECTS)) {
+    assert.ok(used.has(id), `${id} is not on the ring`);
+    for (const lang of ["en", "ar"]) assert.ok(p.name[lang] && p.kind[lang], `${id} ${lang}`);
+    assert.ok(Boolean(p.to) !== Boolean(p.href), `${id} needs one of to / href`);
+    if (p.to) assert.ok(CASES.some((c) => p.to === `/work/${c.id}`), p.to);
+    else assert.match(p.href, /^https:\/\//);
+  }
+  for (const k of ["src", "small", "front", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
 });

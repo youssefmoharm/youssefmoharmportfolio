@@ -9,6 +9,8 @@ import { usePrefs } from "../lib/prefs";
 
 const NAV = ["home", "work", "about", "experience", "notes", "certificates"];
 
+const CHIP = "inline-flex h-10 items-center justify-center rounded-full border border-ink/10 bg-ink/[0.05] transition-colors hover:border-ink/35";
+
 const EASE = [0.22, 1, 0.36, 1];
 
 function Arrow({ className = "h-4 w-4" }) {
@@ -39,12 +41,16 @@ export default function Header({ go, isHome }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
+  // the homepage hero is dark in both themes, so the bar over it is too
+  const [overHero, setOverHero] = useState(isHome);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
+      const hero = isHome && document.getElementById("home");
+      setOverHero(Boolean(hero) && hero.getBoundingClientRect().bottom > 72);
       const mid = window.innerHeight * 0.4;
       let cur = isHome ? "home" : "";
       if (isHome)
@@ -68,6 +74,8 @@ export default function Header({ go, isHome }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // the menu opens out of its button, which sits at the start of the bar
+  const corner = lang === "ar" ? "92%" : "8%";
   const jump = (e, id) => {
     e.preventDefault();
     setOpen(false);
@@ -76,77 +84,25 @@ export default function Header({ go, isHome }) {
 
   return (
     <>
-      {/* thin scroll rail on the left edge */}
-      <div aria-hidden className="pointer-events-none fixed start-6 top-0 z-40 hidden h-screen w-px bg-ink/[0.06] md:start-[60px] lg:block">
-        <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-violet via-azure to-cyan" />
+      {/* thin scroll rail on the left edge; the opening has its own marks */}
+      <div
+        aria-hidden
+        className={`pointer-events-none fixed start-3 top-0 z-40 hidden h-screen w-px bg-ink/[0.06] transition-opacity duration-500 lg:block ${overHero ? "opacity-0" : ""}`}
+      >
+        <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-accent-soft via-accent-deep to-accent" />
       </div>
 
-      <header className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
+      <header data-theme={overHero && !open ? "dark" : undefined} className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
         <div
           aria-hidden
           className={`pointer-events-none absolute inset-0 border-b border-ink/10 bg-night transition-opacity duration-300 ${
-            scrolled && !open ? "opacity-100" : "opacity-0"
+            scrolled && !open && !overHero ? "opacity-100" : "opacity-0"
           }`}
         />
-        <div className="relative mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-6 md:px-14">
-          <a href={localize("/", lang)} onClick={(e) => jump(e, "home")} className="text-ink" aria-label={t("nav.top")}>
-            <Logo className="h-8 w-auto md:h-9" />
-          </a>
-
-          <nav
-            aria-label={t("nav.sections")}
-            className="hidden xl:block"
-          >
-            <ul className="flex items-center">
-              {NAV.map((id) => (
-                <li key={id}>
-                  <a
-                    href={localize(id === "notes" ? "/notes" : `/#${id}`, lang)}
-                    onClick={(e) => jump(e, id)}
-                    aria-current={active === id ? "true" : undefined}
-                    className={`relative block px-3 py-2 font-display text-[15px] transition-colors duration-300 2xl:px-5 ${
-                      active === id ? "text-ink" : "text-ink/70 hover:text-ink"
-                    }`}
-                  >
-                    {t(`nav.${id}`)}
-                    {active === id && (
-                      <motion.span
-                        layoutId="nav-underline"
-                        className="absolute inset-x-3 -bottom-0.5 2xl:inset-x-5 h-[2px] rounded bg-gradient-to-r from-azure to-cyan"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      />
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="flex items-center gap-3 md:gap-5">
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label={t("lang.label")}
-              lang={lang === "en" ? "ar" : "en"}
-              className="grid h-10 min-w-10 place-items-center rounded-full border border-ink/15 px-3 font-display text-[13px] text-ink/80 transition hover:border-ink/40 hover:text-ink"
-            >
-              {lang === "en" ? "ع" : "EN"}
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-              className="grid h-10 w-10 place-items-center rounded-full border border-ink/15 text-ink/80 transition hover:border-ink/40 hover:text-ink"
-            >
-              <ThemeIcon theme={theme} />
-            </button>
-            <a
-              href={localize("/#contact", lang)}
-              onClick={(e) => jump(e, "contact")}
-              className="group ms-3 hidden items-center gap-3 font-display text-[16px] text-ink sm:inline-flex md:ms-5"
-            >
-              <span className="u-line pb-0.5">{t("nav.contact")}</span>
-              <Arrow className="h-5 w-5 transition-transform duration-500 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <div className="relative flex h-[72px] items-center justify-between gap-1.5 px-[clamp(20px,2.4vw,46px)] font-display text-[15px] tracking-[-0.02em] text-ink rtl:tracking-normal">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <a href={localize("/", lang)} onClick={(e) => jump(e, "home")} className={`${CHIP} w-[52px]`} aria-label={t("nav.top")}>
+              <Logo className="h-[18px] w-auto" />
             </a>
             <button
               type="button"
@@ -154,19 +110,34 @@ export default function Header({ go, isHome }) {
               aria-expanded={open}
               aria-controls="site-menu"
               aria-label={open ? t("menu.close") : t("menu.open")}
-              className="group relative z-[70] ms-2 flex h-10 w-12 flex-col items-end justify-center gap-[9px] md:ms-4"
+              className={`${CHIP} gap-2.5 px-3 sm:px-3.5`}
             >
-              <span
-                className={`block h-[2px] rounded bg-ink transition-all duration-500 ease-out ${
-                  open ? "w-9 translate-y-[5.5px] rotate-45" : "w-12 group-hover:w-9"
-                }`}
-              />
-              <span
-                className={`block h-[2px] rounded bg-ink transition-all duration-500 ease-out ${
-                  open ? "w-9 -translate-y-[5.5px] -rotate-45" : "w-9 group-hover:w-12"
-                }`}
-              />
+              <span aria-hidden className="grid w-3.5 gap-[5px]">
+                <span className={`block h-px bg-ink transition-transform duration-500 ${open ? "translate-y-[3px] rotate-45" : ""}`} />
+                <span className={`block h-px bg-ink transition-transform duration-500 ${open ? "-translate-y-[3px] -rotate-45" : ""}`} />
+              </span>
+              <span className="max-[359px]:hidden">{t("menu.word")}</span>
             </button>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <p className="me-3 hidden items-center gap-2.5 text-ink/60 lg:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+              {t("hero.open")}
+            </p>
+            <button type="button" onClick={toggleLang} aria-label={t("lang.label")} lang={lang === "en" ? "ar" : "en"} className={`${CHIP} min-w-10 px-3 text-[13px]`}>
+              {lang === "en" ? "ع" : "EN"}
+            </button>
+            <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")} className={`${CHIP} w-10`}>
+              <ThemeIcon theme={theme} />
+            </button>
+            <a
+              href={localize("/#contact", lang)}
+              onClick={(e) => jump(e, "contact")}
+              className="inline-flex h-10 items-center rounded-full bg-ink px-3.5 sm:ms-1 sm:px-4 text-night transition-opacity hover:opacity-85"
+            >
+              {t("nav.contact")}
+            </a>
           </div>
         </div>
       </header>
@@ -179,9 +150,9 @@ export default function Header({ go, isHome }) {
             aria-modal="true"
             aria-label={t("menu.label")}
             className="fixed inset-0 z-[60] overflow-y-auto bg-night backdrop-blur-xl"
-            initial={{ clipPath: "circle(0% at 95% 5%)" }}
-            animate={{ clipPath: "circle(150% at 95% 5%)" }}
-            exit={{ clipPath: "circle(0% at 95% 5%)" }}
+            initial={{ clipPath: `circle(0% at ${corner} 5%)` }}
+            animate={{ clipPath: `circle(150% at ${corner} 5%)` }}
+            exit={{ clipPath: `circle(0% at ${corner} 5%)` }}
             transition={{ duration: 0.8, ease: EASE }}
           >
             <div className="shell flex min-h-full flex-col justify-between pb-10 pt-32">
@@ -196,9 +167,10 @@ export default function Header({ go, isHome }) {
                     <a
                       href={localize(id === "notes" ? "/notes" : `/#${id}`, lang)}
                       onClick={(e) => jump(e, id)}
-                      className="group flex items-baseline gap-5 font-display text-[clamp(2.4rem,7vw,5.5rem)] font-bold uppercase leading-[1.08] text-ink/90 transition-colors hover:text-ink"
+                      aria-current={id === active ? "true" : undefined}
+                      className="group flex items-baseline gap-5 font-display text-[clamp(2.4rem,7vw,5.5rem)] font-bold uppercase leading-[1.08] text-ink/90 transition-colors hover:text-ink aria-[current]:text-accent"
                     >
-                      <span className="font-mono text-xs font-normal text-cyan">0{i + 1}</span>
+                      <span className="font-mono text-xs font-normal text-accent">0{i + 1}</span>
                       <span className="transition-transform duration-500 ease-out group-hover:translate-x-3 rtl:group-hover:-translate-x-3">
                         {t(`nav.${id}`)}
                       </span>

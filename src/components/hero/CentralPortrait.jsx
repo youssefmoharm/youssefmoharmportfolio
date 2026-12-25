@@ -1,0 +1,34 @@
+import { useCallback, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { PORTRAIT } from "../../data/heroScreens";
+import { usePrefs } from "../../lib/prefs";
+import PortraitReveal from "./PortraitReveal";
+
+/* The person in the middle of the scene. The photo's files, and how to switch
+   or replace it, are described at PORTRAIT in src/data/heroScreens.js. */
+export default function CentralPortrait({ ref, play, lightLeft, lightRight }) {
+  const { t } = usePrefs();
+  const reduce = useReducedMotion();
+  const [ready, setReady] = useState(reduce);
+  const done = useCallback(() => setReady(true), []);
+  return (
+    <div className="hero-portrait">
+      {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} play={play} onDone={done} />}
+      <div className="hero-photo" data-ready={ready ? "" : undefined}>
+        <img
+          ref={ref}
+          sizes={PORTRAIT.sizes}
+          srcSet={PORTRAIT.srcSet}
+          src={PORTRAIT.src}
+          width="1432"
+          height="1792"
+          alt={t("hero.portrait")}
+          fetchPriority="high"
+          draggable="false"
+        />
+        <motion.img src={PORTRAIT.lightLeft} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightLeft }} />
+        <motion.img src={PORTRAIT.lightRight} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightRight }} />
+      </div>
+    </div>
+  );
+}

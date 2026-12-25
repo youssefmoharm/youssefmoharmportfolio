@@ -70,7 +70,7 @@ export default function Chat() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.6, duration: 0.8, ease: EASE }}
-        className="fixed bottom-5 end-5 z-[55] inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-violet via-azure to-cyan px-5 py-3.5 font-display text-[14px] text-white shadow-[0_14px_40px_-10px_rgba(59,130,246,0.8)] transition hover:brightness-110 md:bottom-8 md:end-8"
+        className="fixed bottom-5 end-5 z-[55] inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-accent-soft via-accent-deep to-accent px-5 py-3.5 font-display text-[14px] text-on-accent shadow-[0_14px_40px_-10px_rgb(var(--accent)/0.8)] transition hover:brightness-110 md:bottom-8 md:end-8"
       >
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
           <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" strokeLinejoin="round" />
@@ -111,7 +111,7 @@ export default function Chat() {
                       key={k}
                       type="button"
                       onClick={() => ask(t(k))}
-                      className="rounded-full border border-cyan/40 px-3.5 py-1.5 text-start text-[12.5px] text-ink/80 transition hover:bg-cyan/10 hover:text-ink"
+                      className="rounded-full border border-accent/40 px-3.5 py-1.5 text-start text-[12.5px] text-ink/80 transition hover:bg-accent/10 hover:text-ink"
                     >
                       {t(k)}
                     </button>
@@ -120,7 +120,7 @@ export default function Chat() {
               )}
               {msgs.map((m, i) =>
                 m.role === "user" ? (
-                  <p key={i} className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-gradient-to-r from-azure to-cyan px-4 py-2.5 text-[14px] leading-relaxed text-white">
+                  <p key={i} className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-gradient-to-r from-accent-deep to-accent px-4 py-2.5 text-[14px] leading-relaxed text-on-accent">
                     {m.content}
                   </p>
                 ) : (
@@ -137,7 +137,7 @@ export default function Chat() {
                   {[0, 1, 2].map((d) => (
                     <motion.span
                       key={d}
-                      className="h-1.5 w-1.5 rounded-full bg-cyan"
+                      className="h-1.5 w-1.5 rounded-full bg-accent"
                       animate={{ opacity: [0.25, 1, 0.25] }}
                       transition={{ duration: 1.1, repeat: Infinity, delay: d * 0.18 }}
                     />
@@ -168,14 +168,14 @@ export default function Chat() {
                     }
                   }}
                   placeholder={t("chat.placeholder")}
-                  className="max-h-32 w-full resize-none rounded-2xl border border-ink/15 bg-night/40 px-4 py-3 text-[14px] text-ink outline-none placeholder:text-ink/45 focus:border-cyan"
+                  className="max-h-32 w-full resize-none rounded-2xl border border-ink/15 bg-night/40 px-4 py-3 text-[14px] text-ink outline-none placeholder:text-ink/45 focus:border-accent"
                 />
               </label>
               <button
                 type="submit"
                 disabled={busy || !input.trim()}
                 aria-label={t("chat.send")}
-                className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-r from-azure to-cyan text-white transition disabled:opacity-40"
+                className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-r from-accent-deep to-accent text-on-accent transition disabled:opacity-40"
               >
                 <svg viewBox="0 0 16 16" className="mirror h-4 w-4" fill="none" aria-hidden>
                   <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

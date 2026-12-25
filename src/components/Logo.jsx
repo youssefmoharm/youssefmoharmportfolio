@@ -7,8 +7,8 @@ export default function Logo({ className = "h-9 w-auto" }) {
       <path d="M31 40 L31 4 L45 24 L59 4 L59 40" stroke="url(#lg)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
       <defs>
         <linearGradient id="lg" x1="31" y1="4" x2="59" y2="40" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#8b5cf6" />
-          <stop offset="1" stopColor="#22c7e8" />
+          <stop stopColor="rgb(var(--accent-soft))" />
+          <stop offset="1" stopColor="rgb(var(--accent-deep))" />
         </linearGradient>
       </defs>
     </svg>

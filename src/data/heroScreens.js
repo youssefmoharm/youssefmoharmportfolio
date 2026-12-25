@@ -1,0 +1,94 @@
+/*
+ * The project cards that circle the portrait. A project appears once here, with
+ * its name and where its cards lead; HERO_RING says which screen hangs where.
+ *
+ *   to   a page on this site, or `href` for a live site or repository
+ */
+export const HERO_PROJECTS = {
+  cyrkil: {
+    name: { en: "CYRKIL", ar: "CYRKIL" },
+    kind: { en: "Live voice translation", ar: "ترجمة صوتية فورية" },
+    to: "/work/cyrkil-voice",
+  },
+  sql: {
+    name: { en: "Text-to-SQL", ar: "تحويل الأسئلة إلى SQL" },
+    kind: { en: "LLM systems", ar: "أنظمة النماذج اللغوية" },
+    to: "/work/text-to-sql-platform",
+  },
+  "second-read": {
+    name: { en: "Second Read", ar: "Second Read" },
+    kind: { en: "Misinformation detection", ar: "كشف الأخبار المضللة" },
+    to: "/work/misinformation",
+  },
+  fraud: {
+    name: { en: "Fraud Detection", ar: "كشف الاحتيال" },
+    kind: { en: "Machine learning", ar: "تعلّم الآلة" },
+    to: "/work/fraud-detection",
+  },
+  examly: {
+    name: { en: "Examly", ar: "Examly" },
+    kind: { en: "AI oral exams", ar: "امتحانات شفهية بالذكاء الاصطناعي" },
+    href: "https://examly.site/",
+  },
+  nerve: {
+    name: { en: "NERVE", ar: "NERVE" },
+    kind: { en: "Online fashion store", ar: "متجر أزياء إلكتروني" },
+    href: "https://www.nerveey.shop/",
+  },
+};
+
+/*
+ * The two rows of the ring, each spaced evenly around the circle; the lower row
+ * sits half a step round from the upper one. An entry is [project, picture], the
+ * picture being a .webp file in public/hero/screens.
+ *
+ * Every picture is a real capture of the project. Their dark backgrounds are
+ * see-through, and the two light sites (Second Read, Fraud Detection) are shown
+ * in dark colours, so the face stays visible behind the glass.
+ */
+export const HERO_RING = [
+  [
+    ["cyrkil", "cyrkil-home"],
+    ["examly", "examly-home"],
+    ["fraud", "fraud-threshold"],
+    ["cyrkil", "cyrkil-video"],
+    ["nerve", "nerve-collections"],
+    ["second-read", "second-read-home"],
+    ["sql", "sql-customers"],
+  ],
+  [
+    ["fraud", "fraud-score"],
+    ["nerve", "nerve-archive"],
+    ["sql", "sql-overdue"],
+    ["fraud", "fraud-features"],
+    ["cyrkil", "cyrkil-call"],
+    ["examly", "examly-features"],
+    ["second-read", "second-read-verdict"],
+  ],
+];
+
+/*
+ * The portrait. Each folder in public/hero holds one version: portrait.webp,
+ * portrait-sm.webp (760 px wide), light-left.webp and light-right.webp (the edge
+ * light that follows the mouse), and, if there is a second pose for the entrance
+ * to start from, portrait-front.webp. To switch, change VERSION.
+ */
+const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
+const VERSION = "smile";
+
+const file = (name) => `/hero/${VERSION}/${name}.webp`;
+export const PORTRAIT = {
+  src: file("portrait"),
+  small: file("portrait-sm"),
+  front: file(VERSIONS[VERSION].front ? "portrait-front" : "portrait-sm"),
+  lightLeft: file("light-left"),
+  lightRight: file("light-right"),
+  srcSet: `${file("portrait-sm")} 760w, ${file("portrait")} 1432w`,
+  sizes: "(max-width: 1023px) 58svh, 90svh",
+};
+
+/* What the loader waits for: the portrait and the cards nearest the front. */
+export const HERO_CRITICAL = [
+  PORTRAIT,
+  ...new Set([PORTRAIT.small, PORTRAIT.front, ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`)]),
+].map((x) => (x.src ? x : { src: x }));

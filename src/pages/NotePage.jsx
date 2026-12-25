@@ -17,7 +17,7 @@ export default function NotePage({ slug }) {
           <span className="mirror inline-block">←</span> {t("notes.back")}
         </Link>
         <Fade>
-          <p className="mt-10 flex flex-wrap gap-x-4 font-display text-[12px] uppercase tracking-[0.2em] text-cyan rtl:tracking-normal">
+          <p className="mt-10 flex flex-wrap gap-x-4 font-display text-[12px] uppercase tracking-[0.2em] text-accent rtl:tracking-normal">
             <span>{date}</span>
             <span>{t("notes.min", { n: n.minutes })}</span>
           </p>
@@ -31,7 +31,7 @@ export default function NotePage({ slug }) {
                 {pick(b, lang)}
               </h2>
             ) : b.t === "code" ? (
-              <pre key={i} dir="ltr" className="glass overflow-x-auto rounded-2xl p-5 text-left font-mono text-[13.5px] leading-relaxed text-cyan">
+              <pre key={i} dir="ltr" className="glass overflow-x-auto rounded-2xl p-5 text-left font-mono text-[13.5px] leading-relaxed text-accent">
                 {b.en}
               </pre>
             ) : (

@@ -211,7 +211,7 @@ export default function Terminal() {
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 30, scale: 0.97, opacity: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[min(78vh,720px)] w-full max-w-[920px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#05070f]/95 font-mono text-[13.5px] leading-relaxed text-[#cfe3ff] shadow-[0_40px_120px_-20px_rgba(34,199,232,0.35)]"
+            className="flex h-[min(78vh,720px)] w-full max-w-[920px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111010]/95 font-mono text-[13.5px] leading-relaxed text-[#efe6de] shadow-[0_40px_120px_-20px_rgb(var(--accent)/0.35)]"
             onClick={() => input.current?.focus()}
           >
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
@@ -227,16 +227,16 @@ export default function Terminal() {
               {lines.map((l, i) =>
                 l.t === "in" ? (
                   <p key={i} className="whitespace-pre-wrap">
-                    <span className="text-[#22d3ee]">{PROMPT}</span> {l.s}
+                    <span className="text-[#d0ae6e]">{PROMPT}</span> {l.s}
                   </p>
                 ) : (
-                  <p key={i} className="min-h-[1.4em] whitespace-pre-wrap text-[#cfe3ff]/80">
+                  <p key={i} className="min-h-[1.4em] whitespace-pre-wrap text-[#efe6de]/80">
                     {l.s}
                   </p>
                 )
               )}
               <form onSubmit={submit} className="flex items-center gap-2">
-                <label htmlFor="term-in" className="shrink-0 text-[#22d3ee]">
+                <label htmlFor="term-in" className="shrink-0 text-[#d0ae6e]">
                   {PROMPT}
                 </label>
                 <input
@@ -248,7 +248,7 @@ export default function Terminal() {
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  className="min-w-0 flex-1 bg-transparent text-white caret-[#22d3ee] outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-white caret-[#d0ae6e] outline-none"
                 />
               </form>
               <div ref={end} />

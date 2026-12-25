@@ -15,7 +15,7 @@ export function PrefsProvider({ children }) {
     } catch {
       /* private mode */
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f3f5fb" : "#030817");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f6f3ef" : "#0b0b0c");
   }, [theme]);
 
   useEffect(() => {

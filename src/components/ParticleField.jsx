@@ -29,8 +29,8 @@ const STILL = { net: true, wave: true, cradle: true, brain: true };
 // resting pose per formation: [tilt, yaw, roll]
 const POSE = { galaxy: [0.95, 0, -0.32], brain: [0.14, -0.38, 0.03] };
 const ALPHA = { brain: 1, galaxy: 1, ring: 1, cradle: 1, sphere: 0.95, net: 1, helix: 0.95, wave: 0.8, dust: 0.5 };
-const DARK = ["#4a8cff", "#22d3ee", "#9b7bff"];
-const LIGHT = ["#1d4ed8", "#0e7490", "#6d28d9"];
+const DARK = ["#d0ae6e", "#eedcb2", "#ac8a4c"];
+const LIGHT = ["#7a581c", "#a98a4e", "#5c4a2a"];
 const VIEW_H = 2 * 6 * Math.tan((35 / 2) * (Math.PI / 180)); // world units visible at z=0
 
 // the pointer pushes things aside in view space; shared by every layer of the field
@@ -372,7 +372,7 @@ export default function ParticleField() {
       duration = secs;
     };
 
-    const state = { shape: "brain", x: 0, y: 0, scale: 1, alpha: 1 };
+    const state = { shape: "brain", x: 0, y: 0, scale: 1, alpha: 1, covered: false };
     const view = { x: 0, y: 0, scale: 1, alpha: 0, tilt: 0.14, yaw: -0.38, roll: 0 };
     let brainOn = 0;
     const pick = () => {
@@ -382,6 +382,8 @@ export default function ParticleField() {
         const b = el.getBoundingClientRect();
         if (b.top <= mid && b.bottom >= mid) {
           state.shape = el.dataset.field;
+          // an opaque section that fills the screen hides the canvas, so nothing needs drawing
+          state.covered = "fieldCover" in el.dataset && b.top <= 0 && b.bottom >= h;
           state.x = parseFloat(el.dataset.fieldX || "0") * (document.documentElement.dir === "rtl" ? -1 : 1);
           state.y = parseFloat(el.dataset.fieldY || "0");
           state.scale = parseFloat(el.dataset.fieldScale || "1");
@@ -513,7 +515,7 @@ export default function ParticleField() {
       uniforms.uMouseOn.value = mouse.on;
       uniforms.uAgit.value = agit;
 
-      renderer.render(scene, camera);
+      if (!state.covered) renderer.render(scene, camera);
       if (!reduce) raf = requestAnimationFrame(frame);
     };
 

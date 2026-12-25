@@ -72,15 +72,15 @@ export function Title({ top, bottom, align = "left", as = "h2", className = "" }
 export function Divider({ className = "" }) {
   return (
     <div className={`flex items-center justify-center gap-3 ${className}`} aria-hidden>
-      <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
+      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
       <motion.span
-        className="block h-[2px] w-20 origin-center rounded bg-gradient-to-r from-azure to-cyan"
+        className="block h-[2px] w-20 origin-center rounded bg-gradient-to-r from-accent-deep to-accent"
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 1.2, ease: EASE, delay: 0.3 }}
       />
-      <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
+      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
     </div>
   );
 }

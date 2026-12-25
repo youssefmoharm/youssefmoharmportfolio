@@ -74,8 +74,8 @@ export const NOTES = [
       },
       {
         t: "p",
-        en: "You can try the style half of the model yourself in the demo on the homepage.",
-        ar: "يمكنك تجربة الجزء الأسلوبي من النموذج بنفسك في العرض التفاعلي على الصفحة الرئيسية.",
+        en: "You can try the style half of the model yourself in the demo on the project's page.",
+        ar: "يمكنك تجربة الجزء الأسلوبي من النموذج بنفسك في العرض التفاعلي على صفحة المشروع.",
       },
     ],
   },

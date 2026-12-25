@@ -3,23 +3,37 @@
 @tailwind utilities;
 
 @layer base {
+  /* The whole palette: near-black, warm off-white and one muted gold accent that
+     suits the warm light on the portrait. Everything else on the site reads these. */
   :root,
   [data-theme="dark"] {
-    --night: 3 8 23;
-    --ink: 255 255 255;
-    --cyan: 34 199 232;
-    --glass-a: rgba(20, 32, 78, 0.55);
-    --glass-b: rgba(8, 14, 40, 0.55);
-    --glass-line: rgba(120, 160, 255, 0.14);
+    --night: 11 11 12;
+    --ink: 247 243 238;
+    --accent: 208 174 110;
+    --accent-soft: 238 220 178;
+    --accent-deep: 172 138 76;
+    --on-accent: 22 17 8;
+    --ok: 156 199 160;
+    --bad: 226 125 105;
+    --glow: 96 90 78;
+    --glass-a: rgba(46, 44, 43, 0.5);
+    --glass-b: rgba(23, 22, 22, 0.55);
+    --glass-line: rgba(255, 245, 236, 0.1);
     color-scheme: dark;
   }
   [data-theme="light"] {
-    --night: 243 245 251;
-    --ink: 12 18 44;
-    --cyan: 8 132 168;
-    --glass-a: rgba(255, 255, 255, 0.78);
-    --glass-b: rgba(236, 241, 252, 0.7);
-    --glass-line: rgba(40, 70, 160, 0.14);
+    --night: 246 243 239;
+    --ink: 28 23 20;
+    --accent: 122 88 28;
+    --accent-soft: 138 101 36;
+    --accent-deep: 96 68 18;
+    --on-accent: 255 250 245;
+    --ok: 54 110 66;
+    --bad: 176 58 40;
+    --glow: 212 184 132;
+    --glass-a: rgba(255, 255, 255, 0.8);
+    --glass-b: rgba(250, 246, 241, 0.7);
+    --glass-line: rgba(90, 60, 40, 0.15);
     color-scheme: light;
   }
   html {
@@ -35,12 +49,12 @@
   body {
     @apply bg-night text-ink font-sans antialiased transition-colors duration-500;
     background-image:
-      radial-gradient(1200px 700px at 85% -10%, rgba(37, 99, 235, 0.16), transparent 60%),
-      radial-gradient(900px 600px at -10% 40%, rgba(124, 58, 237, 0.08), transparent 60%);
+      radial-gradient(1200px 700px at 85% -10%, rgb(var(--glow) / 0.16), transparent 60%),
+      radial-gradient(900px 600px at -10% 40%, rgb(var(--glow) / 0.08), transparent 60%);
     background-attachment: fixed;
   }
   ::selection {
-    background: rgba(34, 199, 232, 0.35);
+    background: rgb(var(--accent) / 0.35);
   }
   [dir="rtl"] .eyebrow,
   [dir="rtl"] .stat-line {
@@ -50,7 +64,7 @@
     transform: scaleX(-1);
   }
   :focus-visible {
-    outline: 2px solid #22c7e8;
+    outline: 2px solid rgb(var(--accent));
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -76,13 +90,13 @@
     @apply mx-auto w-full max-w-[1320px] px-6 md:px-14;
   }
   .grad-text {
-    background: linear-gradient(92deg, #8b5cf6 0%, #5b7cf7 45%, #22c7e8 100%);
+    background: linear-gradient(92deg, rgb(var(--accent-soft)), rgb(var(--accent-deep)));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .eyebrow {
-    @apply font-display text-[11px] font-semibold uppercase tracking-[0.32em] text-cyan;
+    @apply font-display text-[11px] font-semibold uppercase tracking-[0.32em] text-accent;
   }
   .stat-line {
     @apply flex items-center gap-4 font-display text-[11px] uppercase tracking-[0.28em] text-ink/55;
@@ -92,13 +106,13 @@
     @apply block h-px w-8 bg-ink/30;
   }
   .btn-grad {
-    @apply relative inline-flex items-center gap-3 rounded-full px-8 py-3.5 font-display text-[15px] tracking-[0.06em] text-white;
-    background: linear-gradient(90deg, #2563eb 0%, #22c7e8 100%);
-    box-shadow: 0 10px 40px -10px rgba(34, 199, 232, 0.55);
+    @apply relative inline-flex items-center gap-3 rounded-full px-8 py-3.5 font-display text-[15px] tracking-[0.06em] text-on-accent;
+    background: rgb(var(--accent));
+    box-shadow: 0 10px 30px -14px rgb(var(--accent) / 0.45);
     transition: box-shadow 0.4s, transform 0.4s;
   }
   .btn-grad:hover {
-    box-shadow: 0 14px 50px -8px rgba(34, 199, 232, 0.8);
+    box-shadow: 0 14px 36px -12px rgb(var(--accent) / 0.6);
     transform: translateY(-1px);
   }
   .text-stroke {
@@ -131,7 +145,7 @@
     right: 8%;
     top: -1px;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(34, 199, 232, 0.9), transparent);
+    background: linear-gradient(90deg, transparent, rgb(var(--accent) / 0.9), transparent);
   }
   .u-line {
     background-image: linear-gradient(currentColor, currentColor);
@@ -145,7 +159,16 @@
     background-position: 100% 100%;
   }
   .field {
-    @apply w-full border-0 border-b border-ink/20 bg-transparent px-0 pb-3 pt-1 font-sans text-[15px] text-ink placeholder:text-ink/60 transition-colors focus:border-cyan focus:outline-none focus:ring-0;
+    @apply w-full border-0 border-b border-ink/20 bg-transparent px-0 pb-3 pt-1 font-sans text-[15px] text-ink placeholder:text-ink/60 transition-colors focus:border-accent focus:outline-none focus:ring-0;
+  }
+  /* screenshots and photos keep to the palette until they are pointed at */
+  .toned {
+    filter: saturate(0.55) sepia(0.1);
+    transition: filter 0.5s;
+  }
+  .group:hover .toned,
+  .toned:hover {
+    filter: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -160,8 +183,8 @@
   height: 56px;
   left: -28px;
   top: -28px;
-  background-color: rgba(34, 199, 232, 0.08);
-  border-color: rgba(34, 199, 232, 0.5);
+  background-color: rgb(var(--accent) / 0.08);
+  border-color: rgb(var(--accent) / 0.5);
 }
 
 @keyframes drip {

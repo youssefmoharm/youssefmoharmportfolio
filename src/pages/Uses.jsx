@@ -13,7 +13,7 @@ export default function Uses() {
         <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {USES.map((g, i) => (
             <Fade key={g.group.en} delay={i * 0.06} className="glass rounded-3xl p-7 md:p-8">
-              <h2 className="font-display text-[13px] uppercase tracking-[0.24em] text-cyan rtl:tracking-normal">{pick(g.group, lang)}</h2>
+              <h2 className="font-display text-[13px] uppercase tracking-[0.24em] text-accent rtl:tracking-normal">{pick(g.group, lang)}</h2>
               <ul className="mt-5 flex flex-wrap gap-2" dir="ltr">
                 {g.items.map((x) => (
                   <li key={x} className="rounded-full border border-ink/15 px-4 py-2 font-display text-[14px] text-ink/85">

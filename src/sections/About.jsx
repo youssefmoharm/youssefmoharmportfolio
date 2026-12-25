@@ -41,7 +41,7 @@ function Skill({ skill, lang }) {
   if (!p) return <span className={`${PILL} border-ink/15 text-ink/70`}><bdi dir="ltr">{skill.name}</bdi></span>;
   const props = {
     title: (lang === "ar" && PROJECTS_AR[p.id]?.title) || p.title,
-    className: `${PILL} border-azure/40 bg-azure/10 text-ink/90 transition hover:border-cyan`,
+    className: `${PILL} border-accent-deep/40 bg-accent-deep/10 text-ink/90 transition hover:border-accent`,
   };
   return caseById(p.id) ? (
     <Link to={`/work/${p.id}`} {...props}>
@@ -65,9 +65,9 @@ export default function About() {
     <section id="about" ref={ref} data-field="ring" data-field-x="-0.24" data-field-scale="0.75" className="relative py-20 md:py-24">
       <div className="shell grid items-center gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
         <Fade className="relative mx-auto w-full max-w-[420px]">
-          <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-violet/30 via-azure/10 to-cyan/30 blur-3xl" aria-hidden />
+          <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-accent-soft/30 via-accent-deep/10 to-accent/30 blur-3xl" aria-hidden />
           <div className="glass relative overflow-hidden rounded-[2rem] p-2">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem]">
+            <div className="toned relative aspect-[4/5] overflow-hidden rounded-[1.6rem]">
               <motion.img
                 src={profileImg}
                 alt="Youssef Moharm"

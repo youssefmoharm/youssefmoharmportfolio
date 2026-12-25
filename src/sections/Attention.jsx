@@ -51,7 +51,7 @@ export default function Attention() {
             />
             <div className="flex flex-wrap gap-2">
               {SAMPLES.map((x, i) => (
-                <button key={x} type="button" onClick={() => (setText(x), setSel(2))} className="rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[12px] text-ink/65 hover:border-cyan/50 hover:text-ink">
+                <button key={x} type="button" onClick={() => (setText(x), setSel(2))} className="rounded-full border border-ink/15 px-3 py-1.5 font-mono text-[12px] text-ink/65 hover:border-accent/50 hover:text-ink">
                   {t("att.sample", { n: i + 1 })}
                 </button>
               ))}
@@ -75,10 +75,10 @@ export default function Attention() {
                     type="button"
                     onClick={() => setHead(i)}
                     className={`rounded-xl border px-3 py-2 text-start font-display text-[13px] transition ${
-                      head === i ? "border-cyan/60 bg-cyan/10 text-ink" : "border-ink/10 text-ink/60 hover:text-ink"
+                      head === i ? "border-accent/60 bg-accent/10 text-ink" : "border-ink/10 text-ink/60 hover:text-ink"
                     }`}
                   >
-                    <span className="font-mono text-[11px] text-cyan">h{i}</span> {pick(h, lang)}
+                    <span className="font-mono text-[11px] text-accent">h{i}</span> {pick(h, lang)}
                   </button>
                 ))}
               </div>
@@ -93,8 +93,8 @@ export default function Attention() {
                         type="button"
                         title={`${tokens[i]} → ${tokens[j]}: ${(w * 100).toFixed(0)}%`}
                         onClick={() => setSel(i)}
-                        className={`h-[18px] w-[18px] rounded-[3px] ${i === s ? "ring-1 ring-cyan/70" : ""}`}
-                        style={{ background: `rgb(34 211 238 / ${Math.min(1, 0.06 + w * 1.4)})` }}
+                        className={`h-[18px] w-[18px] rounded-[3px] ${i === s ? "ring-1 ring-accent/70" : ""}`}
+                        style={{ background: `rgb(var(--accent) / ${Math.min(1, 0.06 + w * 1.4)})` }}
                       />
                     ))
                   )}
@@ -103,7 +103,7 @@ export default function Attention() {
 
               <p className="mt-6 font-display text-[14px] text-ink/80">
                 {t("att.looks", { tok: "" })}
-                <span className="rounded bg-cyan/15 px-1.5 font-mono text-cyan" dir="ltr">
+                <span className="rounded bg-accent/15 px-1.5 font-mono text-accent" dir="ltr">
                   {tokens[s]}
                 </span>
               </p>
@@ -112,7 +112,7 @@ export default function Attention() {
                   <li key={j} className="flex items-center gap-3 font-mono text-[13px]">
                     <span className="w-20 truncate text-ink/80">{tokens[j]}</span>
                     <span className="h-1.5 flex-1 overflow-hidden rounded bg-ink/10">
-                      <span className="block h-full rounded bg-gradient-to-r from-violet to-cyan" style={{ width: `${w * 100}%` }} />
+                      <span className="block h-full rounded bg-gradient-to-r from-accent-soft to-accent" style={{ width: `${w * 100}%` }} />
                     </span>
                     <span className="w-10 text-end text-ink/60">{(w * 100).toFixed(0)}%</span>
                   </li>

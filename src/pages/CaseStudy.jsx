@@ -3,13 +3,14 @@ import { Arrow } from "../components/Header";
 import { CASES, caseById } from "../data/cases";
 import { PROJECTS } from "../data/portfolioData";
 import { usePrefs, pick } from "../lib/prefs";
+import ProjectDemo, { hasDemo } from "../sections/ProjectDemo";
 import { Link } from "../lib/router";
 import NotFound from "./NotFound";
 
 function Heading({ n, children }) {
   return (
     <div className="flex items-baseline gap-4">
-      <span className="font-mono text-[12px] text-cyan">0{n}</span>
+      <span className="font-mono text-[12px] text-accent">0{n}</span>
       <h2 className="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-bold uppercase tracking-[0.01em] text-ink">{children}</h2>
     </div>
   );
@@ -23,6 +24,7 @@ export default function CaseStudy({ id }) {
   const next = CASES[(idx + 1) % CASES.length];
   const demo = PROJECTS.find((p) => p.id === c.id)?.demo;
   const title = pick(c.title, lang).split(" ");
+  const shift = hasDemo(c.id) ? 1 : 0; // the demo section takes number 3
   const half = Math.ceil(title.length / 2);
 
   return (
@@ -67,7 +69,7 @@ export default function CaseStudy({ id }) {
           <ol className="relative space-y-10 border-s border-ink/10 ps-8">
             {c.steps.map((s, i) => (
               <Fade as="li" key={i} delay={i * 0.05} className="relative">
-                <span aria-hidden className="absolute -start-[37px] top-1.5 h-[9px] w-[9px] rounded-full bg-cyan shadow-[0_0_14px_3px_rgba(34,199,232,0.55)]" />
+                <span aria-hidden className="absolute -start-[37px] top-1.5 h-[9px] w-[9px] rounded-full bg-accent shadow-[0_0_14px_3px_rgb(var(--accent)/0.55)]" />
                 <h3 className="font-display text-[1.2rem] font-semibold text-ink">{pick(s.h, lang)}</h3>
                 <p className="mt-2 text-[16px] leading-[1.8] text-ink/70">{pick(s.p, lang)}</p>
               </Fade>
@@ -75,8 +77,17 @@ export default function CaseStudy({ id }) {
           </ol>
         </section>
 
+        {hasDemo(c.id) && (
+          <section className="mt-24">
+            <Heading n={3}>{t("case.try")}</Heading>
+            <div className="mt-10">
+              <ProjectDemo id={c.id} />
+            </div>
+          </section>
+        )}
+
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">
-          <Heading n={3}>{t("case.metrics")}</Heading>
+          <Heading n={3 + shift}>{t("case.metrics")}</Heading>
           <dl className="grid gap-4 sm:grid-cols-2">
             {c.metrics.map((m, i) => (
               <Fade key={i} delay={i * 0.06} className="glass glow-edge rounded-2xl p-6">
@@ -90,11 +101,11 @@ export default function CaseStudy({ id }) {
         </section>
 
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">
-          <Heading n={4}>{t("case.lessons")}</Heading>
+          <Heading n={4 + shift}>{t("case.lessons")}</Heading>
           <ul className="space-y-5">
             {pick(c.lessons, lang).map((l, i) => (
               <Fade as="li" key={l} delay={i * 0.06} className="flex gap-4 text-[17px] leading-[1.75] text-ink/80">
-                <span className="mt-[13px] h-px w-5 shrink-0 bg-cyan" aria-hidden />
+                <span className="mt-[13px] h-px w-5 shrink-0 bg-accent" aria-hidden />
                 {l}
               </Fade>
             ))}
@@ -102,7 +113,7 @@ export default function CaseStudy({ id }) {
         </section>
 
         <section className="mt-24 grid gap-10 md:grid-cols-[280px_1fr]">
-          <Heading n={5}>{t("case.stack")}</Heading>
+          <Heading n={5 + shift}>{t("case.stack")}</Heading>
           <ul className="flex flex-wrap gap-2">
             {c.stack.map((s) => (
               <li key={s} className="rounded-full border border-ink/15 px-4 py-1.5 font-mono text-[12.5px] text-ink/70">
@@ -114,13 +125,13 @@ export default function CaseStudy({ id }) {
 
         <Link
           to={`/work/${next.id}`}
-          className="glass group mt-28 flex flex-wrap items-center justify-between gap-6 rounded-3xl p-8 transition hover:border-cyan/40 md:p-12"
+          className="glass group mt-28 flex flex-wrap items-center justify-between gap-6 rounded-3xl p-8 transition hover:border-accent/40 md:p-12"
         >
           <span>
             <span className="eyebrow">{t("case.next")}</span>
-            <span className="mt-3 block font-display text-[clamp(1.5rem,3vw,2.4rem)] font-bold text-ink group-hover:text-cyan">{pick(next.title, lang)}</span>
+            <span className="mt-3 block font-display text-[clamp(1.5rem,3vw,2.4rem)] font-bold text-ink group-hover:text-accent">{pick(next.title, lang)}</span>
           </span>
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-r from-azure to-cyan text-white">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-r from-accent-deep to-accent text-on-accent">
             <Arrow className="h-5 w-5" />
           </span>
         </Link>

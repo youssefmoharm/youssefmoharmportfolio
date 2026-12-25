@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Fade } from "../components/Reveal";
 import { usePrefs, pick } from "../lib/prefs";
 import { analyse, EXAMPLES } from "../lib/newsSignals";
@@ -75,7 +75,7 @@ function Guard() {
                   onClick={() => setId(x.id)}
                   aria-pressed={on}
                   className={`w-full rounded-xl border px-4 py-3 text-start font-display text-[14px] transition-all duration-300 ${
-                    on ? "border-cyan/60 bg-cyan/10 text-ink" : "border-ink/10 text-ink/60 hover:border-ink/30 hover:text-ink"
+                    on ? "border-accent/60 bg-accent/10 text-ink" : "border-ink/10 text-ink/60 hover:border-ink/30 hover:text-ink"
                   }`}
                 >
                   {pick(x.label, lang)}
@@ -93,7 +93,7 @@ function Guard() {
             <div className="mt-7">
               <Label>{t("demo.drafts")}</Label>
             </div>
-            <pre dir="ltr" className="mt-2 overflow-x-auto rounded-xl border border-ink/10 bg-night/50 p-4 text-left font-mono text-[13px] leading-relaxed text-cyan">
+            <pre dir="ltr" className="mt-2 overflow-x-auto rounded-xl border border-ink/10 bg-night/50 p-4 text-left font-mono text-[13px] leading-relaxed text-accent">
               {c.draft}
             </pre>
             <div className="mt-7">
@@ -141,7 +141,7 @@ function News() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={6}
-          className="mt-4 w-full resize-y rounded-xl border border-ink/15 bg-night/40 p-4 text-left font-sans text-[15px] leading-relaxed text-ink outline-none transition focus:border-cyan"
+          className="mt-4 w-full resize-y rounded-xl border border-ink/15 bg-night/40 p-4 text-left font-sans text-[15px] leading-relaxed text-ink outline-none transition focus:border-accent"
         />
         <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/45 rtl:tracking-normal">{t("news.examples")}</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ function News() {
               type="button"
               onClick={() => setText(ex.text)}
               className={`rounded-full border px-3.5 py-1.5 font-display text-[12.5px] transition ${
-                text === ex.text ? "border-cyan/60 bg-cyan/10 text-ink" : "border-ink/15 text-ink/60 hover:border-ink/40 hover:text-ink"
+                text === ex.text ? "border-accent/60 bg-accent/10 text-ink" : "border-ink/15 text-ink/60 hover:border-ink/40 hover:text-ink"
               }`}
             >
               {ex.label}
@@ -171,9 +171,9 @@ function News() {
                 <span>{t("news.neutral")}</span>
                 <span>{t("news.sensational")}</span>
               </div>
-              <div className="relative mt-2 h-2 rounded-full bg-gradient-to-r from-ok/40 via-azure/30 to-bad/50" dir="ltr">
+              <div className="relative mt-2 h-2 rounded-full bg-gradient-to-r from-ok/40 via-accent-deep/30 to-bad/50" dir="ltr">
                 <motion.span
-                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-night shadow-[0_0_14px_rgba(34,199,232,0.7)]"
+                  className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-night shadow-[0_0_14px_rgb(var(--accent)/0.7)]"
                   animate={{ left: `${(lean * 100).toFixed(1)}%` }}
                   transition={{ type: "spring", stiffness: 160, damping: 22 }}
                 />
@@ -206,58 +206,28 @@ function News() {
   );
 }
 
-export default function Showcase() {
+const DEMOS = {
+  "text-to-sql-platform": { Demo: Guard, title: "demo.tabGuard", bar: "demo.window", caption: "demo.caption" },
+  misinformation: { Demo: News, title: "demo.tabNews", bar: "demo.windowNews", caption: "news.caption" },
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const hasDemo = (id) => id in DEMOS;
+
+/** The small in-browser demo shown on a project's own page. */
+export default function ProjectDemo({ id }) {
   const { t } = usePrefs();
-  const ref = useRef(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.78, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], [40, 24]);
-  const [tab, setTab] = useState("guard");
-
+  const { Demo, title, bar, caption } = DEMOS[id];
   return (
-    <section ref={ref} data-field="dust" className="relative py-16 md:py-20">
-      <div className="shell">
-        <div role="tablist" aria-label="Demos" className="mx-auto mb-6 flex w-fit gap-1 rounded-full border border-ink/10 p-1 glass">
-          {[
-            ["guard", t("demo.tabGuard")],
-            ["news", t("demo.tabNews")],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              role="tab"
-              type="button"
-              aria-selected={tab === k}
-              onClick={() => setTab(k)}
-              className={`rounded-full px-5 py-2 font-display text-[13.5px] transition ${
-                tab === k ? "bg-gradient-to-r from-azure to-cyan text-white" : "text-ink/60 hover:text-ink"
-              }`}
-            >
-              {l}
-            </button>
-          ))}
+    <Fade>
+      <div role="group" aria-label={t(title)} className="glass overflow-hidden rounded-3xl shadow-[0_0_120px_-30px_rgb(var(--accent)/0.45)]">
+        <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3.5">
+          <p className="font-mono text-[11px] text-ink/50">{t(bar)}</p>
+          <p className="font-mono text-[11px] text-accent">{t("demo.live")}</p>
         </div>
-
-        <motion.div
-          style={{ scale, borderRadius: radius }}
-          className="glass relative mx-auto max-w-[1100px] overflow-hidden shadow-[0_0_120px_-30px_rgba(34,199,232,0.45)]"
-        >
-          <div className="flex items-center justify-between border-b border-ink/10 px-5 py-3.5">
-            <div className="flex gap-2" aria-hidden>
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
-            </div>
-            <p className="font-mono text-[11px] text-ink/50">{t(tab === "guard" ? "demo.window" : "demo.windowNews")}</p>
-            <p className="font-mono text-[11px] text-cyan">{t("demo.live")}</p>
-          </div>
-          <div role="tabpanel">{tab === "guard" ? <Guard /> : <News />}</div>
-        </motion.div>
-
-        <Fade className="mx-auto mt-8 max-w-[900px]">
-          <p className="text-center text-[14px] leading-relaxed text-ink/50">{t(tab === "guard" ? "demo.caption" : "news.caption")}</p>
-        </Fade>
+        <Demo />
       </div>
-    </section>
+      <p className="mt-6 text-[14px] leading-relaxed text-ink/50">{t(caption)}</p>
+    </Fade>
   );
 }

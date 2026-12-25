@@ -25,8 +25,8 @@ import {
    brightness is the attention weight. Sparks run along the bridges from the
    selected token. Drag to turn the scene. */
 
-const A = new Color("#8b5cf6");
-const B = new Color("#22d3ee");
+const A = new Color("#8f7038");
+const B = new Color("#ecd6a4");
 const PULSES = 14;
 
 const pulseVert = /* glsl */ `
@@ -275,7 +275,7 @@ export default function AttentionScene({ tokens, att, sel, onSelect, light }) {
           type="button"
           onClick={() => onSelect(i)}
           className={`absolute left-0 top-0 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[12px] transition-colors md:text-[13px] ${
-            i === sel ? "bg-cyan text-night" : "bg-night/60 text-ink/80 hover:text-ink"
+            i === sel ? "bg-accent text-night" : "bg-night/60 text-ink/80 hover:text-ink"
           }`}
           dir="ltr"
         >
