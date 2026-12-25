@@ -68,5 +68,5 @@ test("every hero screen has its picture, both languages and a working target", (
     else assert.match(s.href, /^https:\/\//);
     assert.ok(s.desk && (!s.phone || s.tab), `${s.id} places`);
   }
-  for (const f of ["portrait", "portrait-sm", "light-left", "light-right"]) assert.ok(inPublic(`hero/${f}.webp`), f);
+  for (const f of ["portrait", "portrait-sm", "portrait-front", "light-left", "light-right"]) assert.ok(inPublic(`hero/${f}.webp`), f);
 });

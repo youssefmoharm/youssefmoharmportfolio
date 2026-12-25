@@ -86,14 +86,20 @@
 .hero-portrait {
   position: absolute;
   left: 50%;
-  top: calc(var(--vh) * 6.5);
-  height: calc(var(--vh) * 94);
-  aspect-ratio: 1120 / 1409;
-  transform: translateX(-51.4%);
+  top: calc(var(--vh) * -3.5);
+  height: calc(var(--vh) * 112);
+  aspect-ratio: 1432 / 1792;
+  transform: translateX(-51%);
   pointer-events: none;
   user-select: none;
 }
-.hero-portrait img {
+.hero-photo {
+  opacity: 0;
+}
+.hero-photo[data-ready] {
+  opacity: 1;
+}
+.hero-portrait :is(img, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -204,6 +210,10 @@
 .hero-caption span {
   font-size: 11.5px;
   color: #a9c1e4;
+}
+[data-glass] .hero-screen {
+  opacity: 0.82;
+  background: transparent;
 }
 .hero-link:focus-visible {
   outline: 2px solid #84a9da;
@@ -349,8 +359,8 @@
     margin-left: -40vw;
   }
   .hero-portrait {
-    top: calc(var(--vh) * 11);
-    height: calc(var(--vh) * 98);
+    top: calc(var(--vh) * 1);
+    height: calc(var(--vh) * 108);
   }
   .hero-panel {
     --x: var(--tx);
@@ -406,6 +416,9 @@
   }
   .hero-light span {
     animation: none;
+  }
+  .hero-portrait {
+    transform: translateX(-48%);
   }
 }
 

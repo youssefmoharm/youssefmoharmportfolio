@@ -7,6 +7,8 @@
  *   desk    where it hangs on wide screens, tab / phone on smaller ones
  *           (a screen without tab or phone is left out there)
  *
+ * `glass` makes a screen see-through, for one that hangs in front of the person.
+ *
  * A place is { x, y, z, w, rx, ry, rz }: x and y are the distance from the
  * portrait's centre in % of the scene, z is depth in px (above 0 is in front of
  * the portrait), w is the width in scene units, and the rest are degrees.
@@ -29,7 +31,7 @@ export const HERO_SCREENS = [
     key: true,
     desk: { x: 31, y: -28, z: 110, w: 24, rx: 3, ry: -24, rz: 2 },
     tab: { x: 33, y: -30, z: 60, w: 34, rx: 3, ry: -22, rz: 2 },
-    phone: { x: 37, y: -24, z: 40, w: 44, rx: 3, ry: -24, rz: 3 },
+    phone: { x: 42, y: -27, z: 40, w: 44, rx: 3, ry: -24, rz: 3 },
   },
   {
     id: "llm-judge",
@@ -41,7 +43,7 @@ export const HERO_SCREENS = [
     key: true,
     desk: { x: -31, y: -28, z: 110, w: 23, rx: 3, ry: 24, rz: -2 },
     tab: { x: -33, y: -29, z: 60, w: 34, rx: 3, ry: 22, rz: -2 },
-    phone: { x: -38, y: -24, z: 40, w: 44, rx: 3, ry: 24, rz: -3 },
+    phone: { x: -47, y: -27, z: 40, w: 44, rx: 3, ry: 24, rz: -3 },
   },
   {
     id: "nerve",
@@ -53,7 +55,7 @@ export const HERO_SCREENS = [
     key: true,
     desk: { x: 35, y: -8, z: 190, w: 22, rx: 0, ry: -28, rz: -1 },
     tab: { x: 37, y: -7, z: 120, w: 33, rx: 0, ry: -26, rz: -1 },
-    phone: { x: 42, y: -3, z: 90, w: 42, rx: 0, ry: -28, rz: -2 },
+    phone: { x: 47, y: -3, z: 90, w: 42, rx: 0, ry: -28, rz: -2 },
   },
   {
     id: "fraud-detection",
@@ -65,7 +67,7 @@ export const HERO_SCREENS = [
     key: true,
     desk: { x: -36, y: -8, z: 190, w: 22, rx: 0, ry: 28, rz: 1 },
     tab: { x: -37, y: -7, z: 120, w: 34, rx: 0, ry: 26, rz: 1 },
-    phone: { x: -42, y: -1, z: 90, w: 44, rx: 0, ry: 28, rz: 2 },
+    phone: { x: -52, y: -3, z: 90, w: 44, rx: 0, ry: 28, rz: 2 },
   },
   {
     id: "defoloop",
@@ -85,9 +87,9 @@ export const HERO_SCREENS = [
     image: "code.webp",
     ratio: 1.571,
     href: `${REFUEL}/blob/main/scripts/check_design.py`,
-    desk: { x: -28, y: 8, z: 260, w: 17, rx: -7, ry: 18, rz: -2 },
+    desk: { x: -26, y: 9, z: 260, w: 17, rx: -7, ry: 18, rz: -2 },
     tab: { x: -30, y: 17, z: 170, w: 28, rx: -6, ry: 18, rz: -2 },
-    phone: { x: -34, y: 17, z: 120, w: 34, rx: -6, ry: 18, rz: -3 },
+    phone: { x: -40, y: 18, z: 120, w: 34, rx: -6, ry: 18, rz: -3 },
   },
   {
     id: "cyrkil-voice",
@@ -96,7 +98,7 @@ export const HERO_SCREENS = [
     image: "cyrkil.webp",
     ratio: 1.58,
     to: "/work/cyrkil-voice",
-    desk: { x: -17, y: -17, z: -190, w: 23, rx: 2, ry: 16, rz: 1 },
+    desk: { x: -19, y: -17, z: -190, w: 23, rx: 2, ry: 16, rz: 1 },
     tab: { x: -20, y: -14, z: -200, w: 36, rx: 2, ry: 16, rz: 1 },
     phone: { x: -26, y: -5, z: -220, w: 50, rx: 2, ry: 16, rz: 2 },
   },
@@ -107,7 +109,7 @@ export const HERO_SCREENS = [
     image: "text-to-sql.webp",
     ratio: 1.614,
     to: "/work/text-to-sql-platform",
-    desk: { x: 17, y: -13, z: -210, w: 22, rx: 2, ry: -16, rz: -1 },
+    desk: { x: 19, y: -21, z: -210, w: 22, rx: 2, ry: -16, rz: -1 },
     tab: { x: 20, y: -16, z: -210, w: 36, rx: 2, ry: -16, rz: -1 },
     phone: { x: 26, y: -10, z: -240, w: 50, rx: 2, ry: -16, rz: -2 },
   },
@@ -118,7 +120,7 @@ export const HERO_SCREENS = [
     image: "second-read.webp",
     ratio: 1.605,
     to: "/work/misinformation",
-    desk: { x: -18, y: 5, z: -270, w: 22, rx: -2, ry: 14, rz: -2 },
+    desk: { x: -20, y: 5, z: -270, w: 22, rx: -2, ry: 14, rz: -2 },
     tab: { x: -22, y: 8, z: -260, w: 34, rx: -2, ry: 14, rz: -2 },
   },
   {
@@ -129,7 +131,7 @@ export const HERO_SCREENS = [
     ratio: 0.646,
     to: "/work/cyrkil-voice",
     echo: true,
-    desk: { x: 18, y: 8, z: -150, w: 10, rx: 0, ry: -14, rz: 2 },
+    desk: { x: 21, y: 6, z: -150, w: 10, rx: 0, ry: -14, rz: 2 },
   },
   {
     id: "medical",
@@ -177,7 +179,8 @@ export const HERO_SCREENS = [
     ratio: 1.778,
     href: REFUEL,
     echo: true,
-    desk: { x: 13, y: -40, z: -620, w: 24, rx: 8, ry: -8, rz: 1 },
+    glass: true,
+    desk: { x: 11.5, y: -4, z: 230, w: 13, rx: 2, ry: -14, rz: 3 },
   },
   {
     id: "fraud-features",
@@ -195,9 +198,11 @@ export const HERO_SCREENS = [
    ask the browser for the same size. (scripts/prerender.mjs preloads it too.) */
 export const PORTRAIT = {
   src: "/hero/portrait.webp",
-  srcSet: "/hero/portrait-sm.webp 640w, /hero/portrait.webp 1120w",
-  sizes: "(max-width: 1023px) 62svh, 88svh",
+  small: "/hero/portrait-sm.webp",
+  front: "/hero/portrait-front.webp",
+  srcSet: "/hero/portrait-sm.webp 760w, /hero/portrait.webp 1432w",
+  sizes: "(max-width: 1023px) 58svh, 90svh",
 };
 
 /* What the loader waits for: the portrait and the largest screens. */
-export const HERO_CRITICAL = [PORTRAIT, ...HERO_SCREENS.filter((s) => s.key).map((s) => ({ src: `/hero/screens/${s.image}` }))];
+export const HERO_CRITICAL = [PORTRAIT, { src: PORTRAIT.small }, { src: PORTRAIT.front }, ...HERO_SCREENS.filter((s) => s.key).map((s) => ({ src: `/hero/screens/${s.image}` }))];

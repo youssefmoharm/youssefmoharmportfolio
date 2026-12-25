@@ -45,6 +45,7 @@ export default function FloatingProjectPanel({ screen, index, play }) {
     <li
       className="hero-panel"
       data-side={desk.x < 0 ? "left" : "right"}
+      data-glass={screen.glass ? "" : undefined}
       data-tab={tab ? "" : undefined}
       data-phone={phone ? "" : undefined}
       style={{

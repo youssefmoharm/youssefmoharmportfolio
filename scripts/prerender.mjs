@@ -13,7 +13,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 
 // the homepage's portrait is the first thing to paint, so the browser fetches it early
 const preload = `
-    <link rel="preload" as="image" type="image/webp" href="/hero/portrait.webp" imagesrcset="/hero/portrait-sm.webp 640w, /hero/portrait.webp 1120w" imagesizes="(max-width: 1023px) 62svh, 88svh" fetchpriority="high" />`;
+    <link rel="preload" as="image" type="image/webp" href="/hero/portrait.webp" imagesrcset="/hero/portrait-sm.webp 760w, /hero/portrait.webp 1432w" imagesizes="(max-width: 1023px) 58svh, 90svh" fetchpriority="high" />`;
 
 const head = (page, lang) => {
   const url = SITE + localize(page.path, lang);
