@@ -9,14 +9,26 @@ import { usePrefs } from "../lib/prefs";
  * poster. The words live in public/reel/captions-*.vtt; they are drawn here, not
  * by the browser, so they stay clear of the control bar.
  */
+// Decided once per visit: turning a phone must not swap the file, which would
+// stop the video and send it back to the start.
+const onPhone = () =>
+  window.innerWidth < 768 ||
+  (window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) < 768);
+
+const isFullscreen = (v) => Boolean(document.fullscreenElement || v.webkitDisplayingFullscreen);
+
 export default function Reel() {
   const { t, lang } = usePrefs();
   const wrap = useRef(null);
   const card = useRef(null);
   const video = useRef(null);
   const track = useRef(null);
+  const turning = useRef(false);
   const reduce = useReducedMotion();
+  const [phone] = useState(onPhone);
   const [started, setStarted] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [prog, setProg] = useState(0);
   const [muted, setMuted] = useState(false);
@@ -25,10 +37,29 @@ export default function Reel() {
   const [small, setSmall] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
 
   useEffect(() => {
-    const onResize = () => setSmall(window.innerWidth < 768);
+    let width = window.innerWidth;
+    let frame = 0;
+    const onResize = () => {
+      setSmall(window.innerWidth < 768);
+      const turned = phone && window.innerWidth !== width;
+      width = window.innerWidth;
+      const v = video.current;
+      if (!turned || !v || v.paused || isFullscreen(v)) return;
+      // the page gets a new height when a phone turns: stay on the video, and
+      // don't take the jump for the visitor scrolling away
+      turning.current = true;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        card.current?.scrollIntoView({ block: "center", behavior: "instant" });
+        frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => (turning.current = false))));
+      });
+    };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [phone]);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start end", "end end"] });
   const scale = useTransform(scrollYProgress, [0.15, 0.75], small || reduce ? [1, 1] : [0.52, 1]);
@@ -40,7 +71,7 @@ export default function Reel() {
     const v = video.current;
     if (!v) return undefined;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting && !v.paused) v.pause();
+      if (!e.isIntersecting && !v.paused && !turning.current && !isFullscreen(v)) v.pause();
     }, { threshold: 0.15 });
     io.observe(v);
     return () => io.disconnect();
@@ -69,10 +100,33 @@ export default function Reel() {
   const toggle = () => {
     const v = video.current;
     if (!v) return;
-    if (v.paused) {
-      setStarted(true);
-      v.play().catch(() => {});
-    } else v.pause();
+    if (v.paused) play(v);
+    else v.pause();
+  };
+
+  const play = async (v) => {
+    setFailed(false);
+    setStarted(true);
+    setWaiting(v.readyState < 3);
+    if (v.error) v.load(); // a file that failed needs a fresh request
+    try {
+      await v.play();
+    } catch (err) {
+      if (err.name === "AbortError") return; // paused again before it began
+      if (err.name === "NotAllowedError" && !v.muted) {
+        // some phones refuse sound (battery or data saving): play it silent
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(fail);
+      } else fail();
+    }
+  };
+
+  // back to the poster, with a line saying what happened
+  const fail = () => {
+    setWaiting(false);
+    setStarted(false);
+    setFailed(true);
   };
 
   const seek = (e) => {
@@ -104,7 +158,7 @@ export default function Reel() {
   return (
     <section ref={wrap} id="reel" data-field="dust" aria-label={t("reel.label")} className="relative md:h-[190vh]">
       <div className="flex items-center justify-center px-[4vw] py-16 md:sticky md:top-0 md:h-[100svh] md:py-0">
-        <motion.div style={{ scale, y }} className="relative w-full max-w-[1320px] origin-center will-change-transform">
+        <motion.div style={{ scale, y }} className="relative w-full max-w-[1320px] origin-center md:[@media(max-height:600px)]:max-w-[calc((100svh-9rem)*16/9)] will-change-transform">
           {/* rim light behind the card */}
           <motion.div
             aria-hidden
@@ -115,15 +169,21 @@ export default function Reel() {
             <video
               ref={video}
               className="absolute inset-0 h-full w-full object-contain"
-              poster={small ? "/reel/poster-720.webp" : "/reel/poster.webp"}
-              src={small ? "/reel/reel-720.mp4" : "/reel/reel-1080.mp4"}
+              poster={phone ? "/reel/poster-720.webp" : "/reel/poster.webp"}
+              src={phone ? "/reel/reel-720.mp4" : "/reel/reel-1080.mp4"}
               muted={muted}
               playsInline
               preload="metadata"
               aria-label={t("reel.alt")}
               onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
+              onWaiting={() => setWaiting(true)}
+              onPlaying={() => setWaiting(false)}
+              onPause={() => {
+                setPlaying(false);
+                setWaiting(false);
+              }}
               onTimeUpdate={(e) => setProg(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
+              onError={() => started && fail()}
               onEnded={ended}
               onClick={toggle}
             >
@@ -146,6 +206,16 @@ export default function Reel() {
                 </svg>
               </span>
             </button>
+
+            {waiting && started && (
+              <span role="status" aria-label={t("reel.loading")} className="pointer-events-none absolute inset-0 m-auto h-12 w-12 animate-spin rounded-full border-2 border-white/25 border-t-white" />
+            )}
+
+            {failed && (
+              <p role="alert" className="pointer-events-none absolute inset-x-4 bottom-4 mx-auto w-fit rounded-lg bg-black/75 px-4 py-2 text-center text-sm text-white">
+                {t("reel.failed")}
+              </p>
+            )}
 
             {/* label */}
             <div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.3em] md:text-[11px] text-white/90 backdrop-blur-md rtl:tracking-normal md:start-7 md:top-7">
