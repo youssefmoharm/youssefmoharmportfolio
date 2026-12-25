@@ -8,7 +8,7 @@ import ProjectRing from "./ProjectRing";
  * the whole space a few degrees. Scrolling moves the camera in and widens the
  * ring.
  */
-export default function FloatingProjectScene({ play, mx, my, scroll }) {
+export default function FloatingProjectScene({ play, mx, my, scroll, away, portrait }) {
   const rotateY = useTransform(mx, [-0.5, 0.5], [5.5, -5.5]);
   const rotateX = useTransform([my, scroll], ([m, s]) => m * -4.5 + s * 9);
   const z = useTransform(scroll, [0, 1], [0, 210]);
@@ -18,8 +18,8 @@ export default function FloatingProjectScene({ play, mx, my, scroll }) {
     <div className="hero-scene" dir="ltr">
       <motion.div className="hero-world" style={{ rotateX, rotateY, z, "--spread": scroll }}>
         <div className="hero-halo" aria-hidden />
-        <CentralPortrait play={play} lightLeft={lightLeft} lightRight={lightRight} />
-        <ProjectRing play={play} />
+        <CentralPortrait ref={portrait} play={play} lightLeft={lightLeft} lightRight={lightRight} />
+        <ProjectRing play={play} away={away} />
       </motion.div>
     </div>
   );

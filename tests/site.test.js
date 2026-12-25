@@ -8,6 +8,7 @@ import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
 import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
+import { STORY, STORY_PHOTOS } from "../src/data/story.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -57,6 +58,17 @@ test("language prefixes round-trip", () => {
 test("every project has a building on the island, with a name", () => {
   assert.deepEqual([...PLACES].sort(), [...ids].sort());
   for (const id of PLACES) assert.ok(STRINGS.en[`world.${id}`], id);
+});
+
+test("every step on the phone has its picture, both languages and a real page", () => {
+  const routes = new Set(pages("en").map((p) => p.path));
+  for (const src of Object.values(STORY_PHOTOS)) assert.ok(inPublic(src.slice(1)), src);
+  for (const s of STORY) {
+    assert.ok(inPublic(s.screen.slice(1)), s.screen);
+    assert.ok(routes.has(s.to), s.to);
+    assert.equal(s.cards.length, 3, s.id);
+    for (const words of [s.title, s.text, ...s.cards.flat().filter((w) => typeof w !== "string")]) assert.ok(words.en && words.ar, s.id);
+  }
 });
 
 test("every hero card has its picture, both languages and a working target", () => {

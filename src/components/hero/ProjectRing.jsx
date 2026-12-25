@@ -18,7 +18,7 @@ const CARDS = HERO_RING.flatMap((row, r) =>
  * (hero.css), so it runs off the main thread. It slows down under the mouse, so
  * a card is easy to click, and stops while a card has keyboard focus.
  */
-export default function ProjectRing({ play }) {
+export default function ProjectRing({ play, away }) {
   const { t } = usePrefs();
   const ref = useRef(null);
   const turning = () => (ref.current?.getAnimations({ subtree: true }) ?? []).filter((a) => a.animationName?.startsWith("ring-"));
@@ -40,7 +40,7 @@ export default function ProjectRing({ play }) {
   };
 
   return (
-    <div className="hero-3d hero-tilt">
+    <div className="hero-3d hero-tilt" inert={away || undefined}>
       <ul
         ref={ref}
         className="hero-3d hero-ring"

@@ -1,37 +1,56 @@
-import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import FloatingProjectScene from "../components/hero/FloatingProjectScene";
-import HeroLighting from "../components/hero/HeroLighting";
-import HeroParticles from "../components/hero/HeroParticles";
-import { HeroActions, HeroFooter } from "../components/hero/HeroNavigation";
-import Kinetic from "../components/hero/Kinetic";
-import { AT, EASE, SPRING } from "../lib/heroMotion";
+import HeroWords from "../components/hero/HeroWords";
+import StoryScene from "../components/hero/StoryScene";
+import StoryWords from "../components/hero/StoryWords";
+import { STORY } from "../data/story";
+import { SPRING } from "../lib/heroMotion";
 import { useIntroDone } from "../lib/intro";
-import { usePrefs } from "../lib/prefs";
+import { pick, usePrefs } from "../lib/prefs";
+import { sweep } from "../lib/skinDots";
 import "./hero.css";
 
 /*
- * The opening scene: the person in the middle, their projects floating around
- * them in one 3D space. It is always dark, in both themes. The screens are
- * listed in src/data/heroScreens.js; the photo lives in public/hero.
+ * The opening. One screen stays pinned while you scroll through four scenes:
+ * the portrait with the projects circling it (scene 0), then the phone with one
+ * project per step (scenes 1 to 3). A sweep of dots carries one into the next.
+ *
+ * `scene` is where the scroll is; `shown` is what the pictures show. `shown`
+ * follows once the dots have covered the old picture.
  */
 export default function CinematicHero({ go }) {
   const { t, lang } = usePrefs();
   const reduce = useReducedMotion();
   const play = useIntroDone();
   const ref = useRef(null);
+  const stage = useRef(null);
+  const canvas = useRef(null);
+  const portrait = useRef(null);
+  const shoulder = useRef(null);
+  const hand = useRef(null);
+  const [scene, setScene] = useState(0);
+  const [shown, setShown] = useState(0);
 
   // mouse and scroll run on motion values, so neither re-renders anything
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const mx = useSpring(px, SPRING);
   const my = useSpring(py, SPRING);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const at = useTransform(scrollYProgress, (p) => p * STORY.length); // in scenes
+  useMotionValueEvent(at, "change", (v) => setScene(Math.round(v)));
   const still = useMotionValue(0);
-  const scroll = reduce ? still : scrollYProgress;
-  const lift = useTransform(scroll, [0, 1], [0, -90]);
-  const fade = useTransform(scroll, [0, 0.55], [1, 0]);
-  const dim = useTransform(scroll, [0.35, 1], [0, 0.85]);
+  const zoom = useTransform(at, [0, 0.6], [0, 0.6], { clamp: true });
+
+  useEffect(() => {
+    if (scene === shown) return undefined;
+    const story = scene > 0 && shown > 0;
+    let pictures = story ? [{ imgs: [shoulder.current] }, { imgs: [...hand.current.querySelectorAll("img")], covers: true }] : [{ imgs: [portrait.current], covers: true }];
+    if (reduce) pictures = []; // nothing to sweep over: the change is instant
+    return sweep(canvas.current, stage.current, story ? "story" : "portrait", pictures, () => setShown(scene));
+    // a sweep must outlive the change of `shown` that it causes itself
+  }, [scene, reduce]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const el = ref.current;
@@ -52,53 +71,44 @@ export default function CinematicHero({ go }) {
     };
   }, [px, py, reduce]);
 
-  const rise = (d) => ({
-    initial: reduce ? false : { opacity: 0, y: 18 },
-    animate: play ? { opacity: 1, y: 0 } : undefined,
-    transition: { duration: 0.8, ease: EASE, delay: AT.words + d },
-  });
+  const toScene = (i) => {
+    const el = ref.current;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const room = el.offsetHeight - stage.current.offsetHeight;
+    window.scrollTo({ top: top + (room * i) / STORY.length, behavior: reduce ? "auto" : "smooth" });
+  };
 
   return (
     <>
-      <section id="home" ref={ref} data-theme="dark" data-field="dust" data-field-cover className="hero">
-        <HeroLighting />
-        <HeroParticles mx={mx} my={my} />
-
-        <motion.div className="hero-copy shell" style={{ y: lift, opacity: fade }}>
+      <section
+        id="home"
+        ref={ref}
+        data-theme="dark"
+        data-field="dust"
+        data-field-cover
+        data-scene={scene}
+        data-shown={shown}
+        className="hero"
+        style={{ "--scenes": STORY.length }}
+      >
+        <div ref={stage} className="hero-stage">
           <h1 className="sr-only">{t("hero.h1")}</h1>
-          <div className="lg:flex lg:items-end lg:justify-between lg:gap-12">
-            <div>
-              <motion.p {...rise(0)} className="hero-titles">
-                {t("hero.titles")
-                  .split(" | ")
-                  .map((x) => (
-                    <span key={x}>{x}</span>
-                  ))}
-              </motion.p>
-              <p aria-hidden className="hero-name">
-                <Kinetic text={t("intro.name")} play={play} lang={lang} delay={AT.words + 0.05} />
-              </p>
-            </div>
-            <div className="mt-5 max-w-[30rem] lg:mt-0 lg:w-[23rem] xl:w-[29rem] lg:shrink-0">
-              <motion.p {...rise(0.25)} className="hero-headline">
-                <span className="block lg:inline">{t("hero.head1")}</span>{" "}
-                <span className="block text-ink/60 lg:inline">{t("hero.head2")}</span>
-              </motion.p>
-              <motion.p {...rise(0.35)} className="mt-3 text-[14.5px] leading-[1.65] text-ink/75">
-                {t("hero.support")}
-              </motion.p>
-              <HeroActions go={go} play={play} />
-            </div>
-          </div>
-          <HeroFooter play={play} />
-        </motion.div>
-
-        <FloatingProjectScene play={play} mx={mx} my={my} scroll={scroll} />
-        <HeroLighting front />
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-[3] bg-night" style={{ opacity: dim }} />
+          <div aria-hidden className="hero-room" />
+          <FloatingProjectScene play={play} mx={mx} my={my} scroll={reduce ? still : zoom} away={scene > 0} portrait={portrait} />
+          <StoryScene step={shown - 1} mx={mx} my={my} shoulder={shoulder} hand={hand} />
+          <canvas ref={canvas} aria-hidden className="hero-dots" />
+          <div aria-hidden className="hero-shade" />
+          <HeroWords go={go} play={play} away={scene > 0} />
+          <StoryWords step={shown ? scene - 1 : -1} at={at} toScene={toScene} />
+          <nav className="hero-ticks" aria-label={t("story.scenes")}>
+            {[{ id: "home", title: t("intro.name") }, ...STORY].map((s, i) => (
+              <button key={s.id} type="button" onClick={() => toScene(i)} aria-label={pick(s.title, lang)} aria-current={i === scene ? "true" : undefined} />
+            ))}
+          </nav>
+        </div>
       </section>
       {/* from the dark scene into the page, whichever theme it has */}
-      <div aria-hidden className="h-40 bg-gradient-to-b from-[#080D18] to-transparent" />
+      <div aria-hidden className="hero-end" />
     </>
   );
 }

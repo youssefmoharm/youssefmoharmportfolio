@@ -6,7 +6,7 @@ import PortraitReveal from "./PortraitReveal";
 
 /* The person in the middle of the scene. The photo's files, and how to switch
    or replace it, are described at PORTRAIT in src/data/heroScreens.js. */
-export default function CentralPortrait({ play, lightLeft, lightRight }) {
+export default function CentralPortrait({ ref, play, lightLeft, lightRight }) {
   const { t } = usePrefs();
   const reduce = useReducedMotion();
   const [ready, setReady] = useState(reduce);
@@ -16,6 +16,7 @@ export default function CentralPortrait({ play, lightLeft, lightRight }) {
       {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} play={play} onDone={done} />}
       <div className="hero-photo" data-ready={ready ? "" : undefined}>
         <img
+          ref={ref}
           sizes={PORTRAIT.sizes}
           srcSet={PORTRAIT.srcSet}
           src={PORTRAIT.src}

@@ -6,7 +6,7 @@
  */
 const COLS = 46;
 const CELL = 4; // canvas pixels per square, one of them the gap to the next
-const GLASS = "#1a2a41"; // the card's colour under the mouse (hero.css)
+const GLASS = "#242426"; // the card's colour under the mouse (hero.css)
 const LIFE = 1100; // ms a square stays at most
 const REACH = 4.6; // squares around the pointer
 

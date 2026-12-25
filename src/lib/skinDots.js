@@ -1,0 +1,109 @@
+/*
+ * The sweep of skin-coloured dots that carries the opening from one scene to
+ * the next. Dots grow over a shape (the portrait, the shoulder, the hand) until
+ * they cover it, the picture underneath changes, and the dots shrink away.
+ *
+ * The shape is read from the pictures themselves: each is drawn tiny, one pixel
+ * per dot, and its transparency says where dots go. The canvas only runs
+ * during a sweep.
+ */
+const LIGHT = "#cfa088";
+const DARK = "#a86f55";
+const GROW = 0.26; // seconds for one dot to reach full size
+const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+/* The dots a set of pictures covers, each with its place in the sweep (0 to 1). */
+function shape(stage, pictures, cell, order) {
+  const box = stage.getBoundingClientRect();
+  const cols = Math.ceil(box.width / cell);
+  const rows = Math.ceil(box.height / cell);
+  const small = Object.assign(document.createElement("canvas"), { width: cols, height: rows });
+  const ctx = small.getContext("2d", { willReadFrequently: true });
+  const dots = [];
+  pictures.forEach(({ imgs, covers }) => {
+    ctx.clearRect(0, 0, cols, rows);
+    imgs.forEach((img) => {
+      if (!img?.complete || !img.naturalWidth) return;
+      const r = img.getBoundingClientRect();
+      ctx.drawImage(img, (r.left - box.left) / cell, (r.top - box.top) / cell, r.width / cell, r.height / cell);
+    });
+    const px = ctx.getImageData(0, 0, cols, rows).data;
+    for (let i = 0; i < cols * rows; i++)
+      if (px[i * 4 + 3] > 80) {
+        const x = i % cols;
+        const y = Math.floor(i / cols);
+        dots.push({ x, y, covers, at: order(x / cols, y / rows) });
+      }
+  });
+  return dots;
+}
+
+const SWEEPS = {
+  // up from the lower right over the portrait
+  portrait: { order: (x, y) => clamp((1 - y) * 0.8 + (1 - x) * 0.25), spread: 0.55 },
+  // across from the shoulder to the hand
+  story: { order: (x, y) => clamp(x * 0.8 + y * 0.2), spread: 0.8 },
+};
+
+/*
+ * Runs a sweep and calls `swap` at the moment everything marked `covers` is
+ * hidden. Dots over the other pictures just pass by. Returns a function that
+ * stops it.
+ */
+export function sweep(canvas, stage, kind, pictures, swap) {
+  const { order, spread } = SWEEPS[kind];
+  const cell = Math.max(6, Math.min(11, stage.clientWidth / 170));
+  const dots = shape(stage, pictures, cell, order);
+  const covering = dots.filter((d) => d.covers);
+  const ctx = canvas.getContext("2d");
+  if (!covering.length || !ctx) {
+    swap();
+    return () => {};
+  }
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = stage.clientWidth * ratio;
+  canvas.height = stage.clientHeight * ratio;
+  const covered = Math.max(...covering.map((d) => d.at)) * spread + GROW;
+  const first = Math.min(...covering.map((d) => d.at)) * spread;
+  let raf = 0;
+  let start = 0;
+  let swapped = false;
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+  const frame = (now) => {
+    start ||= now;
+    const t = (now - start) / 1000;
+    if (!swapped && t >= covered) {
+      swapped = true;
+      swap();
+    }
+    ctx.setTransform(ratio * cell, 0, 0, ratio * cell, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const pale = new Path2D();
+    const deep = new Path2D();
+    let left = false;
+    for (const d of dots) {
+      const on = d.at * spread;
+      const off = d.covers ? covered + 0.06 + (on - first) * 0.8 : on + GROW + 0.1;
+      const s = clamp((t - on) / GROW) * (1 - clamp((t - off) / GROW));
+      if (t < off + GROW) left = true;
+      if (s < 0.06) continue;
+      const path = s > 0.55 ? pale : deep;
+      if (s > 0.94) path.rect(d.x, d.y, 1.03, 1.03);
+      else {
+        path.moveTo(d.x + 0.5 + s * 0.68, d.y + 0.5);
+        path.arc(d.x + 0.5, d.y + 0.5, s * 0.68, 0, 6.2832);
+      }
+    }
+    ctx.fillStyle = DARK;
+    ctx.fill(deep);
+    ctx.fillStyle = LIGHT;
+    ctx.fill(pale);
+    if (left) raf = requestAnimationFrame(frame);
+    else stop();
+  };
+  raf = requestAnimationFrame(frame);
+  return stop;
+}
