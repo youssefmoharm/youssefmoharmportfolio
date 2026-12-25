@@ -200,7 +200,7 @@ export const HERO_SCREENS = [
  * light that follows the mouse), and, if there is a second pose for the entrance
  * to start from, portrait-front.webp. To switch, change VERSION.
  */
-const VERSIONS = { smile: { front: false }, turtleneck: { front: true } };
+const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
 const VERSION = "smile";
 
 const file = (name) => `/hero/${VERSION}/${name}.webp`;

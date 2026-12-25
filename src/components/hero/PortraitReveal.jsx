@@ -3,9 +3,9 @@ import { useEffect, useRef } from "react";
 /*
  * The portrait's entrance, drawn once on a small WebGL canvas: the photo
  * appears as grey dots, which turn from the front-facing pose to the second one
- * if there are two, and the photo then comes through them in full colour from the lit side. When it ends it
- * calls onDone, the plain <img> takes over and the canvas is gone, so nothing
- * keeps running.
+ * if there are two, and the photo then comes through them in full colour from
+ * the lit side. When it ends it calls onDone, the plain <img> takes over and the
+ * canvas is gone, so nothing keeps running.
  */
 const LENGTH = 2600; // ms
 const WAIT = 1800; // ms to wait for the two pictures before giving up
@@ -23,8 +23,10 @@ void main(){
   // grey dots, sized by how light the photo is; each one switches pose in its own moment
   float turn = smoothstep(.24, .5, t);
   float swap = smoothstep(-.12, .12, turn * 1.3 - .15 - (c.x * .75 + n * .25));
-  vec4 a = texture2D(front, c + vec2(slide * turn, 0.));
-  vec4 b = texture2D(turned, c - vec2(slide * (1. - turn), 0.));
+  // the head turns, the shoulders stay
+  float head = slide * (1. - smoothstep(.38, .52, c.y));
+  vec4 a = texture2D(front, c + vec2(head * turn, 0.));
+  vec4 b = texture2D(turned, c - vec2(head * (1. - turn), 0.));
   vec4 s = mix(a, b, swap);
   float lum = dot(s.rgb, vec3(.3, .55, .15)) * s.a;
   float r = min(.98, sqrt(lum) * 1.12) * smoothstep(0., .2, t - n * .06);
