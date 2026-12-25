@@ -230,7 +230,7 @@ export const CASES = [
     steps: [
       { h: { en: "Scale", ar: "توحيد المقاييس" }, p: { en: "Standardise amount and time alongside the anonymised PCA features.", ar: "توحيد قيم المبلغ والوقت إلى جانب سمات PCA المجهولة." } },
       { h: { en: "Rebalance with SMOTE", ar: "إعادة التوازن بـ SMOTE" }, p: { en: "Synthesise minority-class examples on the training split only, so evaluation stays honest.", ar: "توليد أمثلة للفئة الأقل في جزء التدريب فقط حتى يبقى التقييم نزيهًا." } },
-      { h: { en: "Train four models", ar: "تدريب أربعة نماذج" }, p: { en: "SVM, KNN, Naive Bayes and Random Forest, each with hyperparameter tuning.", ar: "SVM وKNN وNaive Bayes وRandom Forest، مع ضبط المعاملات لكل منها." } },
+      { h: { en: "Train three models", ar: "تدريب ثلاثة نماذج" }, p: { en: "Logistic Regression, KNN and Random Forest, each in the same pipeline and tested on the same rows.", ar: "Logistic Regression وKNN وRandom Forest، كل منها داخل خط المعالجة نفسه ومُختبَر على الصفوف نفسها." } },
       { h: { en: "Judge on the right metrics", ar: "التقييم بالمقاييس الصحيحة" }, p: { en: "Precision, recall, F1 and ROC-AUC rather than accuracy, which is misleading here.", ar: "الدقة النوعية والاسترجاع وF1 وROC-AUC بدلًا من الدقة العامة المضللة هنا." } },
     ],
     metrics: [
