@@ -14,7 +14,7 @@ export default function CentralPortrait({ ref, play, away, lightLeft, lightRight
   const done = useCallback(() => setReady(true), []);
   return (
     <div className="hero-portrait">
-      {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} play={play} onDone={done} />}
+      {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} robot={PORTRAIT.robot} play={play} onDone={done} />}
       <div className="hero-photo" data-ready={ready ? "" : undefined}>
         <img
           ref={ref}

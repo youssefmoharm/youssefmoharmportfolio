@@ -18,6 +18,8 @@
   height: var(--tall);
   overflow: hidden;
   isolation: isolate;
+  /* a finger moving sideways uncovers the robot; up and down still scrolls */
+  touch-action: pan-y pinch-zoom;
 }
 .hero-end {
   height: 10rem;
