@@ -1,6 +1,18 @@
 {
   "buildCommand": "npm install && npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/work/cyrkil-voice",
+      "destination": "/work/volingo",
+      "permanent": true
+    },
+    {
+      "source": "/ar/work/cyrkil-voice",
+      "destination": "/ar/work/volingo",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

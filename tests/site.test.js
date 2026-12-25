@@ -103,3 +103,12 @@ test("every hero card has its picture, both languages and a working target", () 
   }
   for (const k of ["src", "small", "front", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
 });
+
+test("an address that moved leads to a page that exists", () => {
+  const { redirects } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const paths = ["en", "ar"].flatMap((lang) => pages(lang).map((p) => localize(p.path, lang)));
+  for (const { source, destination } of redirects) {
+    assert.ok(paths.includes(destination), destination);
+    assert.ok(!paths.includes(source), `${source} would hide a real page`);
+  }
+});
