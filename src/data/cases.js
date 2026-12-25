@@ -256,8 +256,8 @@ export const CASES = [
     role: { en: "Knowledge engineering", ar: "هندسة المعرفة" },
     title: { en: "Medical triage expert system", ar: "نظام خبير للفرز الطبي" },
     summary: {
-      en: "A classical AI system that reasons over symptoms with production rules, combines uncertain evidence MYCIN-style and can explain every conclusion it reaches.",
-      ar: "نظام ذكاء اصطناعي تقليدي يستدل على الأعراض بقواعد إنتاج، ويجمع الأدلة غير المؤكدة على طريقة MYCIN، ويستطيع تفسير كل نتيجة يصل إليها.",
+      en: "A classical AI system that reasons over symptoms with production rules, ranks the results by urgency and can explain every conclusion it reaches.",
+      ar: "نظام ذكاء اصطناعي تقليدي يستدل على الأعراض بقواعد إنتاج، ويرتّب النتائج حسب درجة الإلحاح، ويستطيع تفسير كل نتيجة يصل إليها.",
     },
     problem: {
       en: [
@@ -266,13 +266,13 @@ export const CASES = [
       ar: ["في دعم القرار السريري، الإجابة دون سبب غير مفيدة. كان على النظام أن يصل إلى قرار فرز ويُظهر أيضًا القواعد التي طُبّقت وسبب تطبيقها."],
     },
     steps: [
-      { h: { en: "Knowledge base", ar: "قاعدة المعرفة" }, p: { en: "Production rules with certainty factors, kept separate from the engine.", ar: "قواعد إنتاج مع معاملات يقين، منفصلة عن المحرك." } },
+      { h: { en: "Knowledge base", ar: "قاعدة المعرفة" }, p: { en: "Production rules, each with a fixed confidence value, kept separate from the engine.", ar: "قواعد إنتاج لكل منها قيمة ثقة ثابتة، منفصلة عن المحرك." } },
       { h: { en: "Working memory", ar: "الذاكرة العاملة" }, p: { en: "A validated fact store for the patient’s answers and derived facts.", ar: "مخزن حقائق موثّق لإجابات المريض والحقائق المستنتجة." } },
-      { h: { en: "Forward chaining", ar: "التسلسل الأمامي" }, p: { en: "The engine fires rules until no new facts appear, resolving conflicts with LEX, MEA and complexity strategies.", ar: "يطبّق المحرك القواعد حتى لا تظهر حقائق جديدة، ويحل التعارضات باستراتيجيات LEX وMEA والتعقيد." } },
+      { h: { en: "Forward chaining", ar: "التسلسل الأمامي" }, p: { en: "The engine fires rules until no new facts appear. When several diagnoses match, the most urgent wins and confidence breaks ties.", ar: "يطبّق المحرك القواعد حتى لا تظهر حقائق جديدة، وعند تطابق أكثر من تشخيص يُقدَّم الأكثر إلحاحًا، ثم الأعلى ثقة عند التساوي." } },
       { h: { en: "Explanations", ar: "التفسيرات" }, p: { en: "WHY and HOW explanations trace each conclusion back to the rules and facts behind it, served through a Flask API and web UI.", ar: "تفسيرات «لماذا» و«كيف» تتبّع كل نتيجة إلى القواعد والحقائق التي أدت إليها، عبر واجهة Flask وواجهة ويب." } },
     ],
     metrics: [
-      { v: "3", l: { en: "conflict-resolution strategies", ar: "استراتيجيات لحل التعارض" } },
+      { v: "55", l: { en: "rules: 33 diagnostic, 22 for derived facts", ar: "قاعدة: 33 للتشخيص و22 لاستنتاج الحقائق" } },
       { v: "2", l: { en: "explanation modes: WHY and HOW", ar: "نمطا تفسير: لماذا وكيف" } },
     ],
     lessons: {
