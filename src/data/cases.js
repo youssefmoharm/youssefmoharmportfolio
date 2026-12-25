@@ -214,8 +214,8 @@ export const CASES = [
     role: { en: "Machine learning", ar: "تعلّم الآلة" },
     title: { en: "Credit card fraud detection", ar: "كشف احتيال بطاقات الائتمان" },
     summary: {
-      en: "A supervised-learning pipeline that compares classifiers fairly on a heavily imbalanced problem. Results are on synthetic transactions shaped like the public European cardholder dataset, not on real card data.",
-      ar: "خط تعلّم خاضع للإشراف يقارن المصنّفات بإنصاف في مشكلة شديدة عدم التوازن. النتائج على معاملات اصطناعية بنفس شكل البيانات الأوروبية العامة، لا على بيانات بطاقات حقيقية.",
+      en: "A supervised-learning pipeline that compares classifiers fairly on a heavily imbalanced problem. Results are on 100,000 synthetic transactions shaped like the public European cardholder dataset, not on real card data.",
+      ar: "خط تعلّم خاضع للإشراف يقارن المصنّفات بإنصاف في مشكلة شديدة عدم التوازن. النتائج على 100,000 معاملة اصطناعية بنفس شكل البيانات الأوروبية العامة، لا على بيانات بطاقات حقيقية.",
     },
     problem: {
       en: [
