@@ -58,8 +58,8 @@ export const CASES = [
     role: { en: "Backend & LLM engineering", ar: "هندسة الخلفية والنماذج اللغوية" },
     title: { en: "Multi-tenant text-to-SQL platform", ar: "منصة متعددة المستأجرين لتحويل الأسئلة إلى SQL" },
     summary: {
-      en: "A FastAPI backend that connects to each tenant’s own PostgreSQL database at runtime, lets people ask it questions in plain language, and refuses to run anything it cannot prove is a safe, permitted read. The public demo runs without a language model, on the built-in rule-based generator.",
-      ar: "خلفية مبنية بـ FastAPI تتصل بقاعدة بيانات PostgreSQL الخاصة بكل مستأجر وقت التشغيل، وتتيح طرح الأسئلة بلغة طبيعية، وترفض تنفيذ أي شيء لا تستطيع إثبات أنه قراءة آمنة ومسموح بها. يعمل العرض العام بدون نموذج لغوي، بالمولّد المدمج القائم على القواعد.",
+      en: "A FastAPI backend that connects to each tenant’s own PostgreSQL database at runtime, lets people ask it questions in plain language, and refuses to run anything it cannot prove is a safe, permitted read. The public demo runs on an open language model, with a built-in rule-based generator as the last resort.",
+      ar: "خلفية مبنية بـ FastAPI تتصل بقاعدة بيانات PostgreSQL الخاصة بكل مستأجر وقت التشغيل، وتتيح طرح الأسئلة بلغة طبيعية، وترفض تنفيذ أي شيء لا تستطيع إثبات أنه قراءة آمنة ومسموح بها. يعمل العرض العام بنموذج لغوي مفتوح، مع المولّد المدمج القائم على القواعد كحل أخير.",
     },
     problem: {
       en: [
@@ -109,21 +109,21 @@ export const CASES = [
       },
     ],
     metrics: [
+      { v: "87%", l: { en: "accuracy on the project’s own 100 questions over two sample databases, checked by comparing query results", ar: "دقة على 100 سؤال خاصة بالمشروع عبر قاعدتي بيانات نموذجيتين، بمقارنة نتائج الاستعلامات" } },
       { v: "1", l: { en: "statement per query, SELECT only", ar: "أمر واحد لكل استعلام، SELECT فقط" } },
-      { v: "5", l: { en: "document formats ingested", ar: "صيغ مستندات مدعومة" } },
       { v: "4", l: { en: "answer routes: database, document, hybrid, clarify", ar: "مسارات إجابة: بيانات، مستندات، مختلطة، توضيح" } },
       { v: "0", l: { en: "paid API keys needed to run the full demo locally", ar: "مفاتيح API مدفوعة مطلوبة لتشغيل العرض الكامل محليًا" } },
     ],
     lessons: {
       en: [
         "Treat model output as untrusted input. Validating an AST is far more reliable than prompting the model to behave.",
-        "Safety is tested, accuracy is not yet: 42 tests cover isolation and validation, but there is no measured rate of correct SQL. That is the next piece of work.",
+        "Measure accuracy, not only safety. The first run got 82 of 100 questions right; replaying the same model-written SQL after three platform fixes got 87. It is the project’s own test, not a public benchmark, and it leaves out documents, follow-ups and relative dates.",
         "Keep permissions in the backend, not in the prompt. A row filter the model never sees cannot be talked around.",
         "Deterministic fallbacks for the LLM and the embeddings made the whole system testable offline, end to end.",
       ],
       ar: [
         "عامل مخرجات النموذج كمدخلات غير موثوقة. التحقق من الشجرة البنائية أكثر اعتمادية بكثير من مطالبة النموذج بحسن التصرف.",
-        "الأمان مُختبَر أما الدقة فليست بعد: 42 اختبارًا تغطي العزل والتحقق، لكن لا توجد نسبة مقيسة لصحة SQL. هذه هي الخطوة التالية.",
+        "قِس الدقة لا الأمان فقط. أجابت المحاولة الأولى عن 82 سؤالًا من 100 بشكل صحيح، وبعد ثلاثة إصلاحات في المنصة أعطى تشغيل استعلامات النموذج نفسها 87. هذا اختبار خاص بالمشروع لا معيار عام، ولا يشمل المستندات وأسئلة المتابعة والتواريخ النسبية.",
         "اجعل الصلاحيات في الخلفية لا في التعليمات. مرشح الصفوف الذي لا يراه النموذج لا يمكن إقناعه بتجاوزه.",
         "البدائل الحتمية للنموذج اللغوي وللمتجهات جعلت النظام كله قابلًا للاختبار دون إنترنت من البداية إلى النهاية.",
       ],

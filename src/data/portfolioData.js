@@ -176,12 +176,12 @@ export const PROJECTS = [
   },
   {
     id: "text-to-sql-platform",
-    result: "Tenant isolation and SQL safety covered by 42 tests",
+    result: "87% accuracy on the project’s own 100-question test",
     shot: "/project-shots/text-to-sql-platform.webp",
     discipline: "LLM Systems · Backend",
     title: "Multi-Tenant Text-to-SQL Platform",
     description:
-      "A multi-tenant platform that connects PostgreSQL databases and uploaded documents to natural-language chat. It generates validated, read-only SQL and returns grounded database, document, and hybrid answers with citations. The public demo runs the rule-based SQL generator; the platform also accepts a language model.",
+      "A multi-tenant platform that connects PostgreSQL databases and uploaded documents to natural-language chat. It generates validated, read-only SQL and returns grounded database, document, and hybrid answers with citations. The public demo runs on an open language model, with a rule-based generator as the last resort.",
     highlights: [
       "Enforces tenant-scoped authentication, encrypted database credentials, and table, column, and row permissions",
       "Validates read-only SQL with SQLGlot and applies row filters, statement timeouts, and result limits",
