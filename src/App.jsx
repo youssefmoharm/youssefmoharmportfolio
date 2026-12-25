@@ -91,10 +91,12 @@ export default function App() {
 
   // Header and in-page links call go(id): scroll on the homepage, or open the homepage first.
   const go = useCallback(
-    (id) => {
+    (id, smooth = true) => {
       if (id === "notes") return navigate("/notes");
+      // the contact section closes every page, so it never needs the homepage
+      if ((id === "contact" || id === "write") && matchRoute(currentPath()).name !== "home") return scrollToEl(id, smooth);
       if (matchRoute(currentPath()).name === "home") {
-        scrollToEl(id);
+        scrollToEl(id, smooth);
         window.history.replaceState(null, "", localize(id === "home" ? "/" : `/#${id}`, currentLang()));
       } else {
         pending.current = id;
