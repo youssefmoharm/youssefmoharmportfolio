@@ -205,7 +205,7 @@ function Carousel() {
 }
 
 const FEATURED = [
-  { id: "cyrkil-voice", key: "voice", field: "wave", url: "CYRKIL Live Voice" },
+  { id: "volingo", key: "voice", field: "wave", url: "VoLingo Live Voice" },
   { id: "text-to-sql-platform", key: "sql", field: "net", url: "iti-text-to-sql-platform.vercel.app" },
   { id: "misinformation", key: "news", field: "sphere", url: "second-read-youssef-moharm.vercel.app" },
 ];

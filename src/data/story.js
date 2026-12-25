@@ -13,13 +13,13 @@ export const STORY_PHOTOS = {
 
 export const STORY = [
   {
-    id: "cyrkil",
-    to: "/work/cyrkil-voice",
-    screen: "/hero/story/screen-cyrkil.webp",
+    id: "volingo",
+    to: "/work/volingo",
+    screen: "/hero/story/screen-volingo.webp",
     title: { en: "Speak your own language.", ar: "تحدّث بلغتك." },
     text: {
-      en: "CYRKIL is a video call where each person hears the other in their own language, built for Egyptian Arabic first.",
-      ar: "CYRKIL مكالمة فيديو يسمع فيها كل شخص الآخر بلغته، مبنية للعامية المصرية أولًا.",
+      en: "VoLingo is a video call where each person hears the other in their own language, built for Egyptian Arabic first.",
+      ar: "VoLingo مكالمة فيديو يسمع فيها كل شخص الآخر بلغته، مبنية للعامية المصرية أولًا.",
     },
     cards: [
       [{ en: "Example: they say", ar: "مثال: يقول" }, "Can we meet at five?", "ممكن نتقابل الساعة خمسة؟"],

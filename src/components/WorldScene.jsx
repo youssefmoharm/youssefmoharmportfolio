@@ -109,7 +109,7 @@ export default function WorldScene({ selected, onSelect, names, theme, still, on
     marker.rotation.x = -Math.PI / 2;
     root.add(marker);
 
-    // radio waves leaving the CYRKIL tower
+    // radio waves leaving the VoLingo tower
     const waves = still
       ? []
       : [0, 1, 2].map((i) => {

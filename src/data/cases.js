@@ -5,10 +5,10 @@
 
 export const CASES = [
   {
-    id: "cyrkil-voice",
-    cover: "/project-shots/cyrkil-voice.webp",
-    github: "https://github.com/youssefmoharm/cyrkil-live-voice-translation",
-    role: { en: "Prototype for CYRKIL · speech and LLM engineering", ar: "نموذج أولي لشركة CYRKIL · هندسة الصوت والنماذج اللغوية" },
+    id: "volingo",
+    cover: "/project-shots/volingo.webp",
+    github: "https://github.com/youssefmoharm/Volingo-live-voice-translation",
+    role: { en: "Practical assignment · speech and LLM engineering", ar: "مهمة عملية · هندسة الصوت والنماذج اللغوية" },
     title: { en: "Live voice translation for Arabic calls", ar: "ترجمة صوتية فورية للمكالمات العربية" },
     summary: {
       en: "A two-phone video call where each person speaks their own language and hears the other in a natural voice about a second and a half later. Spoken Egyptian Arabic was the starting point, not an afterthought.",

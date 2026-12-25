@@ -78,7 +78,7 @@ function windows(k, t, w, d, y0, rows, cols, r) {
 /* One recognisable building per project. The front faces +z. */
 const BUILDINGS = {
   // radio tower: live voice
-  "cyrkil-voice"(k, t, r) {
+  volingo(k, t, r) {
     k.cyl(0.95, 1.05, 0.18, 0, 0, 0, t.dim, 8);
     k.box(1.1, 0.62, 1.1, 0, 0.18, 0, "#8b7e67");
     windows(k, t, 1.1, 1.1, 0.34, 2, 4, r);

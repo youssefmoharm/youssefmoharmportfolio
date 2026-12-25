@@ -19,10 +19,10 @@ export const SKILLS = [
   {
     category: "LLM & Speech",
     items: [
-      { name: "LLM translation pipelines", project: "cyrkil-voice" },
+      { name: "LLM translation pipelines", project: "volingo" },
       { name: "Text-to-SQL", project: "text-to-sql-platform" },
       { name: "Retrieval with pgvector", project: "text-to-sql-platform" },
-      { name: "Azure Speech", project: "cyrkil-voice" },
+      { name: "Azure Speech", project: "volingo" },
       { name: "Output guardrails", project: "text-to-sql-platform" },
     ],
   },
@@ -40,7 +40,7 @@ export const SKILLS = [
     category: "Languages & Data",
     items: [
       { name: "Python", project: "text-to-sql-platform" },
-      { name: "TypeScript", project: "cyrkil-voice" },
+      { name: "TypeScript", project: "volingo" },
       { name: "SQL", project: "text-to-sql-platform" },
       { name: "Pandas & NumPy", project: "misinformation" },
       { name: "OpenCV", project: "image-enhancer" },
@@ -55,15 +55,15 @@ export const SKILLS = [
       { name: "PostgreSQL", project: "text-to-sql-platform" },
       { name: "Docker", project: "text-to-sql-platform" },
       { name: "Flask", project: "medical-diagnosis" },
-      { name: "Fastify", project: "cyrkil-voice" },
+      { name: "Fastify", project: "volingo" },
       { name: "Supabase", project: "nerve" },
     ],
   },
   {
     category: "Tools & Frontend",
     items: [
-      { name: "React", project: "cyrkil-voice" },
-      { name: "WebRTC", project: "cyrkil-voice" },
+      { name: "React", project: "volingo" },
+      { name: "WebRTC", project: "volingo" },
       { name: "Tailwind CSS", project: "nerve" },
       { name: "Git & GitHub" },
     ],
@@ -133,12 +133,12 @@ export const PROJECTS = [
     accent: "primary",
   },
   {
-    id: "cyrkil-voice",
-    credit: "Working prototype, built as a practical assignment for CYRKIL",
+    id: "volingo",
+    credit: "Working prototype, built as a practical assignment",
     result: "Median 1.2–1.5 s translation delay on a real call",
-    shot: "/project-shots/cyrkil-voice.webp",
+    shot: "/project-shots/volingo.webp",
     discipline: "Speech AI · Real-time",
-    title: "CYRKIL Live Voice Translation",
+    title: "VoLingo Live Voice Translation",
     description:
       "Real-time translated video calls between two phones. Each person speaks Arabic (Egyptian, Gulf, Levantine or Moroccan), English or French, and the other hears them translated in a natural voice about 1.5 seconds later, with live captions on both sides.",
     highlights: [
@@ -149,8 +149,8 @@ export const PROJECTS = [
     tech: ["TypeScript", "React", "WebRTC", "Fastify", "Azure Speech", "Groq", "Gemini"],
     impact:
       "Median latency of 1.47 s for Egyptian Arabic to English and 1.18 s for English to Egyptian Arabic, measured on a real two-phone call.",
-    github: "https://github.com/youssefmoharm/cyrkil-live-voice-translation",
-    demo: "https://cyrkil-live-voice-translation-production-0bc335ed.up.railway.app/",
+    github: "https://github.com/youssefmoharm/Volingo-live-voice-translation",
+    demo: "https://volingo-live-voice-translation-production-0bc335ed.up.railway.app/",
     accent: "primary",
   },
   {

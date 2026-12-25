@@ -5,10 +5,10 @@
  *   to   a page on this site, or `href` for a live site or repository
  */
 export const HERO_PROJECTS = {
-  cyrkil: {
-    name: { en: "CYRKIL", ar: "CYRKIL" },
+  volingo: {
+    name: { en: "VoLingo", ar: "VoLingo" },
     kind: { en: "Live voice translation", ar: "ترجمة صوتية فورية" },
-    to: "/work/cyrkil-voice",
+    to: "/work/volingo",
   },
   sql: {
     name: { en: "Text-to-SQL", ar: "تحويل الأسئلة إلى SQL" },
@@ -48,10 +48,10 @@ export const HERO_PROJECTS = {
  */
 export const HERO_RING = [
   [
-    ["cyrkil", "cyrkil-home"],
+    ["volingo", "volingo-home"],
     ["examly", "examly-home"],
     ["fraud", "fraud-threshold"],
-    ["cyrkil", "cyrkil-video"],
+    ["volingo", "volingo-video"],
     ["nerve", "nerve-collections"],
     ["second-read", "second-read-home"],
     ["sql", "sql-customers"],
@@ -61,7 +61,7 @@ export const HERO_RING = [
     ["nerve", "nerve-archive"],
     ["sql", "sql-overdue"],
     ["fraud", "fraud-features"],
-    ["cyrkil", "cyrkil-call"],
+    ["volingo", "volingo-call"],
     ["examly", "examly-features"],
     ["second-read", "second-read-verdict"],
   ],
