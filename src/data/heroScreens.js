@@ -72,8 +72,8 @@ export const HERO_RING = [
  * portrait-sm.webp (760 px wide), light-left.webp and light-right.webp (the edge
  * light that follows the mouse), and, if there is a second pose for the entrance
  * to start from, portrait-front.webp. To switch, change VERSION. robot.webp is
- * what the mouse uncovers: a drawn robot in the same place and pose, on the same
- * canvas size (1432 x 1790).
+ * what the entrance opens on and the mouse uncovers: a drawn android in the same
+ * place and pose, on the same canvas size (1432 x 1790). Its face is nobody's.
  */
 const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
 const VERSION = "smile";
@@ -93,5 +93,5 @@ export const PORTRAIT = {
 /* What the loader waits for: the portrait and the cards nearest the front. */
 export const HERO_CRITICAL = [
   PORTRAIT,
-  ...new Set([PORTRAIT.small, PORTRAIT.front, ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`)]),
+  ...new Set([PORTRAIT.small, PORTRAIT.front, PORTRAIT.robot, ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`)]),
 ].map((x) => (x.src ? x : { src: x }));
