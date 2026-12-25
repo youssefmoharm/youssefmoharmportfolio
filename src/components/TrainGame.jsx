@@ -97,9 +97,9 @@ export default function TrainGame() {
     const X = (w) => ((w + 5) / 10) * W;
     const Y = (l) => H - 18 - (l / 3.6) * (H - 40);
     const grd = g.createLinearGradient(0, 0, W, 0);
-    grd.addColorStop(0, "#8b5cf6");
-    grd.addColorStop(0.5, "#3b82f6");
-    grd.addColorStop(1, "#22d3ee");
+    grd.addColorStop(0, "#8f5c44");
+    grd.addColorStop(0.5, "#c98a66");
+    grd.addColorStop(1, "#f0c3a3");
     g.lineWidth = 2.5;
     g.strokeStyle = grd;
     g.beginPath();
@@ -121,15 +121,15 @@ export default function TrainGame() {
     g.setLineDash([]);
     s.trail.forEach((w, i) => {
       if (Math.abs(w) > 5) return;
-      g.fillStyle = `rgba(34,211,238,${0.15 + (0.6 * i) / s.trail.length})`;
+      g.fillStyle = `rgba(240,195,163,${0.15 + (0.6 * i) / s.trail.length})`;
       g.beginPath();
       g.arc(X(w), Y(loss(w)), 3, 0, Math.PI * 2);
       g.fill();
     });
     if (Math.abs(s.w) <= 5) {
-      g.shadowColor = "#22d3ee";
+      g.shadowColor = "#f0c3a3";
       g.shadowBlur = 20;
-      g.fillStyle = s.status === "win" ? "#34d399" : "#ffffff";
+      g.fillStyle = s.status === "win" ? "#9cc7a0" : "#ffffff";
       g.beginPath();
       g.arc(X(s.w), Y(loss(s.w)), 8, 0, Math.PI * 2);
       g.fill();
@@ -162,11 +162,11 @@ export default function TrainGame() {
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.95, y: 20, opacity: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-[860px] rounded-3xl border border-white/10 bg-[#05070f] p-6 text-white shadow-[0_40px_120px_-20px_rgba(139,92,246,0.45)] md:p-8"
+            className="w-full max-w-[860px] rounded-3xl border border-white/10 bg-[#111010] p-6 text-white shadow-[0_40px_120px_-20px_rgb(var(--accent-deep)/0.45)] md:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-cyan rtl:tracking-normal">{t("game.kicker")}</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-accent rtl:tracking-normal">{t("game.kicker")}</p>
                 <h2 className="mt-2 font-display text-2xl font-semibold md:text-3xl">{t("game.title")}</h2>
               </div>
               <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-white/15 px-3 py-1 font-mono text-xs text-white/60 hover:text-white">
@@ -176,16 +176,16 @@ export default function TrainGame() {
             <canvas ref={canvas} className="mt-6 h-[260px] w-full rounded-2xl bg-white/[0.03] md:h-[320px]" dir="ltr" />
             <div className="mt-5 grid grid-cols-2 gap-3 font-mono text-[13px] md:grid-cols-4" dir="ltr">
               <p className="rounded-xl bg-white/5 px-4 py-3">
-                loss <span className="float-right text-cyan">{Number.isFinite(s.w) && Math.abs(s.w) < 7 ? loss(s.w).toFixed(4) : "NaN"}</span>
+                loss <span className="float-right text-accent">{Number.isFinite(s.w) && Math.abs(s.w) < 7 ? loss(s.w).toFixed(4) : "NaN"}</span>
               </p>
               <p className="rounded-xl bg-white/5 px-4 py-3">
-                step <span className="float-right text-cyan">{s.steps}/{MAX_STEPS}</span>
+                step <span className="float-right text-accent">{s.steps}/{MAX_STEPS}</span>
               </p>
               <p className="rounded-xl bg-white/5 px-4 py-3">
-                lr <span className="float-right text-cyan">{LRS[lr]}</span>
+                lr <span className="float-right text-accent">{LRS[lr]}</span>
               </p>
               <p className="rounded-xl bg-white/5 px-4 py-3">
-                momentum <span className="float-right text-cyan">{mom ? "0.85" : "off"}</span>
+                momentum <span className="float-right text-accent">{mom ? "0.85" : "off"}</span>
               </p>
             </div>
             <p className={`mt-5 min-h-[3em] font-display text-[15px] ${s.status === "win" ? "text-ok" : s.status === "play" ? "text-white/70" : "text-bad"}`}>{msg}</p>

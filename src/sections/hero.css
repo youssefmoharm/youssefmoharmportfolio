@@ -248,7 +248,7 @@
   background: #242426;
 }
 .hero-link:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #f7f3ee;
   outline-offset: 6px;
 }
 .hero[data-away] * {
@@ -402,7 +402,7 @@
   background: rgba(255, 255, 255, 0.5);
 }
 .hero-ticks [aria-current]::before {
-  background: #fff;
+  background: #f7f3ee;
 }
 
 /* the phone scene is laid out left to right in both languages */
@@ -503,7 +503,7 @@
   background: rgba(0, 0, 0, 0.4);
 }
 .story-open:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid #f7f3ee;
   outline-offset: 2px;
 }
 .story-card {
@@ -593,12 +593,12 @@
     color 0.3s;
 }
 .story-steps button:hover {
-  color: #fff;
+  color: #f7f3ee;
 }
 .story-steps [aria-current] {
   background: rgba(60, 58, 58, 0.7);
   padding: 1.1rem 1.4rem;
-  color: #fff;
+  color: #f7f3ee;
 }
 .story-steps i {
   position: absolute;

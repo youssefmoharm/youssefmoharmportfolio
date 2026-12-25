@@ -10,7 +10,7 @@ export default function PageCurtain({ path }) {
     <AnimatePresence mode="wait">
       <motion.div key={path} aria-hidden className="pointer-events-none fixed inset-0 z-[90]">
         <motion.div
-          className="absolute inset-0 origin-top bg-gradient-to-b from-azure via-cyan to-violet"
+          className="absolute inset-0 origin-top bg-gradient-to-b from-accent-deep via-accent to-accent-soft"
           initial={{ scaleY: 1 }}
           animate={{ scaleY: 0 }}
           transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1], delay: 0.22 }}

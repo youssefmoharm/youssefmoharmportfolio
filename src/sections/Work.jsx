@@ -13,7 +13,7 @@ const loc = (p, lang) => (lang === "ar" && PROJECTS_AR[p.id] ? { ...p, ...PROJEC
 
 function Frame({ src, alt, url, className = "" }) {
   return (
-    <div className={`glass overflow-hidden rounded-2xl shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8),0_0_80px_-30px_rgba(34,199,232,0.35)] ${className}`}>
+    <div className={`glass overflow-hidden rounded-2xl shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8),0_0_80px_-30px_rgb(var(--accent)/0.35)] ${className}`}>
       <div className="flex items-center gap-3 border-b border-ink/10 px-4 py-2.5">
         <div className="flex gap-1.5" aria-hidden>
           <span className="h-2 w-2 rounded-full bg-ink/20" />
@@ -22,7 +22,7 @@ function Frame({ src, alt, url, className = "" }) {
         </div>
         <span className="truncate rounded-full bg-ink/5 px-3 py-0.5 font-mono text-[10.5px] text-ink/45">{url}</span>
       </div>
-      <img src={src} alt={alt} loading="lazy" className="block aspect-[16/10] w-full object-cover" />
+      <img src={src} alt={alt} loading="lazy" className="toned block aspect-[16/10] w-full object-cover" />
     </div>
   );
 }
@@ -128,7 +128,7 @@ function Carousel() {
             type="button"
             onClick={() => nudge(1)}
             aria-label={t("work.next")}
-            className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-r from-azure to-cyan text-white shadow-[0_8px_30px_-8px_rgba(34,199,232,0.8)] transition hover:brightness-110"
+            className="grid h-12 w-12 place-items-center rounded-full bg-gradient-to-r from-accent-deep to-accent text-on-accent shadow-[0_8px_30px_-8px_rgb(var(--accent)/0.8)] transition hover:brightness-110"
           >
             <span className="mirror inline-block">→</span>
           </button>
@@ -147,8 +147,8 @@ function Carousel() {
           const mainProps = hasCase ? { to: `/work/${id}` } : { href: p.github, target: "_blank", rel: "noopener noreferrer" };
           return (
             <Fade as="li" key={id} delay={i * 0.06} className="w-[82vw] max-w-[400px] shrink-0 snap-start">
-              <div className="glass group relative flex h-full flex-col overflow-hidden rounded-3xl transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-cyan/40">
-                <div className="overflow-hidden">
+              <div className="glass group relative flex h-full flex-col overflow-hidden rounded-3xl transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-accent/40">
+                <div className="toned overflow-hidden">
                   <img
                     src={p.shot || `/project-covers/${id}.svg`}
                     alt={p.demo ? t("work.screenshot", { name: p.title }) : t("work.preview", { name: p.title })}
@@ -160,8 +160,8 @@ function Carousel() {
                   <p className="eyebrow !text-[10px]">{p.discipline}</p>
                   <h3 className="mt-3 font-display text-xl font-semibold leading-snug text-ink">{p.title}</h3>
                   {p.result && (
-                    <p className="mt-3 flex items-start gap-2 font-display text-[14px] font-medium leading-snug text-cyan">
-                      <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-cyan" />
+                    <p className="mt-3 flex items-start gap-2 font-display text-[14px] font-medium leading-snug text-accent">
+                      <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                       {p.result}
                     </p>
                   )}
@@ -178,7 +178,7 @@ function Carousel() {
                     {(hasCase || p.github) && (
                       <Main
                         {...mainProps}
-                        className="inline-flex items-center gap-2 text-ink/80 after:absolute after:inset-0 after:content-[''] group-hover:text-cyan"
+                        className="inline-flex items-center gap-2 text-ink/80 after:absolute after:inset-0 after:content-[''] group-hover:text-accent"
                       >
                         {hasCase ? t("work.case") : t("work.github")} <Arrow className="h-3 w-3" />
                       </Main>
@@ -188,7 +188,7 @@ function Carousel() {
                         href={p.demo}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="relative z-10 inline-flex items-center gap-2 rounded-full border border-cyan/40 px-3 py-1 text-[13px] text-cyan transition hover:bg-cyan/10"
+                        className="relative z-10 inline-flex items-center gap-2 rounded-full border border-accent/40 px-3 py-1 text-[13px] text-accent transition hover:bg-accent/10"
                       >
                         {t("work.demo")} <Arrow className="h-3 w-3" />
                       </a>

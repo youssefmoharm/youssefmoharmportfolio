@@ -65,8 +65,8 @@ export default function Cursor() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[100] hidden [@media(pointer:fine)]:block">
-      <div ref={ring} className="cursor-ring absolute -left-[14px] -top-[14px] h-7 w-7 rounded-full border-[1.5px] border-cyan/90 transition-[width,height,left,top,background-color,border-color] duration-300 ease-out" />
-      <div ref={dot} className="absolute -left-[2px] -top-[2px] h-1 w-1 rounded-full bg-cyan" />
+      <div ref={ring} className="cursor-ring absolute -left-[14px] -top-[14px] h-7 w-7 rounded-full border-[1.5px] border-accent/90 transition-[width,height,left,top,background-color,border-color] duration-300 ease-out" />
+      <div ref={dot} className="absolute -left-[2px] -top-[2px] h-1 w-1 rounded-full bg-accent" />
     </div>
   );
 }

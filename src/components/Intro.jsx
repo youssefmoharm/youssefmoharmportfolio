@@ -85,7 +85,7 @@ export default function Intro() {
           <motion.div
             className="pointer-events-none absolute left-1/2 top-1/2 -ml-[35vmin] -mt-[35vmin] h-[70vmin] w-[70vmin] rounded-full"
             style={{
-              background: "radial-gradient(circle, rgba(99,102,241,0.38) 0%, rgba(34,199,232,0.14) 38%, transparent 68%)",
+              background: "radial-gradient(circle, rgb(var(--accent-deep)/0.38) 0%, rgb(var(--accent)/0.14) 38%, transparent 68%)",
             }}
             animate={{ opacity: lit ? 1 : 0.15 + p * 0.45, scale: lit ? 1.25 : 0.7 + p * 0.3 }}
             transition={{ duration: lit ? 0.6 : 0.2, ease: "easeOut" }}
@@ -102,9 +102,9 @@ export default function Intro() {
             >
               <defs>
                 <linearGradient id="ym-intro-g" x1="3" y1="4" x2="59" y2="40" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#8b5cf6" />
-                  <stop offset="0.55" stopColor="#4a8cff" />
-                  <stop offset="1" stopColor="#22c7e8" />
+                  <stop stopColor="rgb(var(--accent-soft))" />
+                  <stop offset="0.55" stopColor="rgb(var(--accent))" />
+                  <stop offset="1" stopColor="rgb(var(--accent-deep))" />
                 </linearGradient>
                 <linearGradient id="ym-intro-shine" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -190,7 +190,7 @@ export default function Intro() {
 
             <div className="mt-10 flex w-[clamp(9rem,26vmin,15rem)] items-center gap-4">
               <div className="h-px flex-1 overflow-hidden bg-ink/10">
-                <div className="h-px bg-gradient-to-r from-violet via-azure to-cyan transition-[width] duration-200" style={{ width: `${n}%` }} />
+                <div className="h-px bg-gradient-to-r from-accent-soft via-accent-deep to-accent transition-[width] duration-200" style={{ width: `${n}%` }} />
               </div>
               <span className="font-mono text-[13px] tabular-nums text-ink/60">{String(n).padStart(3, "0")}</span>
             </div>

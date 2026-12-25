@@ -15,7 +15,7 @@ export default function Now() {
         <ol className="mt-14 space-y-4">
           {NOW.items.map((x, i) => (
             <Fade as="li" key={i} delay={i * 0.06} className="glass flex gap-6 rounded-2xl p-6 md:p-8">
-              <span className="font-mono text-[13px] text-cyan">0{i + 1}</span>
+              <span className="font-mono text-[13px] text-accent">0{i + 1}</span>
               <p className="font-display text-[clamp(1.05rem,1.5vw,1.3rem)] leading-[1.6] text-ink/90">{pick(x, lang)}</p>
             </Fade>
           ))}

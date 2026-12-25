@@ -24,8 +24,8 @@ export default function QuickContact({ className = "", compact = false }) {
   const { t } = usePrefs();
   const size = compact ? "px-3.5 py-1.5 text-[13px]" : "px-4 py-2 text-[14px]";
   const pill = (cv) =>
-    `inline-flex items-center gap-2 rounded-full border font-display transition hover:border-cyan/60 hover:text-ink ${size} ${
-      cv ? "border-cyan/50 bg-cyan/5 text-cyan" : "border-ink/15 text-ink/80"
+    `inline-flex items-center gap-2 rounded-full border font-display transition hover:border-accent/60 hover:text-ink ${size} ${
+      cv ? "border-accent/50 bg-accent/5 text-accent" : "border-ink/15 text-ink/80"
     }`;
   const items = [
     { k: "cv", label: t("downloadCv"), href: CV, extra: { download: "Youssef-Moharm-CV.pdf" } },

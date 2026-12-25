@@ -38,7 +38,7 @@ export default function Certificates() {
                 }}
                 aria-pressed={cat === c}
                 className={`rounded-full border px-4 py-2 font-display text-[13px] transition-all duration-300 ${
-                  cat === c ? "border-transparent bg-gradient-to-r from-azure to-cyan text-white" : "border-ink/20 text-ink/70 hover:border-ink/50 hover:text-ink"
+                  cat === c ? "border-transparent bg-gradient-to-r from-accent-deep to-accent text-on-accent" : "border-ink/20 text-ink/70 hover:border-ink/50 hover:text-ink"
                 }`}
               >
                 {catName(c)}
@@ -61,12 +61,12 @@ export default function Certificates() {
               >
                 <a href={encodeURI(c.file)} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-6 py-5">
                   <span>
-                    <span className="block font-display text-[16px] text-ink transition-colors group-hover:text-cyan">{c.title}</span>
+                    <span className="block font-display text-[16px] text-ink transition-colors group-hover:text-accent">{c.title}</span>
                     <span className="mt-1 block text-[13px] text-ink/50">
                       {c.issuer} · {c.date}
                     </span>
                   </span>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 text-ink/60 transition-all duration-300 group-hover:border-cyan group-hover:bg-cyan/10 group-hover:text-cyan">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/15 text-ink/60 transition-all duration-300 group-hover:border-accent group-hover:bg-accent/10 group-hover:text-accent">
                     <Arrow className="h-3.5 w-3.5" />
                   </span>
                 </a>

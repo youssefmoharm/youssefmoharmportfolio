@@ -73,9 +73,9 @@ export default function Reel() {
           <motion.div
             aria-hidden
             style={{ opacity: glow }}
-            className="pointer-events-none absolute -inset-6 rounded-[44px] bg-[radial-gradient(ellipse_at_center,rgba(56,130,255,0.35),rgba(139,92,246,0.18)_45%,transparent_70%)] blur-2xl"
+            className="pointer-events-none absolute -inset-6 rounded-[44px] bg-[radial-gradient(ellipse_at_center,rgb(var(--accent)/0.35),rgb(var(--accent-deep)/0.18)_45%,transparent_70%)] blur-2xl"
           />
-          <div className="group relative aspect-video overflow-hidden rounded-[22px] bg-night shadow-[0_0_0_1px_rgba(120,170,255,0.28),0_0_50px_rgba(56,140,255,0.28),0_40px_100px_rgba(0,0,0,0.55)] md:rounded-[30px]">
+          <div className="group relative aspect-video overflow-hidden rounded-[22px] bg-night shadow-[0_0_0_1px_rgb(var(--accent)/0.28),0_0_50px_rgb(var(--accent)/0.28),0_40px_100px_rgba(0,0,0,0.55)] md:rounded-[30px]">
             <video
               ref={video}
               className="absolute inset-0 h-full w-full object-cover"
@@ -102,7 +102,7 @@ export default function Reel() {
               }`}
             >
               <span className="relative grid h-20 w-20 place-items-center rounded-full border border-white/30 bg-black/45 backdrop-blur-md transition-transform duration-300 group-hover:scale-110 md:h-28 md:w-28">
-                <span className="absolute inset-0 animate-ping rounded-full border border-cyan/30 [animation-duration:2.4s]" />
+                <span className="absolute inset-0 animate-ping rounded-full border border-accent/30 [animation-duration:2.4s]" />
                 <svg viewBox="0 0 24 24" className="ms-1 h-7 w-7 fill-white md:h-9 md:w-9" aria-hidden>
                   <polygon points="6,3 20,12 6,21" />
                 </svg>
@@ -111,7 +111,7 @@ export default function Reel() {
 
             {/* label */}
             <div className="pointer-events-none absolute start-3 top-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 font-display text-[10px] uppercase tracking-[0.3em] md:text-[11px] text-white/90 backdrop-blur-md rtl:tracking-normal md:start-7 md:top-7">
-              <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-cyan" : "bg-white/60"}`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-accent" : "bg-white/60"}`} />
               {t("reel.label")}
             </div>
 
@@ -160,7 +160,7 @@ export default function Reel() {
               >
                 <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/15" />
                 <div
-                  className="absolute start-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-violet via-azure to-cyan"
+                  className="absolute start-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-accent-soft via-accent-deep to-accent"
                   style={{ width: `${prog * 100}%` }}
                 />
               </div>

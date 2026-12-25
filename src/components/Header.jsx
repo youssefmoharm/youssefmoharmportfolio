@@ -89,7 +89,7 @@ export default function Header({ go, isHome }) {
         aria-hidden
         className={`pointer-events-none fixed start-3 top-0 z-40 hidden h-screen w-px bg-ink/[0.06] transition-opacity duration-500 lg:block ${overHero ? "opacity-0" : ""}`}
       >
-        <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-violet via-azure to-cyan" />
+        <motion.div style={{ scaleY: progress }} className="h-full w-full origin-top bg-gradient-to-b from-accent-soft via-accent-deep to-accent" />
       </div>
 
       <header data-theme={overHero && !open ? "dark" : undefined} className={`fixed inset-x-0 top-0 ${open ? "z-[70]" : "z-50"}`}>
@@ -168,9 +168,9 @@ export default function Header({ go, isHome }) {
                       href={localize(id === "notes" ? "/notes" : `/#${id}`, lang)}
                       onClick={(e) => jump(e, id)}
                       aria-current={id === active ? "true" : undefined}
-                      className="group flex items-baseline gap-5 font-display text-[clamp(2.4rem,7vw,5.5rem)] font-bold uppercase leading-[1.08] text-ink/90 transition-colors hover:text-ink aria-[current]:text-cyan"
+                      className="group flex items-baseline gap-5 font-display text-[clamp(2.4rem,7vw,5.5rem)] font-bold uppercase leading-[1.08] text-ink/90 transition-colors hover:text-ink aria-[current]:text-accent"
                     >
-                      <span className="font-mono text-xs font-normal text-cyan">0{i + 1}</span>
+                      <span className="font-mono text-xs font-normal text-accent">0{i + 1}</span>
                       <span className="transition-transform duration-500 ease-out group-hover:translate-x-3 rtl:group-hover:-translate-x-3">
                         {t(`nav.${id}`)}
                       </span>

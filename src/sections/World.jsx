@@ -54,7 +54,7 @@ export default function World() {
               <ul className="flex flex-wrap content-center justify-center gap-3 px-6">
                 {PLACES.map((x) => (
                   <li key={x}>
-                    <button type="button" aria-pressed={x === id} onClick={() => setId(x)} className={`rounded-full border px-4 py-2 font-display text-[14px] text-ink ${x === id ? "border-cyan bg-cyan/10" : "border-ink/20"}`}>
+                    <button type="button" aria-pressed={x === id} onClick={() => setId(x)} className={`rounded-full border px-4 py-2 font-display text-[14px] text-ink ${x === id ? "border-accent bg-accent/10" : "border-ink/20"}`}>
                       {names[x]}
                     </button>
                   </li>
@@ -64,11 +64,11 @@ export default function World() {
           </div>
 
           <div className="glass glow-edge rounded-3xl p-5 md:p-6">
-            <img src={p.shot} alt={t("work.screenshot", { name: p.title })} loading="lazy" className="mb-5 hidden aspect-[16/9] w-full rounded-xl object-cover object-top lg:block" />
+            <img src={p.shot} alt={t("work.screenshot", { name: p.title })} loading="lazy" className="toned mb-5 hidden aspect-[16/9] w-full rounded-xl object-cover object-top lg:block" />
             <div aria-live="polite" className="lg:min-h-[168px]">
               <p className="eyebrow !text-[10px]">{p.discipline}</p>
               <h3 className="mt-3 font-display text-[1.2rem] font-semibold leading-snug text-ink">{p.title}</h3>
-              <p className="mt-2 font-display text-[14px] font-medium leading-snug text-cyan">{p.result}</p>
+              <p className="mt-2 font-display text-[14px] font-medium leading-snug text-accent">{p.result}</p>
               {p.credit && <p className="mt-2 text-[13px] text-ink/70">{p.credit}</p>}
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">

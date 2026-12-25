@@ -6,11 +6,12 @@ export default {
       colors: {
         night: "rgb(var(--night) / <alpha-value>)",
         ink: "rgb(var(--ink) / <alpha-value>)",
-        cyan: "rgb(var(--cyan) / <alpha-value>)",
-        azure: "#3b82f6",
-        violet: "#8b5cf6",
-        ok: "#4ade9a",
-        bad: "#f87171",
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        "accent-soft": "rgb(var(--accent-soft) / <alpha-value>)",
+        "accent-deep": "rgb(var(--accent-deep) / <alpha-value>)",
+        "on-accent": "rgb(var(--on-accent) / <alpha-value>)",
+        ok: "rgb(var(--ok) / <alpha-value>)",
+        bad: "rgb(var(--bad) / <alpha-value>)",
       },
       fontFamily: {
         display: ["Sora", '"IBM Plex Sans Arabic"', "system-ui", "sans-serif"],

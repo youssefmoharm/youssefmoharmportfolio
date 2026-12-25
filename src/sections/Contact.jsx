@@ -59,8 +59,8 @@ ${form.company}` : ""}`;
               <p className="mt-6 max-w-md font-display text-[17px] leading-relaxed text-ink/80">
                 {t("contact.body")}
               </p>
-              <span className="mt-10 block h-[2px] w-14 rounded bg-gradient-to-r from-azure to-cyan" aria-hidden />
-              <a href={`mailto:${EMAIL}`} dir="ltr" className="mt-8 block break-all text-start font-display text-[clamp(1.1rem,1.9vw,1.6rem)] text-cyan hover:text-ink">
+              <span className="mt-10 block h-[2px] w-14 rounded bg-gradient-to-r from-accent-deep to-accent" aria-hidden />
+              <a href={`mailto:${EMAIL}`} dir="ltr" className="mt-8 block break-all text-start font-display text-[clamp(1.1rem,1.9vw,1.6rem)] text-accent hover:text-ink">
                 {EMAIL}
               </a>
               <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-3 font-display text-[15px]">
@@ -107,7 +107,7 @@ ${form.company}` : ""}`;
                       onClick={() => setTopic(x)}
                       aria-pressed={topic === x}
                       className={`rounded-full border px-5 py-2 font-display text-[13.5px] transition-all duration-300 ${
-                        topic === x ? "border-cyan bg-cyan/10 text-ink" : "border-ink/25 text-ink/75 hover:border-ink/60"
+                        topic === x ? "border-accent bg-accent/10 text-ink" : "border-ink/25 text-ink/75 hover:border-ink/60"
                       }`}
                     >
                       {t(`topic.${x}`)}

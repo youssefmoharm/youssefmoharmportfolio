@@ -9,12 +9,12 @@ export function NoteCard({ n, i = 0, as: Heading = "h3" }) {
   const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(n.date));
   return (
     <Fade as="li" delay={i * 0.08}>
-      <Link to={`/notes/${n.slug}`} className="glass group flex h-full flex-col rounded-3xl p-7 transition duration-500 hover:-translate-y-1 hover:border-cyan/40 md:p-9">
+      <Link to={`/notes/${n.slug}`} className="glass group flex h-full flex-col rounded-3xl p-7 transition duration-500 hover:-translate-y-1 hover:border-accent/40 md:p-9">
         <p className="flex flex-wrap gap-x-4 font-display text-[12px] uppercase tracking-[0.2em] text-ink/45 rtl:tracking-normal">
           <span>{date}</span>
           <span>{t("notes.min", { n: n.minutes })}</span>
         </p>
-        <Heading className="mt-5 font-display text-[clamp(1.4rem,2.2vw,1.9rem)] font-semibold leading-tight text-ink group-hover:text-cyan">{pick(n.title, lang)}</Heading>
+        <Heading className="mt-5 font-display text-[clamp(1.4rem,2.2vw,1.9rem)] font-semibold leading-tight text-ink group-hover:text-accent">{pick(n.title, lang)}</Heading>
         <p className="mt-4 text-[15px] leading-relaxed text-ink/65">{pick(n.excerpt, lang)}</p>
         <ul className="mt-6 flex flex-wrap gap-2">
           {n.tags.map((x) => (
@@ -23,7 +23,7 @@ export function NoteCard({ n, i = 0, as: Heading = "h3" }) {
             </li>
           ))}
         </ul>
-        <span className="mt-auto inline-flex items-center gap-2 pt-8 font-display text-[14px] text-ink/80 group-hover:text-cyan">
+        <span className="mt-auto inline-flex items-center gap-2 pt-8 font-display text-[14px] text-ink/80 group-hover:text-accent">
           {t("notes.read")} <Arrow className="h-3 w-3" />
         </span>
       </Link>

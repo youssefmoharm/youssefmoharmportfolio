@@ -58,9 +58,9 @@ export default function WorldScene({ selected, onSelect, names, theme, still, on
     const camera = new PerspectiveCamera(28, 1, 0.1, 80);
     const root = new Group();
     scene.add(root);
-    scene.add(new HemisphereLight(light ? "#ffffff" : "#a9bcff", light ? "#b9c6ee" : "#2a2470", light ? 2.1 : 1.9));
+    scene.add(new HemisphereLight(light ? "#ffffff" : "#ffe6d4", light ? "#d8c8b8" : "#2e241e", light ? 2.1 : 1.9));
     // the sun turns with the island, which keeps the one shadow pass valid
-    const sun = new DirectionalLight(light ? "#fff3dc" : "#dbe6ff", light ? 2.2 : 2.3);
+    const sun = new DirectionalLight(light ? "#fff3dc" : "#fff0e2", light ? 2.2 : 2.3);
     sun.position.set(5, 9, 4);
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
@@ -104,7 +104,7 @@ export default function WorldScene({ selected, onSelect, names, theme, still, on
       return { id, g, angle, top: box, lift: 0 };
     });
 
-    const accent = light ? "#0884a8" : "#22c7e8";
+    const accent = light ? "#9c5233" : "#e0a684";
     const marker = new Mesh(new RingGeometry(1.14, 1.24, 56), new MeshBasicMaterial({ color: accent, transparent: true, side: DoubleSide }));
     marker.rotation.x = -Math.PI / 2;
     root.add(marker);
@@ -120,7 +120,7 @@ export default function WorldScene({ selected, onSelect, names, theme, still, on
           root.add(m);
           return m;
         });
-    const cars = ["#22c7e8", "#ff8fb0", "#ffc94d"].map((c, i) => {
+    const cars = ["#e0a684", "#c9654b", "#e9ded3"].map((c, i) => {
       const g = new Group();
       put(carGeometry(c), g, false);
       g.userData = { a: i * 2.2, v: 0.16 + i * 0.03 };
@@ -292,7 +292,7 @@ export default function WorldScene({ selected, onSelect, names, theme, still, on
           aria-pressed={id === selected}
           onClick={() => onSelect(id)}
           className={`absolute left-0 top-0 whitespace-nowrap rounded-full px-2.5 py-1 font-display text-[11px] font-semibold transition-[opacity,background-color,color] duration-300 md:px-3 md:text-[13px] ${
-            id === selected ? "bg-cyan text-night" : "bg-night/80 text-ink hover:bg-night"
+            id === selected ? "bg-accent text-night" : "bg-night/80 text-ink hover:bg-night"
           }`}
         >
           {names[id]}
