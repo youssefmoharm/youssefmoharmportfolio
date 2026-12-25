@@ -4,7 +4,6 @@ import FloatingProjectScene from "../components/hero/FloatingProjectScene";
 import HeroWords from "../components/hero/HeroWords";
 import StoryScene from "../components/hero/StoryScene";
 import StoryWords from "../components/hero/StoryWords";
-import { PORTRAIT } from "../data/heroScreens";
 import { STORY, STORY_PHOTOS } from "../data/story";
 import { swing } from "../lib/cameraSwing";
 import { SPRING } from "../lib/heroMotion";
@@ -74,16 +73,15 @@ export default function CinematicHero({ go }) {
     }
     dots("enter", [{ imgs: [portrait.current], covers: true }], () => {
       const imgs = [...hand.current.querySelectorAll("img")];
-      const { front, turned, phone: back } = extras.current;
+      const { facing, turned } = extras.current;
       const pictures = {
         portrait: portrait.current,
         shoulder: shoulder.current,
         hand: imgs.at(-1),
         screen: imgs[goal.current - 1],
         screens: [...stage.current.querySelectorAll(".hero-screen img")].filter((img) => !img.src.includes("nerve")),
-        front,
+        facing,
         turned,
-        phone: back,
       };
       setView({ step: 0, part: "swing" });
       const land = () => {
@@ -101,7 +99,7 @@ export default function CinematicHero({ go }) {
   // the pictures only the camera move uses
   useEffect(() => {
     const load = (src) => Object.assign(new Image(), { src });
-    extras.current = { front: load(PORTRAIT.front), turned: load(STORY_PHOTOS.turned), phone: load(STORY_PHOTOS.phone) };
+    extras.current = { facing: load(STORY_PHOTOS.facing), turned: load(STORY_PHOTOS.turned) };
   }, []);
 
   useEffect(() => {

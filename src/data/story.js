@@ -10,8 +10,8 @@ export const STORY_PHOTOS = {
   shoulder: "/hero/story/shoulder.webp",
   hand: "/hero/story/hand.webp",
   // seen only during the camera move from the portrait to the phone
+  facing: "/hero/story/facing.webp",
   turned: "/hero/story/turned.webp",
-  phone: "/hero/story/phone-back.webp",
 };
 
 export const STORY = [

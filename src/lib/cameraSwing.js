@@ -2,7 +2,7 @@
  * The camera move from the portrait to the phone: the person faces you with the
  * phone up, the camera swings round them past the project cards, and stops over
  * the shoulder with the phone in the hand. It is drawn on one canvas from still
- * photos (front, turned, over the shoulder), so the turn between two photos is a
+ * photos (facing, turned, over the shoulder), so the turn between two photos is a
  * quick blend hidden by motion blur, not real footage.
  *
  * Every place is a fraction of the stage or of the head's size, and the move
@@ -43,9 +43,10 @@ function track(points) {
 
 /* Where the head sits in each photo: centre x and y, and height, as fractions. */
 const HEADS = {
-  front: [0.505, 0.32, 0.407],
+  portrait: [0.505, 0.32, 0.407],
+  facing: [0.51, 0.291, 0.455],
   turned: [0.5, 0.278, 0.427],
-  shoulder: [0.27, 0.335, 0.675],
+  shoulder: [0.43, 0.3, 0.635],
 };
 
 /* A screen on its pane of glass, ready to be drawn at any angle. */
@@ -118,7 +119,7 @@ export function swing(canvas, stage, pictures, done) {
     const r = place(el);
     return { x: r.x + x * r.w, y: r.y + y * r.h, s: h * r.h };
   };
-  const start = head(pictures.portrait, HEADS.front);
+  const start = head(pictures.portrait, HEADS.portrait);
 
   const draw = (t) => {
     const end = head(pictures.shoulder, HEADS.shoulder); // follows the mouse
@@ -154,24 +155,10 @@ export function swing(canvas, stage, pictures, done) {
     ring(false);
     person(pictures.shoulder, HEADS.shoulder, smooth(0.4, 0.52, t));
     person(pictures.turned, HEADS.turned, smooth(0.13, 0.22, t) * (1 - smooth(0.46, 0.56, t)), 1 - 0.1 * smooth(0.25, 0.55, t));
-    person(pictures.front, HEADS.front, 1 - smooth(0.17, 0.26, t), 1 - 0.12 * smooth(0, 0.25, t));
+    person(pictures.facing, HEADS.facing, 1 - smooth(0.17, 0.26, t), 1 - 0.12 * smooth(0, 0.25, t));
     ring(true);
 
-    // the phone from behind: low in front of the chest, then out to the right
-    const up = smooth(-0.5, -0.1, t) * (1 - smooth(0.36, 0.44, t));
-    if (up > 0) {
-      const w = start.s * mix(1.15, 1.6, smooth(0, 0.4, t));
-      const px = track([[-0.5, start.x - 0.75 * start.s], [0, start.x - 0.6 * start.s], [0.2, start.x + 0.75 * start.s], [0.44, W + 0.5 * w]])(t);
-      const py = start.y + start.s * mix(1.02, 1.3, smooth(0.1, 0.4, t)) + (1 - smooth(-0.5, -0.1, t)) * 0.2 * start.s;
-      l.save();
-      l.globalAlpha = up;
-      l.translate(px, py);
-      l.rotate(-0.1 + 0.5 * smooth(0.1, 0.4, t));
-      l.drawImage(pictures.phone, -w / 2, -w * 0.3, w, w);
-      l.restore();
-    }
-
-    // the phone from the front comes in from the right; its screen starts as blocks
+    // the hand comes in from the right; its screen starts as blocks
     const arrive = smooth(0.38, 0.5, t);
     if (arrive > 0) {
       const k = track([[0.38, 1], [0.66, 0.3], [1, 0]])(t);

@@ -413,7 +413,10 @@
 
 /* ---------- phone scene: pictures ---------- */
 .story {
-  --h: min(116svh, 78vw);
+  --k: min(0.196svh, 0.13vw);
+  --x: 67%;
+  --y: 47%;
+  --near: 0;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -432,34 +435,37 @@
 .hero[data-scene="0"] .story {
   opacity: 0;
 }
-.story-shoulder {
+/* Both pictures come from one photo, 1344 by 756. --k is the size of one of its
+   pixels, so with --near at 0 they stand exactly as they were taken. */
+.story-shoulder,
+.story-hand {
   position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
+  left: var(--x);
+  top: var(--y);
+}
+.story-shoulder {
+  width: calc(var(--k) * 900);
+  height: calc(var(--k) * 756);
+  margin-left: calc(var(--k) * (var(--near) - 915));
+  margin-top: calc(var(--k) * -370);
 }
 .story-shoulder img {
-  height: 168svh;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  margin-top: -20svh;
-  margin-left: -12px;
-  transform: translateX(-16%) scale(1.14);
-  transform-origin: 0 40%;
+  transform: translateX(-10%) scale(1.1);
   transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .story-hand {
-  position: absolute;
-  left: 67%;
-  top: 50%;
-  width: calc(var(--h) * 0.799);
-  height: var(--h);
-  margin-left: calc(var(--h) * -0.4);
-  margin-top: calc(var(--h) * -0.485);
+  width: calc(var(--k) * 400);
+  height: calc(var(--k) * 566);
+  margin-left: calc(var(--k) * -135);
+  margin-top: calc(var(--k) * -180);
 }
 .story-swing {
   position: absolute;
   inset: 0;
-  transform: translate(12%, 14%) rotate(7deg) scale(1.12);
+  transform: translate(18%, 14%) rotate(7deg) scale(1.1);
   transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* the camera move draws these two itself and hands over in place */
@@ -477,7 +483,7 @@
   height: 100%;
 }
 .story-card {
-  --c: calc(var(--h) / 100);
+  --c: calc(var(--k) * 5.7);
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -490,7 +496,7 @@
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: 0 calc(var(--c) * 2) calc(var(--c) * 5) rgba(0, 0, 0, 0.4);
-  rotate: 16deg;
+  rotate: 5deg;
   font-family: var(--face);
   font-size: calc(var(--c) * 1.65);
   line-height: 1.3;
@@ -512,16 +518,16 @@
   color: rgba(255, 255, 255, 0.82);
 }
 .story-card-top {
-  left: 14%;
-  top: 25%;
+  left: -19%;
+  top: 8%;
 }
 .story-card-low {
-  left: 45%;
-  top: 73%;
+  left: 22%;
+  top: 53%;
 }
 .story-card-side {
-  left: 66%;
-  top: 43%;
+  left: 49%;
+  top: 24%;
 }
 
 /* ---------- phone scene: words ---------- */
@@ -684,20 +690,10 @@
     background: linear-gradient(to top, var(--room) 17%, rgba(11, 11, 12, 0.7) 24%, transparent 36%);
   }
   .story {
-    --stage: calc(var(--tall) * 0.8);
-    --h: min(calc(var(--stage) * 1.02), 118vw);
-  }
-  .story-shoulder img {
-    height: calc(var(--stage) * 1.35);
-    margin-top: calc(var(--stage) * -0.08);
-    margin-left: -24vw;
-  }
-  .story-hand {
-    left: 62%;
-    top: calc(var(--stage) * 0.53);
-  }
-  .story-card-side {
-    left: 57%;
+    --k: min(calc(var(--tall) * 0.00165), 0.19vw);
+    --x: 66%;
+    --y: 34%;
+    --near: 24;
   }
   .story-words {
     right: calc(var(--edge) + 30px);
@@ -731,14 +727,10 @@
     background: linear-gradient(to top, var(--room) 34%, rgba(11, 11, 12, 0.7) 40%, transparent 50%);
   }
   .story {
-    --stage: calc(var(--tall) * 0.6);
-  }
-  .story-hand {
-    left: 60%;
-    top: calc(var(--stage) * 0.57);
-  }
-  .story-card-low {
-    top: 66%;
+    --k: min(calc(var(--tall) * 0.0012), 0.23vw);
+    --x: 62%;
+    --y: 32%;
+    --near: 62;
   }
   .story-words {
     flex-direction: column;
