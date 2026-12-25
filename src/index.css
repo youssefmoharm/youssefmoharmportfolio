@@ -170,6 +170,10 @@
   .toned:hover {
     filter: none;
   }
+  /* no empty frame where a decorative picture did not arrive (src/lib/retry.js) */
+  img[data-missing][alt=""] {
+    visibility: hidden;
+  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
