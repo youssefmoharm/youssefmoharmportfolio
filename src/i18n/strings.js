@@ -168,8 +168,8 @@ export const STRINGS = {
     "work.sql.top": "Safe language",
     "work.sql.bottom": "interfaces",
     "work.sql.text":
-      "Ask PostgreSQL databases and uploaded documents questions in plain language. Whatever drafts the SQL, tenant scoping, column and row permissions and a read-only validator decide what runs. The public demo uses a rule-based generator; the platform also accepts a language model.",
-    "work.sql.stat": "Read-only SQL, enforced in code and covered by 42 tests",
+      "Ask PostgreSQL databases and uploaded documents questions in plain language. Whatever drafts the SQL, tenant scoping, column and row permissions and a read-only validator decide what runs. The public demo runs on an open language model, with a rule-based generator as the last resort.",
+    "work.sql.stat": "87% accuracy on the project’s own 100-question test",
     "work.news.top": "Language",
     "work.news.bottom": "understanding",
     "work.news.text":
@@ -434,8 +434,8 @@ export const STRINGS = {
     "work.sql.top": "واجهات لغوية",
     "work.sql.bottom": "آمنة",
     "work.sql.text":
-      "اطرح أسئلة بلغة طبيعية على قواعد PostgreSQL والمستندات المرفوعة. أيًا كان ما يكتب SQL، فإن عزل المستأجرين وصلاحيات الأعمدة والصفوف ومدقق القراءة فقط هي ما يقرر ما يُنفَّذ. يستخدم العرض العام مولّدًا قائمًا على القواعد، وتقبل المنصة أيضًا نموذجًا لغويًا.",
-    "work.sql.stat": "SQL للقراءة فقط، مفروض بالكود ومغطّى بـ 42 اختبارًا",
+      "اطرح أسئلة بلغة طبيعية على قواعد PostgreSQL والمستندات المرفوعة. أيًا كان ما يكتب SQL، فإن عزل المستأجرين وصلاحيات الأعمدة والصفوف ومدقق القراءة فقط هي ما يقرر ما يُنفَّذ. يعمل العرض العام بنموذج لغوي مفتوح، مع مولّد قائم على القواعد كحل أخير.",
+    "work.sql.stat": "دقة 87% في اختبار المشروع الخاص المكوّن من 100 سؤال",
     "work.news.top": "فهم",
     "work.news.bottom": "اللغة",
     "work.news.text":
