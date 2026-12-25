@@ -156,6 +156,7 @@ export default function Reel() {
             {/* caption, on the picture from tablet up */}
             {showLine && (
               <p
+                dir="auto"
                 className={`pointer-events-none absolute inset-x-0 bottom-4 mx-auto hidden w-fit max-w-[80%] rounded-lg bg-black/70 px-4 py-2 text-center text-lg leading-snug text-white transition-transform duration-300 md:block lg:text-xl ${
                   playing ? "group-has-[[data-bar]:focus-within]:-translate-y-20 group-hover:-translate-y-20" : "-translate-y-20"
                 }`}
@@ -249,7 +250,7 @@ export default function Reel() {
             </div>
           </div>
           {/* on phones the picture is too small to write on */}
-          <p className="relative mt-3 min-h-[3rem] text-center text-base leading-snug text-ink md:hidden">{showLine ? line : ""}</p>
+          <p dir="auto" className="relative mt-3 min-h-[3rem] text-center text-base leading-snug text-ink md:hidden">{showLine ? line : ""}</p>
         </motion.div>
       </div>
     </section>

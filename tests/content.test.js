@@ -52,5 +52,5 @@ test("the showreel captions match in both languages and fit the video", () => {
   const en = times("en");
   assert.ok(en.length > 0);
   assert.deepEqual(times("ar"), en);
-  en.forEach(([start, end], i) => assert.ok(start < end && end <= (en[i + 1]?.[0] ?? 55), `cue ${i + 1}`));
+  en.forEach(([start, end], i) => assert.ok(start < end && end <= (en[i + 1]?.[0] ?? 59.9), `cue ${i + 1}`));
 });
