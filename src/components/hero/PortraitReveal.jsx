@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
 /*
- * The portrait's entrance, drawn once on a small WebGL canvas: the front-facing
- * photo appears as grey dots, the dots turn to the second pose, and the photo
- * then comes through them in full colour from the lit side. When it ends it
+ * The portrait's entrance, drawn once on a small WebGL canvas: the photo
+ * appears as grey dots, which turn from the front-facing pose to the second one
+ * if there are two, and the photo then comes through them in full colour from the lit side. When it ends it
  * calls onDone, the plain <img> takes over and the canvas is gone, so nothing
  * keeps running.
  */
@@ -14,7 +14,7 @@ const VERT = `attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x*.5+.
 const FRAG = `precision mediump float;
 varying vec2 uv;
 uniform sampler2D front, turned;
-uniform float t;
+uniform float t, slide;
 const vec2 GRID = vec2(116., 145.);
 float hash(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
@@ -23,8 +23,8 @@ void main(){
   // grey dots, sized by how light the photo is; each one switches pose in its own moment
   float turn = smoothstep(.24, .5, t);
   float swap = smoothstep(-.12, .12, turn * 1.3 - .15 - (c.x * .75 + n * .25));
-  vec4 a = texture2D(front, c + vec2(.035 * turn, 0.));
-  vec4 b = texture2D(turned, c - vec2(.035 * (1. - turn), 0.));
+  vec4 a = texture2D(front, c + vec2(slide * turn, 0.));
+  vec4 b = texture2D(turned, c - vec2(slide * (1. - turn), 0.));
   vec4 s = mix(a, b, swap);
   float lum = dot(s.rgb, vec3(.3, .55, .15)) * s.a;
   float r = min(.98, sqrt(lum) * 1.12) * smoothstep(0., .2, t - n * .06);
@@ -76,6 +76,8 @@ function setup(canvas, images) {
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
     gl.uniform1i(gl.getUniformLocation(prog, i ? "turned" : "front"), i);
   });
+  // one photo for both poses has nothing to turn, so its dots stay in place
+  gl.uniform1f(gl.getUniformLocation(prog, "slide"), images[0].src === images[1].src ? 0 : 0.035);
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = canvas.clientWidth * ratio;
   canvas.height = canvas.clientHeight * ratio;

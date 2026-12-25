@@ -194,15 +194,28 @@ export const HERO_SCREENS = [
   },
 ];
 
-/* The portrait's files, shared by the picture itself and by the loader, so both
-   ask the browser for the same size. (scripts/prerender.mjs preloads it too.) */
+/*
+ * The portrait. Each folder in public/hero holds one version: portrait.webp,
+ * portrait-sm.webp (760 px wide), light-left.webp and light-right.webp (the edge
+ * light that follows the mouse), and, if there is a second pose for the entrance
+ * to start from, portrait-front.webp. To switch, change VERSION.
+ */
+const VERSIONS = { smile: { front: false }, turtleneck: { front: true } };
+const VERSION = "smile";
+
+const file = (name) => `/hero/${VERSION}/${name}.webp`;
 export const PORTRAIT = {
-  src: "/hero/portrait.webp",
-  small: "/hero/portrait-sm.webp",
-  front: "/hero/portrait-front.webp",
-  srcSet: "/hero/portrait-sm.webp 760w, /hero/portrait.webp 1432w",
+  src: file("portrait"),
+  small: file("portrait-sm"),
+  front: file(VERSIONS[VERSION].front ? "portrait-front" : "portrait-sm"),
+  lightLeft: file("light-left"),
+  lightRight: file("light-right"),
+  srcSet: `${file("portrait-sm")} 760w, ${file("portrait")} 1432w`,
   sizes: "(max-width: 1023px) 58svh, 90svh",
 };
 
 /* What the loader waits for: the portrait and the largest screens. */
-export const HERO_CRITICAL = [PORTRAIT, { src: PORTRAIT.small }, { src: PORTRAIT.front }, ...HERO_SCREENS.filter((s) => s.key).map((s) => ({ src: `/hero/screens/${s.image}` }))];
+export const HERO_CRITICAL = [
+  PORTRAIT,
+  ...new Set([PORTRAIT.small, PORTRAIT.front, ...HERO_SCREENS.filter((s) => s.key).map((s) => `/hero/screens/${s.image}`)]),
+].map((x) => (x.src ? x : { src: x }));

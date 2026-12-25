@@ -5,6 +5,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { PORTRAIT } from "../src/data/heroScreens.js";
 import { LANGS, SITE, localize, pages } from "../src/lib/site.js";
 
 const dist = new URL("../dist/", import.meta.url).pathname;
@@ -13,7 +14,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g
 
 // the homepage's portrait is the first thing to paint, so the browser fetches it early
 const preload = `
-    <link rel="preload" as="image" type="image/webp" href="/hero/portrait.webp" imagesrcset="/hero/portrait-sm.webp 760w, /hero/portrait.webp 1432w" imagesizes="(max-width: 1023px) 58svh, 90svh" fetchpriority="high" />`;
+    <link rel="preload" as="image" type="image/webp" href="${PORTRAIT.src}" imagesrcset="${PORTRAIT.srcSet}" imagesizes="${PORTRAIT.sizes}" fetchpriority="high" />`;
 
 const head = (page, lang) => {
   const url = SITE + localize(page.path, lang);

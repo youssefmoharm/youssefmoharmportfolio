@@ -7,7 +7,7 @@ import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
-import { HERO_SCREENS } from "../src/data/heroScreens.js";
+import { HERO_SCREENS, PORTRAIT } from "../src/data/heroScreens.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -68,5 +68,5 @@ test("every hero screen has its picture, both languages and a working target", (
     else assert.match(s.href, /^https:\/\//);
     assert.ok(s.desk && (!s.phone || s.tab), `${s.id} places`);
   }
-  for (const f of ["portrait", "portrait-sm", "portrait-front", "light-left", "light-right"]) assert.ok(inPublic(`hero/${f}.webp`), f);
+  for (const k of ["src", "small", "front", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
 });
