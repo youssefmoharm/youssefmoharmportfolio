@@ -7,7 +7,7 @@ import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
-import { HERO_SCREENS, PORTRAIT } from "../src/data/heroScreens.js";
+import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
 import { localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -59,14 +59,19 @@ test("every project has a building on the island, with a name", () => {
   for (const id of PLACES) assert.ok(STRINGS.en[`world.${id}`], id);
 });
 
-test("every hero screen has its picture, both languages and a working target", () => {
-  for (const s of HERO_SCREENS) {
-    assert.ok(inPublic(`hero/screens/${s.image}`), s.image);
-    for (const lang of ["en", "ar"]) assert.ok(s.name[lang] && s.kind[lang], `${s.id} ${lang}`);
-    assert.ok(Boolean(s.to) !== Boolean(s.href), `${s.id} needs one of to / href`);
-    if (s.to) assert.ok(CASES.some((c) => s.to === `/work/${c.id}`), s.to);
-    else assert.match(s.href, /^https:\/\//);
-    assert.ok(s.desk && (!s.phone || s.tab), `${s.id} places`);
+test("every hero card has its picture, both languages and a working target", () => {
+  const used = new Set();
+  for (const [id, image] of HERO_RING.flat()) {
+    assert.ok(HERO_PROJECTS[id], id);
+    assert.ok(inPublic(`hero/screens/${image}.webp`), image);
+    used.add(id);
+  }
+  for (const [id, p] of Object.entries(HERO_PROJECTS)) {
+    assert.ok(used.has(id), `${id} is not on the ring`);
+    for (const lang of ["en", "ar"]) assert.ok(p.name[lang] && p.kind[lang], `${id} ${lang}`);
+    assert.ok(Boolean(p.to) !== Boolean(p.href), `${id} needs one of to / href`);
+    if (p.to) assert.ok(CASES.some((c) => p.to === `/work/${c.id}`), p.to);
+    else assert.match(p.href, /^https:\/\//);
   }
   for (const k of ["src", "small", "front", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
 });

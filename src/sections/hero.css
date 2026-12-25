@@ -1,5 +1,5 @@
 /* The cinematic hero. One 3D space (.hero-world) holds the portrait at depth 0
-   and the screens in front of it and behind it. */
+   and the ring of project cards that turns around it. */
 .hero {
   --night: 8 13 24;
   --ink: 245 247 250;
@@ -59,7 +59,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  perspective: 1500px;
+  perspective: calc(var(--u) * 104);
   perspective-origin: 50% 42%;
 }
 .hero-world,
@@ -106,136 +106,137 @@
   height: 100%;
 }
 
-/* ---------- screens ---------- */
-.hero-panel {
-  --x: var(--dx);
-  --y: var(--dy);
-  --z: var(--dz);
-  --w: var(--dw);
-  --rx: var(--drx);
-  --ry: var(--dry);
-  --rz: var(--drz);
-  --far: var(--dfar);
+/* ---------- ring of project cards ---------- */
+.hero-scene {
+  --card: 14.6;
+  --radius: 28;
+  --row: 5.4;
+  --lap: 64s;
+}
+/* the ring leans: high on the left and in front, low on the right and behind */
+.hero-tilt {
   position: absolute;
   left: 50%;
-  top: calc(var(--vh) * 50);
-  width: calc(var(--w) * var(--u));
-  aspect-ratio: var(--ratio);
-  margin-left: calc(var(--w) * var(--u) / -2);
-  margin-top: calc(var(--w) * var(--u) / var(--ratio) / -2);
-  transform-style: preserve-3d;
-  transform: translate3d(
-      calc(var(--x) * 1vw * (1 + var(--spread, 0) * 0.55)),
-      calc(var(--y) * var(--vh) * (1 + var(--spread, 0) * 0.35)),
-      var(--z)
-    )
-    rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+  top: calc(var(--vh) * 43);
+  width: 0;
+  height: 0;
+  transform: rotateZ(11deg) rotateX(9deg);
 }
-.hero-panel > .hero-3d,
-.hero-float,
-.hero-link {
-  display: block;
-  width: 100%;
-  height: 100%;
+.hero-ring {
+  animation: ring-turn var(--lap) linear infinite;
 }
-.hero-float {
-  animation: hero-float var(--float) ease-in-out var(--phase) infinite alternate;
-}
-@keyframes hero-float {
-  from {
-    transform: translate3d(0, calc(var(--lift) * -1), 0) rotateZ(-0.5deg) rotateY(-1.4deg);
-  }
+@keyframes ring-turn {
   to {
-    transform: translate3d(3px, var(--lift), 14px) rotateZ(0.5deg) rotateY(1.4deg);
+    transform: rotateY(360deg);
   }
 }
-.hero-link {
+.hero-card {
+  position: absolute;
+  width: calc(var(--card) * var(--u));
+  aspect-ratio: 1.5;
+  left: calc(var(--card) * var(--u) / -2);
+  top: calc(var(--card) * var(--u) / -3);
   transform-style: preserve-3d;
-  border-radius: 14px;
+  transform: rotateY(calc(var(--turn) * 360deg))
+    translate3d(0, calc(var(--level) * var(--row) * var(--u)), calc(var(--radius) * var(--u) * (1 + var(--spread, 0) * 0.5)));
 }
-.hero-screen {
-  position: relative;
+.hero-card > .hero-3d,
+.hero-link {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  border-radius: clamp(8px, calc(var(--u) * 0.95), 18px);
-  border: clamp(3px, calc(var(--u) * 0.36), 7px) solid rgba(23, 37, 58, 0.86);
-  background: #101b2b;
-  box-shadow:
-    0 0 0 1px rgba(132, 169, 218, 0.24),
-    0 calc(34px * (1 - var(--far))) calc(70px * (1 - var(--far) * 0.6)) -18px rgba(2, 5, 12, 0.85),
-    0 8px 22px -8px rgba(2, 5, 12, 0.6);
-  transition:
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s;
 }
-.hero-screen img {
+.hero-link {
+  border-radius: calc(var(--u) * 0.8);
+}
+.hero-link * {
+  pointer-events: none;
+}
+/* see-through glass: clearest over the face, faint once it is behind the head.
+   The delay puts each card at its own point of the same lap. */
+.hero-screen {
+  --k: calc(var(--u) * 2);
+  display: flex;
+  flex-direction: column;
+  /* laid out at twice its size and scaled back, so its text stays sharp when the
+     card comes close to the viewer */
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  overflow: hidden;
+  border-radius: calc(var(--k) * 0.8);
+  border: 2px solid rgba(168, 197, 236, 0.26);
+  background: linear-gradient(118deg, rgba(168, 197, 236, 0.3), rgba(60, 84, 118, 0.42) 45%);
+  opacity: 0.8;
+  animation: ring-fade var(--lap) linear calc(var(--turn) * var(--lap) * -1) infinite;
+}
+@keyframes ring-fade {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  14%,
+  86% {
+    opacity: 0.95;
+  }
+  30%,
+  70% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.hero-label {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--k) * 0.55) calc(var(--k) * 0.75) calc(var(--k) * 0.45);
+  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  font-size: calc(var(--k) * 0.86);
+  line-height: 1.3;
+  text-align: start;
+}
+.hero-label > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-label strong {
+  font-weight: 600;
+}
+.hero-label span {
+  font-size: 0.78em;
+  color: #b9cdeb;
+}
+.hero-shot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.hero-shot > * {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+.hero-shot img {
   object-fit: cover;
   object-position: top;
 }
-/* tint that grows with distance, a soft diagonal reflection and a lit top edge */
-.hero-glass {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(118deg, rgba(245, 247, 250, 0.16) 0%, rgba(245, 247, 250, 0.04) 24%, transparent 38%),
-    linear-gradient(rgba(12, 20, 35, calc(0.16 + var(--far) * 0.62)), rgba(10, 16, 28, calc(0.32 + var(--far) * 0.55)));
-  box-shadow: inset 0 1px 0 rgba(245, 247, 250, 0.22);
-  transition: opacity 0.5s;
+.hero-shot canvas {
+  image-rendering: pixelated;
 }
-.hero-caption {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 26px 14px 10px;
-  background: linear-gradient(to top, rgba(8, 13, 24, 0.96) 40%, transparent);
-  font-family: Sora, "IBM Plex Sans Arabic", system-ui, sans-serif;
-  text-align: start;
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 0.35s,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hero-caption strong {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.hero-caption span {
-  font-size: 11.5px;
-  color: #a9c1e4;
-}
-[data-glass] .hero-screen {
-  opacity: 0.82;
-  background: transparent;
+.hero-link:is(:hover, :focus-visible) .hero-screen {
+  animation: none;
+  opacity: 1;
+  border-color: rgba(168, 197, 236, 0.8);
+  background: #1a2a41;
 }
 .hero-link:focus-visible {
   outline: 2px solid #84a9da;
   outline-offset: 6px;
-}
-@media (hover: hover) {
-  .hero-link:hover .hero-screen {
-    transform: translateZ(90px) scale(1.05) rotateY(calc(var(--ry) * -0.55));
-  }
-}
-.hero-link:is(:hover, :focus-visible) .hero-screen {
-  box-shadow:
-    0 0 0 1px rgba(168, 197, 236, 0.75),
-    0 0 46px -6px rgba(94, 136, 196, 0.6),
-    0 44px 80px -20px rgba(2, 5, 12, 0.9);
-}
-.hero-link:is(:hover, :focus-visible) .hero-glass {
-  opacity: 0.12;
-}
-.hero-link:is(:hover, :focus-visible) .hero-caption {
-  opacity: 1;
-  transform: none;
 }
 .hero[data-away] * {
   animation-play-state: paused;
@@ -348,10 +349,13 @@
   }
   .hero-scene {
     --u: 1vw;
+    --card: 22;
+    --radius: 35;
+    --row: 8.5;
+    perspective: calc(var(--u) * 130);
     --vh: calc(var(--stage) / 100);
     bottom: auto;
     height: var(--stage);
-    perspective: 1100px;
   }
   .hero-halo {
     width: 80vw;
@@ -361,19 +365,6 @@
   .hero-portrait {
     top: calc(var(--vh) * 1);
     height: calc(var(--vh) * 108);
-  }
-  .hero-panel {
-    --x: var(--tx);
-    --y: var(--ty);
-    --z: var(--tz);
-    --w: var(--tw);
-    --rx: var(--trx);
-    --ry: var(--try);
-    --rz: var(--trz);
-    --far: var(--tfar);
-  }
-  .hero-panel:not([data-tab]) {
-    display: none;
   }
   .hero-shade {
     bottom: auto;
@@ -390,29 +381,20 @@
   }
 }
 
-/* ---------- phone: fewer screens, no costly effects ---------- */
+/* ---------- phone: a tighter ring with larger cards ---------- */
 @media (max-width: 639px) {
   .hero {
     --stage: clamp(400px, 62svh, 620px);
     padding-top: calc(var(--stage) - 4rem);
   }
-  .hero-panel {
-    --x: var(--px);
-    --y: var(--py);
-    --z: var(--pz);
-    --w: var(--pw);
-    --rx: var(--prx);
-    --ry: var(--pry);
-    --rz: var(--prz);
-    --far: var(--pfar);
+  .hero-scene {
+    --card: 31;
+    --radius: 43;
+    --row: 11.5;
+    perspective: calc(var(--u) * 190);
   }
-  .hero-panel:not([data-phone]) {
-    display: none;
-  }
-  .hero-screen {
-    box-shadow:
-      0 0 0 1px rgba(132, 169, 218, 0.24),
-      0 14px 26px -12px rgba(2, 5, 12, 0.8);
+  .hero-tilt {
+    top: calc(var(--vh) * 47);
   }
   .hero-light span {
     animation: none;
@@ -422,26 +404,8 @@
   }
 }
 
-/* nothing to hover on touch screens, so near screens carry their name */
-@media (hover: none) {
-  .hero-caption {
-    padding: 18px 8px 6px;
-    opacity: calc(1 - var(--far) * 6);
-    transform: none;
-  }
-  .hero-caption strong {
-    font-size: clamp(9px, calc(var(--u) * 2.5), 13px);
-  }
-  [data-side="left"] .hero-caption {
-    text-align: end;
-  }
-  .hero-caption span {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .hero-float,
-  .hero-light span {
+  :is(.hero-ring, .hero-screen, .hero-light span) {
     animation: none;
   }
 }

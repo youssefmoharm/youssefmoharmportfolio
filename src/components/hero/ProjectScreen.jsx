@@ -1,21 +1,15 @@
-/* What is on one screen: the image, the glass over it, and the caption that
-   shows on hover, on keyboard focus and always on touch screens. */
-export default function ProjectScreen({ screen, lang }) {
+/* One glass card: the project's name over its screenshot. The canvas is for the
+   squares the screenshot breaks into under the mouse (src/lib/pixelTrail.js). */
+export default function ProjectScreen({ project, image, lang }) {
   return (
     <span className="hero-screen">
-      <img
-        src={`/hero/screens/${screen.image}`}
-        alt=""
-        width="880"
-        height={Math.round(880 / screen.ratio)}
-        loading={screen.key ? "eager" : "lazy"}
-        decoding="async"
-        draggable="false"
-      />
-      <span className="hero-glass" />
-      <span className="hero-caption" dir={lang === "ar" ? "rtl" : "ltr"}>
-        <strong>{screen.name[lang]}</strong>
-        <span>{screen.kind[lang]}</span>
+      <span className="hero-label" dir={lang === "ar" ? "rtl" : "ltr"}>
+        <strong>{project.name[lang]}</strong>
+        <span>{project.kind[lang]}</span>
+      </span>
+      <span className="hero-shot">
+        <img src={`/hero/screens/${image}.webp`} alt="" decoding="async" draggable="false" />
+        <canvas aria-hidden />
       </span>
     </span>
   );

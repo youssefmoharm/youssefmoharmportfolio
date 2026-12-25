@@ -1,17 +1,14 @@
 import { motion, useTransform } from "framer-motion";
-import { HERO_SCREENS } from "../../data/heroScreens";
-import { usePrefs } from "../../lib/prefs";
 import CentralPortrait from "./CentralPortrait";
-import FloatingProjectPanel from "./FloatingProjectPanel";
+import ProjectRing from "./ProjectRing";
 
 /*
- * One 3D space holding the portrait and every screen, so a screen really passes
- * in front of or behind the person. The mouse turns the whole space a few
- * degrees; depth does the rest. Scrolling moves the camera in and lets the
- * screens drift apart.
+ * One 3D space holding the portrait and the ring of project cards, so a card
+ * really passes in front of the face and then behind the head. The mouse turns
+ * the whole space a few degrees. Scrolling moves the camera in and widens the
+ * ring.
  */
 export default function FloatingProjectScene({ play, mx, my, scroll }) {
-  const { t } = usePrefs();
   const rotateY = useTransform(mx, [-0.5, 0.5], [5.5, -5.5]);
   const rotateX = useTransform([my, scroll], ([m, s]) => m * -4.5 + s * 9);
   const z = useTransform(scroll, [0, 1], [0, 210]);
@@ -22,11 +19,7 @@ export default function FloatingProjectScene({ play, mx, my, scroll }) {
       <motion.div className="hero-world" style={{ rotateX, rotateY, z, "--spread": scroll }}>
         <div className="hero-halo" aria-hidden />
         <CentralPortrait play={play} lightLeft={lightLeft} lightRight={lightRight} />
-        <ul className="hero-3d" aria-label={t("hero.screens")}>
-          {HERO_SCREENS.map((s, i) => (
-            <FloatingProjectPanel key={s.id} screen={s} index={i} play={play} />
-          ))}
-        </ul>
+        <ProjectRing play={play} />
       </motion.div>
     </div>
   );
