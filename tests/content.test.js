@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PROJECTS, CERTIFICATIONS } from "../src/data/portfolioData.js";
 import { PROJECTS_AR } from "../src/data/ar.js";
@@ -42,4 +42,15 @@ test("Arabic copy and case studies refer to real projects", () => {
 
 test("the chat knowledge has no empty values in it", () => {
   assert.doesNotMatch(knowledgeText(), /\b(undefined|null|NaN)\b/);
+});
+
+test("the showreel captions match in both languages and fit the video", () => {
+  const times = (lang) => {
+    const vtt = readFileSync(new URL(`../public/reel/captions-${lang}.vtt`, import.meta.url), "utf8");
+    return [...vtt.matchAll(/00:00:([\d.]+) --> 00:00:([\d.]+)\n\S/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  };
+  const en = times("en");
+  assert.ok(en.length > 0);
+  assert.deepEqual(times("ar"), en);
+  en.forEach(([start, end], i) => assert.ok(start < end && end <= (en[i + 1]?.[0] ?? 55), `cue ${i + 1}`));
 });

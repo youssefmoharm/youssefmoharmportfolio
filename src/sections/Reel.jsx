@@ -5,16 +5,23 @@ import { usePrefs } from "../lib/prefs";
 /*
  * Showreel: a glowing video card pinned in the middle of the screen that grows
  * from a small card to nearly full width as you scroll. It waits on a poster
- * with a big play button; once playing it loops, with a small control bar.
+ * with a big play button, then plays once with its voice-over and returns to the
+ * poster. The words live in public/reel/captions-*.vtt; they are drawn here, not
+ * by the browser, so they stay clear of the control bar.
  */
 export default function Reel() {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
   const wrap = useRef(null);
+  const card = useRef(null);
   const video = useRef(null);
+  const track = useRef(null);
   const reduce = useReducedMotion();
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [prog, setProg] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [captions, setCaptions] = useState(true);
+  const [line, setLine] = useState("");
   const [small, setSmall] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
 
   useEffect(() => {
@@ -39,6 +46,26 @@ export default function Reel() {
     return () => io.disconnect();
   }, []);
 
+  // read the caption track ourselves; iPhone full screen shows it natively
+  useEffect(() => {
+    const v = video.current;
+    const tt = track.current?.track;
+    if (!v || !tt) return undefined;
+    const onCue = () => setLine(tt.activeCues?.[0]?.text ?? "");
+    const hide = () => { tt.mode = captions ? "hidden" : "disabled"; };
+    const native = () => { if (captions) tt.mode = "showing"; };
+    hide();
+    onCue();
+    tt.addEventListener("cuechange", onCue);
+    v.addEventListener("webkitbeginfullscreen", native);
+    v.addEventListener("webkitendfullscreen", hide);
+    return () => {
+      tt.removeEventListener("cuechange", onCue);
+      v.removeEventListener("webkitbeginfullscreen", native);
+      v.removeEventListener("webkitendfullscreen", hide);
+    };
+  }, [captions, lang]);
+
   const toggle = () => {
     const v = video.current;
     if (!v) return;
@@ -58,12 +85,21 @@ export default function Reel() {
     setProg(k);
   };
 
+  // the whole card goes full screen, so the captions and controls go with it
   const full = () => {
-    const v = video.current;
-    if (!v) return;
-    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (card.current?.requestFullscreen) card.current.requestFullscreen().catch(() => {});
+    else video.current?.webkitEnterFullscreen?.();
   };
+
+  const ended = () => {
+    setStarted(false);
+    setProg(0);
+    setLine("");
+    video.current?.load(); // back to the poster
+  };
+
+  const showLine = started && captions && line;
 
   return (
     <section ref={wrap} id="reel" data-field="dust" aria-label={t("reel.label")} className="relative md:h-[190vh]">
@@ -75,22 +111,24 @@ export default function Reel() {
             style={{ opacity: glow }}
             className="pointer-events-none absolute -inset-6 rounded-[44px] bg-[radial-gradient(ellipse_at_center,rgb(var(--accent)/0.35),rgb(var(--accent-deep)/0.18)_45%,transparent_70%)] blur-2xl"
           />
-          <div className="group relative aspect-video overflow-hidden rounded-[22px] bg-night shadow-[0_0_0_1px_rgb(var(--accent)/0.28),0_0_50px_rgb(var(--accent)/0.28),0_40px_100px_rgba(0,0,0,0.55)] md:rounded-[30px]">
+          <div ref={card} className="group relative aspect-video overflow-hidden rounded-[22px] bg-night shadow-[0_0_0_1px_rgb(var(--accent)/0.28),0_0_50px_rgb(var(--accent)/0.28),0_40px_100px_rgba(0,0,0,0.55)] md:rounded-[30px] [&:fullscreen]:rounded-none">
             <video
               ref={video}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-contain"
               poster={small ? "/reel/poster-720.webp" : "/reel/poster.webp"}
               src={small ? "/reel/reel-720.mp4" : "/reel/reel-1080.mp4"}
-              muted
+              muted={muted}
               playsInline
-              loop
               preload="metadata"
               aria-label={t("reel.alt")}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onTimeUpdate={(e) => setProg(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
+              onEnded={ended}
               onClick={toggle}
-            />
+            >
+              <track key={lang} ref={track} kind="captions" srcLang={lang} label={t("reel.captions")} src={`/reel/captions-${lang}.vtt`} />
+            </video>
 
             {/* poster overlay with the big play button */}
             <button
@@ -115,8 +153,20 @@ export default function Reel() {
               {t("reel.label")}
             </div>
 
+            {/* caption, on the picture from tablet up */}
+            {showLine && (
+              <p
+                className={`pointer-events-none absolute inset-x-0 bottom-4 mx-auto hidden w-fit max-w-[80%] rounded-lg bg-black/70 px-4 py-2 text-center text-lg leading-snug text-white transition-transform duration-300 md:block lg:text-xl ${
+                  playing ? "group-has-[[data-bar]:focus-within]:-translate-y-20 group-hover:-translate-y-20" : "-translate-y-20"
+                }`}
+              >
+                {line}
+              </p>
+            )}
+
             {/* control bar */}
             <div
+              data-bar
               className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl bg-black/60 px-2 py-1.5 md:gap-4 md:rounded-2xl md:px-3 md:py-2.5 backdrop-blur-md transition-all duration-500 md:inset-x-7 md:bottom-7 ${
                 !started
                   ? "pointer-events-none translate-y-3 opacity-0"
@@ -166,6 +216,28 @@ export default function Reel() {
               </div>
               <button
                 type="button"
+                onClick={() => setMuted(!muted)}
+                aria-label={muted ? t("reel.unmute") : t("reel.mute")}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 md:h-10 md:w-10 transition hover:bg-white/20"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4 stroke-white" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 9v6h4l5 4V5L8 9z" className="fill-white" />
+                  <path d={muted ? "M17 9.5l5 5M22 9.5l-5 5" : "M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"} />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCaptions(!captions)}
+                aria-label={t("reel.captions")}
+                aria-pressed={captions}
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-[11px] font-semibold transition md:h-10 md:w-10 md:text-xs ${
+                  captions ? "bg-white text-black" : "bg-white/10 text-white hover:bg-white/20"
+                }`}
+              >
+                CC
+              </button>
+              <button
+                type="button"
                 onClick={full}
                 aria-label={t("reel.full")}
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 md:h-10 md:w-10 transition hover:bg-white/20"
@@ -176,6 +248,8 @@ export default function Reel() {
               </button>
             </div>
           </div>
+          {/* on phones the picture is too small to write on */}
+          <p className="relative mt-3 min-h-[3rem] text-center text-base leading-snug text-ink md:hidden">{showLine ? line : ""}</p>
         </motion.div>
       </div>
     </section>
