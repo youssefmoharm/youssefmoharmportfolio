@@ -2,15 +2,16 @@ import { useEffect, useRef } from "react";
 import { glPicture, loadPicture } from "../../lib/glPicture";
 
 /*
- * The robot behind the photo. The mouse, or a finger, opens a liquid hole in the
- * portrait with the robot inside it; the hole trails behind the pointer and then
- * closes. The hole is a sum of soft round blobs, one under the pointer and the
- * rest dropped along its way, cut at one level so that near ones melt together.
- * It is drawn over the photo, which is never touched, and only while a hole is
- * open. Shortly after the entrance it opens once by itself, to show it is there.
+ * The robot behind the photo. The mouse, or a finger, burns a hole in the
+ * portrait with the robot inside it. The hole trails behind the pointer and then
+ * closes, its edge torn and glowing. It is a sum of soft round blobs, one under
+ * the pointer and the rest dropped along its way, cut at one level so that near
+ * ones melt together. It is drawn over the photo, which is never touched, and only
+ * while a hole is open. Shortly after the entrance it opens once by itself, to
+ * show it is there.
  */
 const BLOBS = 16;
-const SIZE = 0.21; // the blob under the pointer, as a part of the photo's height
+const SIZE = 0.23; // the blob under the pointer, as a part of the photo's height
 const LIFE = 950; // ms until a dropped blob has closed
 const GAP = 0.028; // how far the pointer goes between two drops
 const HINT = { wait: 1100, length: 2300 }; // ms
@@ -20,24 +21,39 @@ varying vec2 uv;
 uniform sampler2D robot, photo;
 uniform vec3 blobs[${BLOBS}];
 uniform float t, shape;
+float hash(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 v){
+  vec2 i = floor(v), k = fract(v); k = k * k * (3. - 2. * k);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), k.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), k.x), k.y);
+}
 void main(){
   vec2 p = vec2(uv.x * shape, uv.y);
-  // the edge ripples slowly
-  p += .008 * vec2(sin(p.y * 21. + t * 1.9) + .6 * sin(p.y * 39. - t * 2.6), sin(p.x * 23. - t * 1.6) + .6 * sin(p.x * 35. + t * 2.3));
-  float f = 0.;
+  float f = 0., old = 0.;
   for (int i = 0; i < ${BLOBS}; i++) {
     float r = blobs[i].z;
-    if (r > .001) { vec2 d = (p - blobs[i].xy) / r; float k = max(0., 1. - dot(d, d)); f += k * k; }
+    if (r > .001) {
+      vec2 d = (p - blobs[i].xy) / r; float k = max(0., 1. - dot(d, d)); k *= k;
+      f += k; if (i > 0) old += k;
+    }
   }
-  float open = smoothstep(.27, .31, f);
-  if (open <= 0.) discard;
-  float rim = 1. - smoothstep(.0, .16, f - .29);
-  vec2 q = uv + (uv - .5) * -.02 * rim; // bends a little at the edge, like a lens
-  vec4 r = texture2D(robot, q);
+  if (f <= .02) discard;
+  // smooth under the pointer, torn where the hole is closing behind it
+  float n = noise(p * 17. + vec2(t * .5, -t * .8)) * .65 + noise(p * 41. - vec2(t * .9, t * .4)) * .35 - .5;
+  float torn = clamp(old / f, 0., 1.);
+  f += n * mix(.07, .5, torn) * smoothstep(.02, .2, f);
+  float edge = f - .29;
+  float open = smoothstep(-.015, .015, edge);
+  // the burning edge: a white-hot line, sparks along it and a glow around both
+  float spark = pow(1. - abs(noise(p * 30. + vec2(-t * 1.6, t * 1.1)) * 2. - 1.), 7.);
+  float line = exp(-edge * edge * 900.);
+  float glow = exp(-abs(edge) * 13.);
+  vec3 fire = vec3(1., .93, .78) * line + vec3(.92, .66, .28) * glow * (.35 + 1.1 * spark);
+  vec4 r = texture2D(robot, uv);
   float body = max(r.a, texture2D(photo, uv).a);
-  vec3 c = mix(vec3(.035, .034, .036), r.rgb, r.a);
-  c += vec3(.82, .68, .43) * rim * rim * .75;
-  gl_FragColor = vec4(c, 1.) * body * open;
+  vec3 inside = mix(vec3(.035, .034, .036), r.rgb, r.a);
+  float lit = clamp(max(fire.r, fire.g), 0., 1.) * smoothstep(.02, .12, f);
+  // over the photo the glow adds light, so it only covers as much as it shines
+  gl_FragColor = vec4(min(inside * open + fire * smoothstep(.02, .12, f), 1.), max(open, lit * .8)) * body;
 }`;
 
 const ease = (x) => x * x * (3 - 2 * x);
