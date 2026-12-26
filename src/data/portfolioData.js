@@ -94,20 +94,20 @@ export const PROJECTS = [
   },
   {
     id: "fraud-detection",
-    result: "Shows a 0.86 precision falling to 0.014 at a realistic fraud rate",
+    result: "Catches 77% of fraud at 90% precision on real, held-out transactions",
     shot: "/project-shots/fraud-detection.webp",
     discipline: "Machine Learning",
     title: "Credit Card Fraud Detection",
     description:
-      "Fraud-detection pipeline and live demo on synthetic transactions (100,000 in the main test), shaped like the public European cardholder dataset. It shows why a model that looks good on balanced data can fail at a realistic fraud rate.",
+      "Fraud-detection pipeline and live demo, trained and tested on the public dataset of 284,807 real European card transactions. It also shows why a model that looks good on balanced data can fail at the real fraud rate.",
     highlights: [
-      "Scaling and resampling fitted on training rows only, inside one pipeline",
-      "Original Random Forest re-tested on 20,000 held-out synthetic rows at a realistic fraud rate",
-      "Compared by PR AUC, with a threshold slider for false alarms against missed fraud",
+      "XGBoost, Random Forest, KNN and Logistic Regression compared by cross-validation, with and without balancing",
+      "73 of 95 frauds caught with 8 false alarms among 55,133 held-out transactions",
+      "A threshold slider in the demo trades false alarms against missed fraud",
     ],
-    tech: ["Python", "Scikit-learn", "Pandas", "NumPy", "SMOTE"],
+    tech: ["Python", "Scikit-learn", "XGBoost", "Pandas", "SMOTE"],
     impact:
-      "An honest look at imbalanced classification. All reported results are on synthetic data; none are claimed for real transactions.",
+      "An honest look at imbalanced classification. The results are on real transactions, but only from two days in September 2013.",
     github: "https://github.com/youssefmoharm/Credit-card-fraud-detector-",
     demo: "https://credit-card-fraud-detector-zeta.vercel.app",
     accent: "accent",
