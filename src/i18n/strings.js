@@ -191,7 +191,7 @@ export const STRINGS = {
 
     "about.top": "A bit about",
     "about.bottom": "how I got here",
-    "about.p1": "I'm a Computer Science student at Alamein International University in Alexandria, Egypt — graduating in 2027. My coursework spans Natural Language Processing, Knowledge-Based Systems, Mathematical Optimization, Algorithms, and Web Development. I treat each course as a chance to build something that works end-to-end, not just complete an assignment.",
+    "about.p1": "I'm a Computer Science student at Alamein International University, based in Alexandria, Egypt, and graduating in 2027. I've studied natural language processing, knowledge-based systems, mathematical optimization, algorithms and web development. I treat every course as a reason to build something that works end to end.",
     "about.p2": "That habit produced real work: live call translation for Egyptian Arabic, a triage expert system that explains its decisions, and a news classifier that runs in the browser.",
     "fact.iti": "Hours in ITI’s 6-month AI/ML bootcamp",
     "fact.applied": "Hours in ITI’s Applied AI Development program",
@@ -457,7 +457,7 @@ export const STRINGS = {
 
     "about.top": "قليلًا عن",
     "about.bottom": "كيف وصلت إلى هنا",
-    "about.p1": "أنا طالب علوم حاسب في جامعة العلمين الدولية بالإسكندرية، مصر، وأتخرج في 2027. تمتد دراستي عبر معالجة اللغات الطبيعية، والأنظمة القائمة على المعرفة، والتحسين الرياضي، والخوارزميات، وتطوير الويب. أتعامل مع كل مقرر كفرصة لبناء شيء يعمل من البداية إلى النهاية، لا مجرد إنهاء واجب.",
+    "about.p1": "أدرس علوم الحاسب في جامعة العلمين الدولية، وأعيش في الإسكندرية، وأتخرج في 2027. درست معالجة اللغات الطبيعية، والأنظمة القائمة على المعرفة، والتحسين الرياضي، والخوارزميات، وتطوير الويب. وأتعامل مع كل مقرر كفرصة لبناء شيء يعمل من البداية إلى النهاية.",
     "about.p2": "هذه العادة أنتجت عملًا حقيقيًا: ترجمة فورية للمكالمات بالعامية المصرية، ونظامًا خبيرًا للفرز الطبي يشرح قراراته، ومصنّف أخبار يعمل داخل المتصفح.",
     "fact.iti": "ساعة في معسكر ITI للذكاء الاصطناعي وتعلّم الآلة لستة أشهر",
     "fact.applied": "ساعة في برنامج ITI لتطوير الذكاء الاصطناعي التطبيقي",
