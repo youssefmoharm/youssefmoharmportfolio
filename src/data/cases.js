@@ -214,8 +214,8 @@ export const CASES = [
     role: { en: "Machine learning", ar: "تعلّم الآلة" },
     title: { en: "Credit card fraud detection", ar: "كشف احتيال بطاقات الائتمان" },
     summary: {
-      en: "A supervised-learning pipeline that compares classifiers fairly on a heavily imbalanced problem. Results are on 100,000 synthetic transactions shaped like the public European cardholder dataset, not on real card data.",
-      ar: "خط تعلّم خاضع للإشراف يقارن المصنّفات بإنصاف في مشكلة شديدة عدم التوازن. النتائج على 100,000 معاملة اصطناعية بنفس شكل البيانات الأوروبية العامة، لا على بيانات بطاقات حقيقية.",
+      en: "A supervised-learning pipeline that compares four classifiers fairly on a heavily imbalanced problem: 284,807 real card transactions, of which only 492 are fraud.",
+      ar: "خط تعلّم خاضع للإشراف يقارن أربعة مصنّفات بإنصاف في مشكلة شديدة عدم التوازن: 284,807 معاملة حقيقية بالبطاقات، منها 492 فقط احتيالية.",
     },
     problem: {
       en: [
@@ -228,26 +228,28 @@ export const CASES = [
       ],
     },
     steps: [
-      { h: { en: "Scale", ar: "توحيد المقاييس" }, p: { en: "Standardise amount and time alongside the anonymised PCA features.", ar: "توحيد قيم المبلغ والوقت إلى جانب سمات PCA المجهولة." } },
-      { h: { en: "Rebalance with SMOTE", ar: "إعادة التوازن بـ SMOTE" }, p: { en: "Synthesise minority-class examples on the training split only, so evaluation stays honest.", ar: "توليد أمثلة للفئة الأقل في جزء التدريب فقط حتى يبقى التقييم نزيهًا." } },
-      { h: { en: "Train three models", ar: "تدريب ثلاثة نماذج" }, p: { en: "Logistic Regression, KNN and Random Forest, each in the same pipeline and tested on the same rows.", ar: "Logistic Regression وKNN وRandom Forest، كل منها داخل خط المعالجة نفسه ومُختبَر على الصفوف نفسها." } },
-      { h: { en: "Judge on the right metrics", ar: "التقييم بالمقاييس الصحيحة" }, p: { en: "Precision, recall, F1 and ROC-AUC rather than accuracy, which is misleading here.", ar: "الدقة النوعية والاسترجاع وF1 وROC-AUC بدلًا من الدقة العامة المضللة هنا." } },
+      { h: { en: "Hold out a test set", ar: "عزل بيانات الاختبار" }, p: { en: "Remove repeated transactions, then set aside 55,133 of them, 95 of which are fraud. They were scored once, after every choice had been made.", ar: "حذف المعاملات المكررة، ثم عزل 55,133 معاملة منها 95 احتيالية. اختُبرت مرة واحدة بعد حسم كل الاختيارات." } },
+      { h: { en: "Compare four models", ar: "مقارنة أربعة نماذج" }, p: { en: "XGBoost, Random Forest, KNN and Logistic Regression in the same pipeline, each cross-validated with SMOTE, with undersampling and with no balancing.", ar: "XGBoost وRandom Forest وKNN وLogistic Regression داخل خط المعالجة نفسه، مع تقييم كل منها بالتحقق المتقاطع باستخدام SMOTE وتقليل العينات وبدون موازنة." } },
+      { h: { en: "Choose the threshold", ar: "اختيار حد القرار" }, p: { en: "Set each model’s cut-off from cross-validation predictions instead of assuming 0.5.", ar: "تحديد حد القرار لكل نموذج من توقعات التحقق المتقاطع بدلًا من افتراض 0.5." } },
+      { h: { en: "Judge on the right metrics", ar: "التقييم بالمقاييس الصحيحة" }, p: { en: "Precision, recall and PR AUC at the real fraud rate, because accuracy is misleading here. XGBoost led in cross-validation, with Random Forest close behind.", ar: "الدقة النوعية والاسترجاع وPR AUC عند نسبة الاحتيال الحقيقية، لأن الدقة العامة مضللة هنا. تصدّر XGBoost في التحقق المتقاطع، يليه Random Forest بفارق صغير." } },
     ],
     metrics: [
-      { v: "0.86", l: { en: "precision of the original Random Forest on a small, balanced 98-row test set", ar: "الدقة النوعية للنموذج الأصلي على بيانات اختبار صغيرة ومتوازنة من 98 صفًا" } },
-      { v: "0.014", l: { en: "precision of the same model on 20,000 synthetic rows at a realistic fraud rate", ar: "الدقة النوعية للنموذج نفسه على 20,000 صف اصطناعي بنسبة احتيال واقعية" } },
+      { v: "77%", l: { en: "of fraud caught: 73 of 95 cases (95% interval: 68% to 84%)", ar: "من الاحتيال كُشف: 73 من 95 حالة (فترة ثقة 95%: من 68% إلى 84%)" } },
+      { v: "90%", l: { en: "precision: 8 false alarms in 55,133 transactions (95% interval: 84% to 96%)", ar: "دقة نوعية: 8 إنذارات خاطئة في 55,133 معاملة (فترة ثقة 95%: من 84% إلى 96%)" } },
     ],
     lessons: {
       en: [
-        "On imbalanced data the choice of metric is the most important modelling decision.",
-        "Resample after splitting. Oversampling before the split leaks synthetic copies into the test set.",
+        "Test at the real fraud rate. The first version tested on data that was half fraud; repeated on this dataset, that method reports 97% precision, but the same model would reach only about 5% at the real rate.",
+        "Balancing is not always the answer. Every model scored best in cross-validation without SMOTE or undersampling, and choosing the threshold did the job instead.",
+        "The dataset covers two days in September 2013, so these results say nothing about today’s fraud.",
       ],
       ar: [
-        "في البيانات غير المتوازنة يكون اختيار المقياس أهم قرار في بناء النموذج.",
-        "أعد أخذ العينات بعد التقسيم. زيادة العينات قبل التقسيم تسرّب نسخًا مصطنعة إلى بيانات الاختبار.",
+        "اختبر عند نسبة الاحتيال الحقيقية. اختُبرت النسخة الأولى على بيانات نصفها احتيال؛ وعند تكرار الطريقة نفسها على هذه البيانات تظهر دقة نوعية 97%، بينما لا يتجاوز النموذج نفسه نحو 5% عند النسبة الحقيقية.",
+        "الموازنة ليست الحل دائمًا. حققت كل النماذج أفضل نتائجها في التحقق المتقاطع دون SMOTE أو تقليل العينات، وكان اختيار حد القرار هو ما أدى الغرض.",
+        "تغطي البيانات يومين من سبتمبر 2013، لذا لا تقول هذه النتائج شيئًا عن احتيال اليوم.",
       ],
     },
-    stack: ["Python", "Scikit-learn", "imbalanced-learn", "Pandas", "NumPy"],
+    stack: ["Python", "Scikit-learn", "XGBoost", "imbalanced-learn", "Pandas", "NumPy"],
   },
   {
     id: "medical-diagnosis",
