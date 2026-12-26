@@ -287,7 +287,7 @@ export const EXPERIENCE = [
     title: "B.Sc. in Computer Science",
     org: "Alamein International University (AIU)",
     period: "2023 — Expected 2027",
-    location: "Alexandria, Egypt",
+    location: "New Alamein, Egypt",
     description:
       "Focused coursework spanning AI, algorithms, and software engineering with a consistent emphasis on building deployable, tested systems.",
     points: [
