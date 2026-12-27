@@ -93,7 +93,7 @@ function Row({ field, top, bottom, text, stat, credit, tech, visual, flip = fals
   );
 }
 
-const MORE = ["medical-diagnosis", "fraud-detection", "examly", "nerve", "image-enhancer"];
+const MORE = ["misinformation", "medical-diagnosis", "fraud-detection", "examly", "image-enhancer"];
 
 function Carousel() {
   const { t, lang, dir: textDir } = usePrefs();
@@ -207,7 +207,7 @@ function Carousel() {
 const FEATURED = [
   { id: "volingo", key: "voice", field: "wave", url: "VoLingo Live Voice" },
   { id: "text-to-sql-platform", key: "sql", field: "net", url: "iti-text-to-sql-platform.vercel.app" },
-  { id: "misinformation", key: "news", field: "sphere", url: "second-read-youssef-moharm.vercel.app" },
+  { id: "nerve", key: "store", field: "sphere", url: "nerveey.shop" },
 ];
 
 export default function Work() {
