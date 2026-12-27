@@ -7,7 +7,7 @@ import { usePrefs } from "../lib/prefs";
 import Logo from "./Logo";
 
 const GIVE_UP = 3500; // ms after which the page opens even if something is still loading
-const HOME = 750; // ms the logo takes to reach its place in the header
+const HOME = 900; // ms the logo takes to reach its place in the header
 const SKIP = ["pointerdown", "keydown", "wheel", "touchmove"];
 const NOISE = "<>/{}[]=+*01#";
 

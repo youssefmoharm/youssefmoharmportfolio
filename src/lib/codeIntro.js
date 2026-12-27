@@ -9,14 +9,15 @@ import { M_STEMS, STROKE, Y_ARMS } from "./monogram.js";
  *
  * It knows nothing about React or real time: call step(seconds, loaded) for each frame.
  */
-const TYPE = 0.6; // seconds for the code to type itself
-const LIFT = 0.35; // when the first characters leave it
-const SPREAD = 0.6; // from the first departure to the last, if everything has loaded
-const FLIGHT = 0.75; // one character's way to the logo
-const READ = 0.12; // the logo stands in letters
-const MELT = 0.4; // the letters become solid strokes
-const HOLD = 0.22; // the finished logo shines
-const BREAK = 0.6; // the screen comes apart
+// about 7 seconds from the first letter to the open page
+const TYPE = 1.6; // seconds for the code to type itself
+const LIFT = 1.1; // when the first characters leave it
+const SPREAD = 1.6; // from the first departure to the last, if everything has loaded
+const FLIGHT = 1.7; // one character's way to the logo
+const READ = 0.5; // the logo stands in letters
+const MELT = 0.7; // the letters become solid strokes
+const HOLD = 0.5; // the finished logo shines
+const BREAK = 0.85; // the screen comes apart
 
 const VIEW = { x: 6, y: 8, w: 52, h: 49 }; // the viewBox of <Logo>
 const NOISE = "01{}[]()<>=+*/&|!?#$%;:_abcdefxyzλΣ";
@@ -100,7 +101,7 @@ export function createCodeIntro(canvas, { w, h, dpr, ink, accent, soft, night })
       const line = lines[(r + p * 37) % lines.length];
       const left = p * paneCols + 1;
       const y = (r + 0.5) * rh;
-      const start = rand() * 0.22;
+      const start = rand() * TYPE * 0.35;
       const n = Math.min(line.length, paneCols - 3);
       const pace = (TYPE - start) / Math.max(24, n);
       carets.push({ left, y, start, pace, n });
@@ -232,7 +233,7 @@ export function createCodeIntro(canvas, { w, h, dpr, ink, accent, soft, night })
       const n = (time - c.start) / c.pace;
       if (c.n && n > 0 && n < c.n) ctx.fillRect((c.left + Math.floor(n) + 1) * cw, c.y - size * 0.55, cw * 0.8, size * 1.1);
     }
-    ctx.globalAlpha = clamp((time - 0.15) / 0.6);
+    ctx.globalAlpha = clamp((time - LIFT * 0.6) / 1);
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, w, h);
 
@@ -255,7 +256,7 @@ export function createCodeIntro(canvas, { w, h, dpr, ink, accent, soft, night })
           const s = mix(size, font * 1.25, inOut(u)) * (1 + bump * f.near);
           const ch = u < 0.1 ? f.ch : noise[(beat * 7 + f.seed) % noise.length];
           for (let g = 2; g > 0; g--) {
-            const v = u - g * 0.035;
+            const v = u - g * 0.02;
             if (v <= 0) continue;
             const [gx, gy] = spot(f, v);
             ctx.globalAlpha = 0.26 / g;
