@@ -103,7 +103,7 @@ export default function Header({ go, isHome }) {
         <div className="relative flex h-[72px] items-center justify-between gap-1.5 px-[clamp(20px,2.4vw,46px)] font-display text-[15px] tracking-[-0.02em] text-ink rtl:tracking-normal">
           <div className="flex items-center gap-1.5 sm:gap-2">
             <a href={localize("/", lang)} onClick={(e) => jump(e, "home")} className={`${CHIP} w-[52px]`} aria-label={t("nav.top")}>
-              <Logo className="h-[18px] w-auto" />
+              <Logo className="h-[21px] w-auto" />
             </a>
             <button
               type="button"

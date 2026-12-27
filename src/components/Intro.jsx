@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { introShouldPlay, loadCritical, markIntroDone } from "../lib/intro";
 import { currentPath } from "../lib/router";
 import { HERO_CRITICAL, robotFile } from "../data/heroScreens";
+import { M_STEMS, STROKE, Y_ARMS } from "../lib/monogram";
 import { usePrefs } from "../lib/prefs";
 
 const EASE = [0.76, 0, 0.24, 1];
@@ -12,9 +13,10 @@ const LIT = 200; // ms it glows once complete
 
 // the monogram's strokes, in the order they are drawn, with where each starts and ends
 const STROKES = [
-  { d: "M3 4 L17 22 L17 40", from: 0, to: 0.45 },
-  { d: "M31 4 L17 22", from: 0.15, to: 0.5 },
-  { d: "M31 40 L31 4 L45 24 L59 4 L59 40", from: 0.35, to: 1 },
+  { d: M_STEMS[0], from: 0, to: 0.4, ink: "rgb(var(--ink))" },
+  { d: M_STEMS[1], from: 0.15, to: 0.55, ink: "rgb(var(--ink))" },
+  { d: Y_ARMS[0], from: 0.35, to: 1, ink: "url(#ym-intro-g)" },
+  { d: Y_ARMS[1], from: 0.35, to: 0.8, ink: "url(#ym-intro-g)" },
 ];
 const clamp = (v) => Math.min(1, Math.max(0, v));
 
@@ -93,7 +95,7 @@ export default function Intro() {
 
           <div className="relative flex flex-col items-center">
             <motion.svg
-              viewBox="-4 -4 72 52"
+              viewBox="-4 4 72 57"
               className="w-[clamp(9rem,26vmin,15rem)] overflow-visible"
               fill="none"
               initial={{ opacity: 0, scale: 0.9 }}
@@ -101,7 +103,7 @@ export default function Intro() {
               transition={{ duration: lit ? 0.45 : 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
               <defs>
-                <linearGradient id="ym-intro-g" x1="3" y1="4" x2="59" y2="40" gradientUnits="userSpaceOnUse">
+                <linearGradient id="ym-intro-g" x1="11" y1="13" x2="53" y2="52" gradientUnits="userSpaceOnUse">
                   <stop stopColor="rgb(var(--accent-soft))" />
                   <stop offset="0.55" stopColor="rgb(var(--accent))" />
                   <stop offset="1" stopColor="rgb(var(--accent-deep))" />
@@ -116,23 +118,17 @@ export default function Intro() {
                 </filter>
                 <mask id="ym-intro-mask">
                   {STROKES.map((s) => (
-                    <path key={s.d} d={s.d} stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <path key={s.d} d={s.d} stroke="#fff" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
                   ))}
                 </mask>
               </defs>
 
               {/* the faint track the strokes fill in */}
-              {STROKES.map((s) => (
-                <path
-                  key={`track-${s.d}`}
-                  d={s.d}
-                  stroke="currentColor"
-                  className="text-ink/10"
-                  strokeWidth="6.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              ))}
+              <g className="text-ink" opacity="0.1">
+                {STROKES.map((s) => (
+                  <path key={`track-${s.d}`} d={s.d} stroke="currentColor" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
+                ))}
+              </g>
 
               {/* glow under the strokes: brightens as it loads, flares when lit */}
               <motion.g
@@ -145,8 +141,8 @@ export default function Intro() {
                     key={`glow-${s.d}`}
                     d={s.d}
                     pathLength="1"
-                    stroke="url(#ym-intro-g)"
-                    strokeWidth="9"
+                    stroke={s.ink}
+                    strokeWidth={STROKE + 2.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeDasharray="1 1"
@@ -163,8 +159,8 @@ export default function Intro() {
                     key={`ink-${s.d}`}
                     d={s.d}
                     pathLength="1"
-                    stroke="url(#ym-intro-g)"
-                    strokeWidth="6.5"
+                    stroke={s.ink}
+                    strokeWidth={STROKE}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeDasharray="1 1"
@@ -177,9 +173,9 @@ export default function Intro() {
               {/* a sweep of light across the finished mark */}
               <g mask="url(#ym-intro-mask)">
                 <motion.rect
-                  y="-4"
+                  y="4"
                   width="22"
-                  height="52"
+                  height="57"
                   fill="url(#ym-intro-shine)"
                   initial={{ x: -30 }}
                   animate={{ x: lit ? 72 : -30 }}
