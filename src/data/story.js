@@ -1,8 +1,11 @@
 /*
  * The phone scene after the hero: one step per project. The phone screen is a
  * real capture of the project, already turned to fit the phone in hand.webp
- * (public/hero/story). Every line on the cards comes from the project itself.
+ * (public/hero/story); the store's is a product page with a few parts left out, so
+ * the photo, color and sizes fit on it. Every line on the cards comes from the project itself.
  *
+ *   id      the project's id in portfolioData, whose demo the phone opens
+ *   to      its case study; without one, the button opens the live site
  *   cards   [small label, main line, last line], placed top left, bottom left
  *           and right of the phone
  */
@@ -28,7 +31,7 @@ export const STORY = [
     ],
   },
   {
-    id: "sql",
+    id: "text-to-sql-platform",
     to: "/work/text-to-sql-platform",
     screen: "/hero/story/screen-sql.webp",
     title: { en: "Ask your data.", ar: "اسأل بياناتك." },
@@ -43,18 +46,17 @@ export const STORY = [
     ],
   },
   {
-    id: "second-read",
-    to: "/work/misinformation",
-    screen: "/hero/story/screen-second-read.webp",
-    title: { en: "Check the story.", ar: "تحقّق من الخبر." },
+    id: "nerve",
+    screen: "/hero/story/screen-nerve.webp",
+    title: { en: "Open the store.", ar: "افتح المتجر." },
     text: {
-      en: "Second Read says how much an article reads like fake news, and shows the words that pushed it there.",
-      ar: "يخبرك Second Read إلى أي مدى يشبه المقال الأخبار الزائفة، ويعرض الكلمات التي دفعته إلى ذلك.",
+      en: "NERVE is a live fashion store in Alexandria: pick a color and size, fill the cart, pay on delivery and track the order.",
+      ar: "NERVE متجر أزياء حي في الإسكندرية: اختر اللون والمقاس، واملأ السلة، وادفع عند الاستلام، ثم تتبّع طلبك.",
     },
     cards: [
-      [{ en: "Verdict", ar: "الحكم" }, "Likely fake", "100%"],
-      [{ en: "Pushed toward fake", ar: "كلمات دفعته للزائف" }, "anti, wire", "century wire"],
-      [{ en: "Test accuracy", ar: "دقة الاختبار" }, "95.9%", { en: "7,965 articles", ar: "7,965 مقالًا" }],
+      [{ en: "Color", ar: "اللون" }, "Dark Wash", { en: "100% cotton", ar: "قطن 100%" }],
+      [{ en: "Price", ar: "السعر" }, "EGP 1,300", { en: "cash on delivery", ar: "الدفع عند الاستلام" }],
+      [{ en: "Sizes", ar: "المقاسات" }, { en: "30 to 38", ar: "من 30 إلى 38" }, { en: "size guide included", ar: "مع دليل المقاسات" }],
     ],
   },
 ];

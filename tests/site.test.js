@@ -66,8 +66,8 @@ test("every step on the phone has its picture, both languages and a real page", 
   for (const src of Object.values(STORY_PHOTOS)) assert.ok(inPublic(src.slice(1)), src);
   for (const s of STORY) {
     assert.ok(inPublic(s.screen.slice(1)), s.screen);
-    assert.ok(routes.has(s.to), s.to);
-    assert.ok(PROJECTS.find((p) => p.id === s.to.split("/").pop())?.demo.startsWith("https://"), `${s.id} live site`);
+    if (s.to) assert.ok(routes.has(s.to), s.to);
+    assert.ok(PROJECTS.find((p) => p.id === s.id)?.demo.startsWith("https://"), `${s.id} live site`);
     assert.equal(s.cards.length, 3, s.id);
     for (const words of [s.title, s.text, ...s.cards.flat().filter((w) => typeof w !== "string")]) assert.ok(words.en && words.ar, s.id);
   }
