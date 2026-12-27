@@ -5,7 +5,7 @@ import { EASE } from "../../lib/heroMotion";
 import { pick, usePrefs } from "../../lib/prefs";
 
 // each step's live site is its project's own demo link
-const DEMOS = STORY.map((s) => PROJECTS.find((p) => p.id === s.to.split("/").pop()).demo);
+const DEMOS = STORY.map((s) => PROJECTS.find((p) => p.id === s.id).demo);
 const PLACES = ["top", "low", "side"];
 
 /* The pictures of the phone scene: the shoulder at the left edge, the hand with

@@ -1,4 +1,5 @@
 import { motion, useTransform } from "framer-motion";
+import { PROJECTS } from "../../data/portfolioData";
 import { STORY } from "../../data/story";
 import { pick, usePrefs } from "../../lib/prefs";
 import { Link } from "../../lib/router";
@@ -14,6 +15,8 @@ export default function StoryWords({ step, at, toScene }) {
   const fill = useTransform(at, (v) => Math.min(1, Math.max(0, v - step - 0.5)));
   const off = step < 0;
   const story = STORY[Math.max(step, 0)];
+  const Open = story.to ? Link : "a";
+  const where = story.to ? { to: story.to } : { href: PROJECTS.find((p) => p.id === story.id).demo, target: "_blank", rel: "noopener noreferrer" };
   return (
     <div className="story-words" data-on={off ? undefined : ""} inert={off || undefined}>
       <ol className="story-steps" aria-label={t("story.steps")}>
@@ -31,12 +34,12 @@ export default function StoryWords({ step, at, toScene }) {
           <Kinetic text={pick(story.title, lang)} play={!off} lang={lang} />
         </h2>
         <p>{pick(story.text, lang)}</p>
-        <Link to={story.to} className="hero-pill hero-pill-small">
-          {t("story.open")}
+        <Open {...where} className="hero-pill hero-pill-small">
+          {t(story.to ? "story.open" : "work.live")}
           <span>
             <Arrow className="h-3 w-3" />
           </span>
-        </Link>
+        </Open>
       </div>
     </div>
   );

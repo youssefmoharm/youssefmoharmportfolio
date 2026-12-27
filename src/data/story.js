@@ -1,8 +1,11 @@
 /*
  * The phone scene after the hero: one step per project. The phone screen is a
  * real capture of the project, already turned to fit the phone in hand.webp
- * (public/hero/story). Every line on the cards comes from the project itself.
+ * (public/hero/story); the store's is put together from captures of its header and
+ * collections. Every line on the cards comes from the project itself.
  *
+ *   id      the project's id in portfolioData, whose demo the phone opens
+ *   to      its case study; without one, the button opens the live site
  *   cards   [small label, main line, last line], placed top left, bottom left
  *           and right of the phone
  */
@@ -28,7 +31,7 @@ export const STORY = [
     ],
   },
   {
-    id: "sql",
+    id: "text-to-sql-platform",
     to: "/work/text-to-sql-platform",
     screen: "/hero/story/screen-sql.webp",
     title: { en: "Ask your data.", ar: "اسأل بياناتك." },
@@ -43,18 +46,17 @@ export const STORY = [
     ],
   },
   {
-    id: "second-read",
-    to: "/work/misinformation",
-    screen: "/hero/story/screen-second-read.webp",
-    title: { en: "Check the story.", ar: "تحقّق من الخبر." },
+    id: "nerve",
+    screen: "/hero/story/screen-nerve.webp",
+    title: { en: "Open the store.", ar: "افتح المتجر." },
     text: {
-      en: "Second Read says how much an article reads like fake news, and shows the words that pushed it there.",
-      ar: "يخبرك Second Read إلى أي مدى يشبه المقال الأخبار الزائفة، ويعرض الكلمات التي دفعته إلى ذلك.",
+      en: "NERVE is a live fashion store in Alexandria: browse the collections, fill the cart, pay on delivery and track the order.",
+      ar: "NERVE متجر أزياء حي في الإسكندرية: تصفّح المجموعات، واملأ السلة، وادفع عند الاستلام، ثم تتبّع طلبك.",
     },
     cards: [
-      [{ en: "Verdict", ar: "الحكم" }, "Likely fake", "100%"],
-      [{ en: "Pushed toward fake", ar: "كلمات دفعته للزائف" }, "anti, wire", "century wire"],
-      [{ en: "Test accuracy", ar: "دقة الاختبار" }, "95.9%", { en: "7,965 articles", ar: "7,965 مقالًا" }],
+      [{ en: "Collection", ar: "المجموعة" }, "Core Essentials", { en: "everyday pieces", ar: "قطع لكل يوم" }],
+      [{ en: "Checkout", ar: "الدفع" }, { en: "Cash on delivery", ar: "عند الاستلام" }, { en: "across Egypt", ar: "في كل مصر" }],
+      [{ en: "Built with", ar: "بُني بـ" }, "React", "Supabase"],
     ],
   },
 ];
