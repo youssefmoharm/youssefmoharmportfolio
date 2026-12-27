@@ -3,6 +3,12 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "youssefmoharmportfolio.vercel.app" }],
+      "destination": "https://youssefmoharm.vercel.app/:path",
+      "permanent": true
+    },
+    {
       "source": "/work/cyrkil-voice",
       "destination": "/work/volingo",
       "permanent": true

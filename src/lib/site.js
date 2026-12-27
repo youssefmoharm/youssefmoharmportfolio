@@ -8,7 +8,7 @@ import { CASES } from "../data/cases.js";
 import { NOTES } from "../data/notes.js";
 
 // Change this one line when a custom domain is connected.
-export const SITE = "https://youssefmoharmportfolio.vercel.app";
+export const SITE = "https://youssefmoharm.vercel.app";
 export const LANGS = ["en", "ar"];
 
 /** "/notes" -> "/ar/notes", "/#work" -> "/ar#work". English pages have no prefix. */
