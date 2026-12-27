@@ -146,6 +146,11 @@ export default function Intro() {
           {t("intro.loading")}
         </p>
       </div>
+      <p
+        className={`absolute bottom-[max(2rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-night/85 px-4 py-2 font-display text-[13px] text-ink/70 transition-opacity duration-150 ${leaving ? "opacity-0" : ""}`}
+      >
+        {t("intro.skip")}
+      </p>
     </div>
   );
 }
