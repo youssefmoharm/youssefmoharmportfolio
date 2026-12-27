@@ -1,8 +1,8 @@
 /*
  * The phone scene after the hero: one step per project. The phone screen is a
  * real capture of the project, already turned to fit the phone in hand.webp
- * (public/hero/story); the store's is put together from captures of its header and
- * collections. Every line on the cards comes from the project itself.
+ * (public/hero/story); the store's is a product page with a few parts left out, so
+ * the photo, color and sizes fit on it. Every line on the cards comes from the project itself.
  *
  *   id      the project's id in portfolioData, whose demo the phone opens
  *   to      its case study; without one, the button opens the live site
@@ -50,13 +50,13 @@ export const STORY = [
     screen: "/hero/story/screen-nerve.webp",
     title: { en: "Open the store.", ar: "افتح المتجر." },
     text: {
-      en: "NERVE is a live fashion store in Alexandria: browse the collections, fill the cart, pay on delivery and track the order.",
-      ar: "NERVE متجر أزياء حي في الإسكندرية: تصفّح المجموعات، واملأ السلة، وادفع عند الاستلام، ثم تتبّع طلبك.",
+      en: "NERVE is a live fashion store in Alexandria: pick a color and size, fill the cart, pay on delivery and track the order.",
+      ar: "NERVE متجر أزياء حي في الإسكندرية: اختر اللون والمقاس، واملأ السلة، وادفع عند الاستلام، ثم تتبّع طلبك.",
     },
     cards: [
-      [{ en: "Collection", ar: "المجموعة" }, "Core Essentials", { en: "everyday pieces", ar: "قطع لكل يوم" }],
-      [{ en: "Checkout", ar: "الدفع" }, { en: "Cash on delivery", ar: "عند الاستلام" }, { en: "across Egypt", ar: "في كل مصر" }],
-      [{ en: "Built with", ar: "بُني بـ" }, "React", "Supabase"],
+      [{ en: "Color", ar: "اللون" }, "Dark Wash", { en: "100% cotton", ar: "قطن 100%" }],
+      [{ en: "Price", ar: "السعر" }, "EGP 1,300", { en: "cash on delivery", ar: "الدفع عند الاستلام" }],
+      [{ en: "Sizes", ar: "المقاسات" }, { en: "30 to 38", ar: "من 30 إلى 38" }, { en: "size guide included", ar: "مع دليل المقاسات" }],
     ],
   },
 ];
