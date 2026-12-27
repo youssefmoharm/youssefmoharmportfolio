@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://youssefmoharmportfolio.vercel.app/sitemap.xml
+Sitemap: https://youssefmoharm.vercel.app/sitemap.xml

@@ -10,7 +10,7 @@ import { PLACES } from "../src/lib/worldPlaces.js";
 import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
 import { SCREENS, SIZES, SWING } from "../src/data/swing.js";
 import { STORY, STORY_PHOTOS } from "../src/data/story.js";
-import { localize, pages, parsePath } from "../src/lib/site.js";
+import { SITE, localize, pages, parsePath } from "../src/lib/site.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const inPublic = (p) => existsSync(join(root, "public", decodeURIComponent(p)));
@@ -107,7 +107,12 @@ test("every hero card has its picture, both languages and a working target", () 
 test("an address that moved leads to a page that exists", () => {
   const { redirects } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   const paths = ["en", "ar"].flatMap((lang) => pages(lang).map((p) => localize(p.path, lang)));
-  for (const { source, destination } of redirects) {
+  const oldHosts = redirects.filter((r) => r.has);
+  for (const { has, destination } of oldHosts) {
+    assert.equal(destination, `${SITE}/:path`);
+    assert.ok(has.every((h) => h.type === "host" && h.value !== new URL(SITE).host), "the live address must not redirect to itself");
+  }
+  for (const { source, destination } of redirects.filter((r) => !r.has)) {
     assert.ok(paths.includes(destination), destination);
     assert.ok(!paths.includes(source), `${source} would hide a real page`);
   }
