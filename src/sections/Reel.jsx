@@ -15,6 +15,14 @@ const onPhone = () =>
   window.innerWidth < 768 ||
   (window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) < 768);
 
+// The files have been replaced under the same name before, and phones keep pieces
+// of the old one. Raise the number whenever a video file changes.
+const VERSION = 5;
+const fileFor = (phone) => `/reel/reel-${phone ? 720 : 1080}.mp4?v=${VERSION}`;
+
+// How long a tapped video may show nothing before the page fetches it itself.
+const PATIENCE = 6000;
+
 const isFullscreen = (v) => Boolean(document.fullscreenElement || v.webkitDisplayingFullscreen);
 
 export default function Reel() {
@@ -24,6 +32,8 @@ export default function Reel() {
   const video = useRef(null);
   const track = useRef(null);
   const turning = useRef(false);
+  const wanted = useRef(false); // the visitor asked for it and hasn't stopped it
+  const rescue = useRef({ state: "idle", url: "", timer: 0 });
   const reduce = useReducedMotion();
   const [phone] = useState(onPhone);
   const [started, setStarted] = useState(false);
@@ -61,6 +71,17 @@ export default function Reel() {
     };
   }, [phone]);
 
+  // leaving the page: drop the timer and the copy held in memory
+  useEffect(() => {
+    const r = rescue.current;
+    return () => {
+      clearTimeout(r.timer);
+      if (r.url) URL.revokeObjectURL(r.url);
+      r.url = "";
+      r.state = "idle";
+    };
+  }, []);
+
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start end", "end end"] });
   const scale = useTransform(scrollYProgress, [0.15, 0.75], small || reduce ? [1, 1] : [0.52, 1]);
   const y = useTransform(scrollYProgress, [0.15, 0.75], small || reduce ? [0, 0] : [60, 0]);
@@ -71,7 +92,9 @@ export default function Reel() {
     const v = video.current;
     if (!v) return undefined;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting && !v.paused && !turning.current && !isFullscreen(v)) v.pause();
+      if (e.isIntersecting || turning.current || isFullscreen(v)) return;
+      wanted.current = false; // a copy that arrives later must not start off screen
+      if (!v.paused) v.pause();
     }, { threshold: 0.15 });
     io.observe(v);
     return () => io.disconnect();
@@ -101,31 +124,86 @@ export default function Reel() {
     const v = video.current;
     if (!v) return;
     if (v.paused) play(v);
-    else v.pause();
+    else {
+      wanted.current = false;
+      v.pause();
+    }
   };
 
   const play = async (v) => {
+    wanted.current = true;
     setFailed(false);
     setStarted(true);
     setWaiting(v.readyState < 3);
-    if (v.error) v.load(); // a file that failed needs a fresh request
+    const r = rescue.current;
+    if (r.state === "loading") return; // starts as soon as the copy arrives
+    if (v.error) {
+      if (r.state === "idle") return fetchCopy(v);
+      v.load(); // a file that failed needs a fresh request
+    }
+    clearTimeout(r.timer);
+    if (r.state === "idle" && v.readyState < 3) {
+      r.timer = setTimeout(() => wanted.current && v.readyState < 3 && fetchCopy(v), PATIENCE);
+    }
     try {
       await v.play();
     } catch (err) {
       if (err.name === "AbortError") return; // paused again before it began
-      if (err.name === "NotAllowedError" && !v.muted) {
-        // some phones refuse sound (battery or data saving): play it silent
-        v.muted = true;
-        setMuted(true);
-        v.play().catch(fail);
-      } else fail();
+      if (err.name !== "NotAllowedError") return broken(v);
+      if (v.muted) return rest();
+      // some phones refuse sound (battery or data saving): play it silent
+      v.muted = true;
+      setMuted(true);
+      v.play().catch((e) => {
+        if (e.name === "AbortError") return;
+        if (e.name === "NotAllowedError") rest();
+        else broken(v);
+      });
     }
   };
 
-  // back to the poster, with a line saying what happened
-  const fail = () => {
+  // An iPhone loads video through a separate system player, which can be refused
+  // or hang while the page itself loads fine. So the page downloads the file and
+  // hands it over from memory. The first request keeps its chance meanwhile.
+  const fetchCopy = async (v) => {
+    const r = rescue.current;
+    if (r.state !== "idle") return;
+    r.state = "loading";
+    try {
+      const res = await fetch(fileFor(phone), { cache: "reload" });
+      if (!res.ok || !res.headers.get("content-type")?.startsWith("video/")) throw new Error(`video: ${res.status}`);
+      const blob = await res.blob();
+      if (video.current !== v) return;
+      if (!v.error && v.readyState >= 3) {
+        r.state = "idle"; // it came through on its own after all
+        return;
+      }
+      r.url = URL.createObjectURL(blob);
+      r.state = "ready";
+      v.src = r.url;
+      if (wanted.current) play(v);
+    } catch {
+      r.state = "idle";
+      if (video.current === v && wanted.current && (v.error || v.readyState < 3)) fail();
+    }
+  };
+
+  const broken = (v) => {
+    if (rescue.current.state === "ready") fail();
+    else fetchCopy(v);
+  };
+
+  // back to the poster, waiting for another tap
+  const rest = () => {
+    wanted.current = false;
+    clearTimeout(rescue.current.timer);
     setWaiting(false);
     setStarted(false);
+  };
+
+  // the same, with a line saying what happened
+  const fail = () => {
+    rest();
     setFailed(true);
   };
 
@@ -147,6 +225,7 @@ export default function Reel() {
   };
 
   const ended = () => {
+    wanted.current = false;
     setStarted(false);
     setProg(0);
     setLine("");
@@ -170,7 +249,7 @@ export default function Reel() {
               ref={video}
               className="absolute inset-0 h-full w-full object-contain"
               poster={phone ? "/reel/poster-720.webp" : "/reel/poster.webp"}
-              src={phone ? "/reel/reel-720.mp4" : "/reel/reel-1080.mp4"}
+              src={fileFor(phone)}
               muted={muted}
               playsInline
               preload="metadata"
@@ -183,7 +262,7 @@ export default function Reel() {
                 setWaiting(false);
               }}
               onTimeUpdate={(e) => setProg(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
-              onError={() => started && fail()}
+              onError={(e) => broken(e.currentTarget)}
               onEnded={ended}
               onClick={toggle}
             >
@@ -213,7 +292,10 @@ export default function Reel() {
 
             {failed && (
               <p role="alert" className="pointer-events-none absolute inset-x-4 bottom-4 mx-auto w-fit rounded-lg bg-black/75 px-4 py-2 text-center text-sm text-white">
-                {t("reel.failed")}
+                {t("reel.failed")}{" "}
+                <a href={fileFor(phone)} target="_blank" rel="noopener" className="pointer-events-auto underline underline-offset-4">
+                  {t("reel.direct")}
+                </a>
               </p>
             )}
 
