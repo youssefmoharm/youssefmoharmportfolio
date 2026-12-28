@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { usePrefs } from "../lib/prefs";
+import { reelSources } from "../lib/reelFiles";
 
 /*
  * Showreel: a glowing video card pinned in the middle of the screen that grows
@@ -15,13 +16,14 @@ const onPhone = () =>
   window.innerWidth < 768 ||
   (window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) < 768);
 
-// The files have been replaced under the same name before, and phones keep pieces
-// of the old one. Raise the number whenever a video file changes.
-const VERSION = 5;
-const fileFor = (phone) => `/reel/reel-${phone ? 720 : 1080}.mp4?v=${VERSION}`;
-
 // How long a tapped video may show nothing before the page fetches it itself.
 const PATIENCE = 6000;
+
+const download = async (url) => {
+  const res = await fetch(url, { cache: "reload" });
+  if (!res.ok || !res.headers.get("content-type")?.startsWith("video/")) throw new Error(`video: ${res.status}`);
+  return res.blob();
+};
 
 const isFullscreen = (v) => Boolean(document.fullscreenElement || v.webkitDisplayingFullscreen);
 
@@ -36,6 +38,7 @@ export default function Reel() {
   const rescue = useRef({ state: "idle", url: "", timer: 0 });
   const reduce = useReducedMotion();
   const [phone] = useState(onPhone);
+  const [main, spare] = reelSources(phone ? 720 : 1080);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [waiting, setWaiting] = useState(false);
@@ -170,9 +173,7 @@ export default function Reel() {
     if (r.state !== "idle") return;
     r.state = "loading";
     try {
-      const res = await fetch(fileFor(phone), { cache: "reload" });
-      if (!res.ok || !res.headers.get("content-type")?.startsWith("video/")) throw new Error(`video: ${res.status}`);
-      const blob = await res.blob();
+      const blob = await download(main).catch(() => download(spare));
       if (video.current !== v) return;
       if (!v.error && v.readyState >= 3) {
         r.state = "idle"; // it came through on its own after all
@@ -249,7 +250,7 @@ export default function Reel() {
               ref={video}
               className="absolute inset-0 h-full w-full object-contain"
               poster={phone ? "/reel/poster-720.webp" : "/reel/poster.webp"}
-              src={fileFor(phone)}
+              src={main}
               muted={muted}
               playsInline
               preload="metadata"
@@ -293,7 +294,7 @@ export default function Reel() {
             {failed && (
               <p role="alert" className="pointer-events-none absolute inset-x-4 bottom-4 mx-auto w-fit rounded-lg bg-black/75 px-4 py-2 text-center text-sm text-white">
                 {t("reel.failed")}{" "}
-                <a href={fileFor(phone)} target="_blank" rel="noopener" className="pointer-events-auto underline underline-offset-4">
+                <a href={main} target="_blank" rel="noopener" className="pointer-events-auto underline underline-offset-4">
                   {t("reel.direct")}
                 </a>
               </p>
