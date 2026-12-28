@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { REEL_SHA256 } from "../src/lib/reelFiles.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -42,6 +44,13 @@ test("Arabic copy and case studies refer to real projects", () => {
 
 test("the chat knowledge has no empty values in it", () => {
   assert.doesNotMatch(knowledgeText(), /\b(undefined|null|NaN)\b/);
+});
+
+test("the showreel files are the ones the outside copy was pinned to", () => {
+  for (const [size, sum] of Object.entries(REEL_SHA256)) {
+    const file = readFileSync(new URL(`../public/reel/reel-${size}.mp4`, import.meta.url));
+    assert.equal(createHash("sha256").update(file).digest("hex"), sum, `reel-${size}.mp4 changed: see src/lib/reelFiles.js`);
+  }
 });
 
 test("the showreel captions match in both languages and fit the video", () => {
