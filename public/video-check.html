@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Video check</title>
+<style>
+body{margin:0;padding:18px;background:#0b0b0c;color:#f3efe6;font:16px/1.45 -apple-system,system-ui,sans-serif}
+button{width:100%;padding:18px;border:0;border-radius:14px;background:#d9b26a;color:#111;font:600 19px inherit}
+button:disabled{opacity:.5}
+.r{display:flex;gap:12px;align-items:center;margin-top:12px}
+video{width:112px;height:63px;background:#222;border-radius:8px;flex:none}
+b{display:block}small{color:#bdb6a6;word-break:break-word}
+#end{margin-top:14px;font-weight:600}#ua{margin-top:12px;font-size:11px;color:#8d877a;word-break:break-word}
+</style>
+</head>
+<body>
+<button id="go">Tap to check the video</button>
+<div id="list"></div><div id="end"></div><div id="ua"></div>
+<script>
+var live = "https://youssefmoharm.vercel.app/reel/reel-720.mp4?v=5";
+var cdn = "https://cdn.jsdelivr.net/gh/youssefmoharm/youssefmoharmportfolio@05d26ec855a11d89fd8ff0ddd85a3a9092c3bf8e/public/reel/reel-720.mp4";
+var tests = [
+  { name: "1. Your site", url: live },
+  { name: "2. Outside copy", url: cdn },
+  { name: "3. Downloaded from your site", url: live, memory: true },
+  { name: "4. Downloaded from outside", url: cdn, memory: true }
+];
+document.getElementById("ua").textContent = navigator.userAgent + " | " + innerWidth + "x" + innerHeight;
+tests.forEach(function (t) {
+  var row = document.createElement("div"); row.className = "r";
+  t.v = document.createElement("video");
+  t.v.muted = true; t.v.playsInline = true; t.v.setAttribute("playsinline", ""); t.v.preload = "none";
+  if (!t.memory) t.v.src = t.url;
+  var words = document.createElement("div");
+  var b = document.createElement("b"); b.textContent = t.name;
+  t.out = document.createElement("small"); t.out.textContent = "waiting";
+  words.append(b, t.out); row.append(t.v, words); document.getElementById("list").append(row);
+});
+function say(t, ok, s) { t.out.textContent = (ok === null ? "" : ok ? "\u2705 " : "\u274C ") + s; }
+function watch(t, note) {
+  return new Promise(function (done) {
+    var v = t.v, from = Date.now(), why = "";
+    v.play().catch(function (e) { why = e.name; });
+    var id = setInterval(function () {
+      var s = Math.round((Date.now() - from) / 1000);
+      if (v.currentTime > 1 && v.videoWidth) { say(t, true, "plays" + note); }
+      else if (v.error) { say(t, false, "error " + v.error.code + " " + (v.error.message || "") + " " + why + note); }
+      else if (s >= 20) { say(t, false, "nothing after 20 s, state " + v.readyState + "/" + v.networkState + " " + why + note); }
+      else { say(t, null, "trying, " + s + " s"); return; }
+      clearInterval(id); v.pause(); done();
+    }, 300);
+  });
+}
+document.getElementById("go").onclick = function () {
+  this.disabled = true; this.textContent = "Checking, up to 1 minute";
+  var button = this;
+  Promise.all(tests.map(function (t) {
+    if (!t.memory) return watch(t, "");
+    var from = Date.now(), ctl = new AbortController(), stop = setTimeout(function () { ctl.abort(); }, 40000);
+    say(t, null, "downloading");
+    return fetch(t.url, { cache: "reload", signal: ctl.signal }).then(function (r) {
+      var note = " (" + r.status + " " + (r.headers.get("content-type") || "?") + ")";
+      if (!r.ok) throw new Error("refused" + note);
+      return r.blob().then(function (b) {
+        clearTimeout(stop);
+        t.v.src = URL.createObjectURL(b);
+        return watch(t, note + ", " + (b.size / 1e6).toFixed(1) + " MB in " + ((Date.now() - from) / 1000).toFixed(0) + " s");
+      });
+    }).catch(function (e) { clearTimeout(stop); say(t, false, e.name + ": " + e.message); });
+  })).then(function () {
+    button.textContent = "Done";
+    document.getElementById("end").textContent = "Finished. Please take a screenshot of this page and send it.";
+  });
+};
+</script>
+</body>
+</html>
