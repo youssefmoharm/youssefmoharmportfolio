@@ -102,6 +102,8 @@ export default function App() {
   const scrollToEl = useCallback((id, smooth = true) => {
     const el = id === "home" ? document.body : document.getElementById(id);
     if (!el) return false;
+    // after a route change Lenis still has the last page's height and would stop short
+    if (!smooth) lenis.current?.resize();
     if (lenis.current) lenis.current.scrollTo(id === "home" ? 0 : el, { offset: -20, duration: smooth ? 1.4 : 0, immediate: !smooth });
     else if (id === "home") window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
     else el.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
