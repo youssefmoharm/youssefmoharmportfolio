@@ -2,7 +2,7 @@
 
 My personal site, in English and Arabic with light and dark themes. It has project case studies, short engineering notes, certificates, a few small in-browser demos and an assistant that answers questions about my work.
 
-**Live:** https://youssefmoharm.vercel.app
+**Live:** https://youssefmoharm.is-a.dev
 
 ## Stack
 
