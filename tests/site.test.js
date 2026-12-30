@@ -109,8 +109,10 @@ test("an address that moved leads to a page that exists", () => {
   const paths = ["en", "ar"].flatMap((lang) => pages(lang).map((p) => localize(p.path, lang)));
   const oldHosts = redirects.filter((r) => r.has);
   for (const { has, destination } of oldHosts) {
-    assert.equal(destination, `${SITE}/:path`);
-    assert.ok(has.every((h) => h.type === "host" && h.value !== new URL(SITE).host), "the live address must not redirect to itself");
+    // Vercel's own address, so links already sent out don't depend on the free is-a.dev service.
+    assert.equal(destination, "https://youssefmoharm.vercel.app/:path");
+    const live = [new URL(SITE).host, new URL(destination).host];
+    assert.ok(has.every((h) => h.type === "host" && !live.includes(h.value)), "a live address must not redirect");
   }
   for (const { source, destination } of redirects.filter((r) => !r.has)) {
     assert.ok(paths.includes(destination), destination);
