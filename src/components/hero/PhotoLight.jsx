@@ -1,18 +1,18 @@
 import { useEffect, useRef } from "react";
-import { ROBOT, robotFile } from "../../data/heroScreens";
-import { ANDROID, LAMP } from "../../lib/androidLight";
+import { photoFile, ROBOT } from "../../data/heroScreens";
+import { LAMP, PHOTO_LIGHT } from "../../lib/faceLight";
 import { glPicture, loadPicture, steadyRatio } from "../../lib/glPicture";
 
 const FRAG = `precision highp float;
 varying vec2 uv;
-${ANDROID}
-void main(){ gl_FragColor = android(uv); }`;
+${PHOTO_LIGHT}
+void main(){ gl_FragColor = photo(uv); }`;
 
-/* The android's picture, lit by a lamp that follows the mouse, with the nearer
-   parts of the head shifting more than the far ones. `mx` and `my` are the eased
-   mouse, -.5 to .5. It draws only when they change, and the plain picture under it
-   stays if WebGL is missing. */
-export default function AndroidLight({ mx, my, onLive }) {
+/* The photo, lit by a lamp that follows the mouse, with the nearer parts of the
+   head shifting more than the far ones. `mx` and `my` are the eased mouse, -.5 to
+   .5. It draws only when they change, and the plain picture under it stays if WebGL
+   is missing. */
+export default function PhotoLight({ mx, my, onLive }) {
   const ref = useRef(null);
   useEffect(() => {
     let alive = true;
@@ -36,10 +36,10 @@ export default function AndroidLight({ mx, my, onLive }) {
     };
     const stops = [mx.on("change", ask), my.on("change", ask)];
     window.addEventListener("resize", ask);
-    Promise.all([loadPicture(robotFile()), loadPicture(ROBOT.shape)])
-      .then(([robot, shape]) => {
+    Promise.all([loadPicture(photoFile()), loadPicture(ROBOT.shape)])
+      .then(([person, shape]) => {
         if (!alive) return;
-        stage = glPicture(ref.current, FRAG, { robot, shape });
+        stage = glPicture(ref.current, FRAG, { person, shape });
         if (!stage) return;
         look = stage.at("look");
         lamp = stage.at("lamp");

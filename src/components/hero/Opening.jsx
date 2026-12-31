@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ROBOT, robotFile } from "../../data/heroScreens";
+import { photoFile, ROBOT } from "../../data/heroScreens";
 import { loadPicture, steadyRatio } from "../../lib/glPicture";
 import { introTo, useIntroAt } from "../../lib/intro";
 import { CUES, LENGTH, plateWall } from "../../lib/plateWall";
@@ -22,10 +22,10 @@ export default function Opening() {
     if (gone) return undefined;
     let alive = true;
     let film = null;
-    getting.current = Promise.all([loadPicture(robotFile()), loadPicture(ROBOT.shape)]).then(([robot, shape]) => {
+    getting.current = Promise.all([loadPicture(photoFile()), loadPicture(ROBOT.shape)]).then(([person, shape]) => {
       if (!alive) return null;
       const portrait = ref.current.parentElement.querySelector(".hero-portrait");
-      film = plateWall(ref.current, portrait, { robot, shape });
+      film = plateWall(ref.current, portrait, { person, shape });
       film?.draw(1.5); // the first frame with everything in it is the slow one
       film?.draw(0);
       return film;

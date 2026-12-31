@@ -71,10 +71,10 @@ export const HERO_RING = [
  * The two faces in the middle, one over the other on the same canvas size
  * (1432 x 1790), so that the eyes, mouth and collar of both are in the same place.
  *
- * ROBOT is what the page shows. shape.webp says which way each part of it faces
- * and how near it is, for the light that moves over it (src/lib/androidLight.js).
- * PHOTO is under it. Each folder in public/hero holds one version of the photo;
- * to switch, change VERSION. Files ending in -sm are 760 px wide.
+ * PHOTO is what the page shows. Each folder in public/hero holds one version of it;
+ * to switch, change VERSION. ROBOT is behind it. shape.webp says which way each part
+ * of the face points and how near it is, for the light on both (src/lib/faceLight.js).
+ * Files ending in -sm are 760 px wide.
  */
 const pair = (path) => ({
   src: `${path}.webp`,
@@ -91,7 +91,7 @@ const suited = (picture) => (typeof window !== "undefined" && window.matchMedia(
 export const robotFile = () => suited(ROBOT);
 export const photoFile = () => suited(PHOTO);
 
-/* What the loader waits for, besides robotFile(): the android's shape and the cards
+/* What the loader waits for, besides photoFile(): the shape of the face and the cards
    nearest the front. */
 export const HERO_CRITICAL = [
   ROBOT.shape,

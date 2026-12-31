@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { introShouldPlay, introTo, loadCritical, useIntroAt } from "../lib/intro";
 import { currentPath } from "../lib/router";
-import { HERO_CRITICAL, robotFile } from "../data/heroScreens";
+import { HERO_CRITICAL, photoFile } from "../data/heroScreens";
 import { createCodeIntro, logoBox } from "../lib/codeIntro";
 import { usePrefs } from "../lib/prefs";
 import Logo from "./Logo";
@@ -63,7 +63,7 @@ export default function Intro() {
     let left = false;
     let seat = null; // the header's own logo, hidden until this one lands on it
     let move = null;
-    loadCritical(currentPath() === "/" ? [...HERO_CRITICAL, { src: robotFile() }] : [], (f) => (real = f));
+    loadCritical(currentPath() === "/" ? [...HERO_CRITICAL, { src: photoFile() }] : [], (f) => (real = f));
 
     const leave = () => {
       if (left) return;

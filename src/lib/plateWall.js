@@ -1,11 +1,11 @@
-import { ANDROID, LAMP, blurredCopy } from "./androidLight";
+import { LAMP, PHOTO_LIGHT, blurredCopy } from "./faceLight";
 import { glFit, glProgram, glTextures } from "./glPicture";
 
 /*
  * The opening film, one WebGL scene over the whole first screen. A dark wall of
  * metal plates comes out of the black as a warm lamp passes over it. Starting at
  * the face, the plates turn over one after another, and on their backs is the
- * android; the rest turn away into nothing. The camera meanwhile straightens and
+ * photo; the rest turn away into nothing. The camera meanwhile straightens and
  * moves back, the picture comes into focus, and at the end the plates lie flat
  * and close exactly where the page's own portrait stands, so it can take over.
  *
@@ -64,11 +64,11 @@ varying vec3 normal, place;
 varying float back, open;
 uniform vec3 torch; // the lamp over the wall, from the face, in plates' pixels
 uniform float size, dark;
-${ANDROID}
+${PHOTO_LIGHT}
 void main(){
   if (back > .5) {
     if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) discard;
-    vec4 c = android(uv);
+    vec4 c = photo(uv);
     if (c.a < .01) discard;
     // a plate that is still turning catches the lamp
     c.rgb += GOLD * pow(max(0., 1. - abs(open - .72) * 4.), 2.) * .22 * c.a;
@@ -110,14 +110,14 @@ const part = (t, a, b) => {
 };
 const mix = (a, b, k) => a + (b - a) * k;
 
-/** `portrait` is the element the android ends up in. Null where WebGL is missing. */
-export function plateWall(canvas, portrait, { robot, shape }) {
+/** `portrait` is the element the photo ends up in. Null where WebGL is missing. */
+export function plateWall(canvas, portrait, { person, shape }) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: true });
   const prog = gl && glProgram(gl, VERT, FRAG);
   if (!prog) return null;
-  glTextures(gl, prog, { robot, shape, blurred: blurredCopy(robot) });
+  glTextures(gl, prog, { person, shape, blurred: blurredCopy(person) });
   const at = {};
-  for (const k of ["stage", "face", "frame", "size", "t", "flat_", "turn", "zoom", "torch", "dark", "look", "lamp", "glow", "soften"]) at[k] = gl.getUniformLocation(prog, k);
+  for (const k of ["stage", "face", "frame", "size", "t", "flat_", "turn", "zoom", "torch", "dark", "look", "lamp", "soften"]) at[k] = gl.getUniformLocation(prog, k);
 
   const W = canvas.clientWidth;
   const H = canvas.clientHeight;
@@ -173,7 +173,6 @@ export function plateWall(canvas, portrait, { robot, shape }) {
       const pass = part(t, 1.9, 3.4);
       const rest = part(t, 3.3, 4.5);
       gl.uniform2f(at.lamp, mix(mix(-0.2, 0.95, pass), LAMP[0], rest), mix(mix(0.42, 0.24, pass), LAMP[1], rest));
-      gl.uniform1f(at.glow, part(t, 2.3, 3) * (1 - part(t, 3.2, 4.5)));
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, count);

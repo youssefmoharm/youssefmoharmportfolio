@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 /*
- * The opening, in order. "loading" is the curtain, "film" the android coming out
+ * The opening, in order. "loading" is the curtain, "film" the photo coming out
  * of the wall of plates, "title" and "cast" the moments in it when the words and
  * the project cards come in, and "done" the page as it stays. Everything that
  * animates on load asks useIntroAt() whether its moment has come.
