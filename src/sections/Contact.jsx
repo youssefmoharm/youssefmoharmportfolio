@@ -3,7 +3,7 @@ import { Fade, Words } from "../components/Reveal";
 import { Arrow } from "../components/Header";
 import { SOCIAL_LINKS } from "../data/portfolioData";
 import { usePrefs } from "../lib/prefs";
-import QuickContact from "../components/QuickContact";
+import SiteLinks from "../components/SiteLinks";
 
 const EMAIL = "youssefmoharm74@gmail.com";
 const EMPTY = { name: "", email: "", company: "", message: "", website: "" };
@@ -131,16 +131,18 @@ ${form.company}` : ""}`;
           </div>
         </Fade>
 
-        <footer className="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-5 font-display text-[13px] text-ink/45">
-          <span>© {new Date().getFullYear()} Youssef Moharm</span>
-          <QuickContact compact />
-          <a
-            href="#home"
-            onClick={(e) => (e.preventDefault(), go("home"))}
-            className="hover:text-ink"
-          >
-            {t("footer.top")}
-          </a>
+        <footer className="mt-16">
+          <SiteLinks />
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 font-display text-[13px] text-ink/45">
+            <span>© {new Date().getFullYear()} Youssef Moharm</span>
+            <a
+              href="#home"
+              onClick={(e) => (e.preventDefault(), go("home"))}
+              className="hover:text-ink"
+            >
+              {t("footer.top")}
+            </a>
+          </div>
         </footer>
       </div>
     </section>
