@@ -198,6 +198,7 @@ export default function Terminal() {
         <motion.div
           role="dialog"
           aria-modal="true"
+          data-dark-popup
           aria-label="Terminal"
           dir="ltr"
           className="fixed inset-0 z-[115] flex items-center justify-center bg-black/60 p-3 backdrop-blur-md md:p-10"
