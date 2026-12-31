@@ -139,15 +139,14 @@
   --row: 5.4;
   --lap: 64s;
 }
-/* the ring leans: in front it passes under the chin, so the face stays clear, and
-   behind it rises to the level of the head */
+/* the ring leans: high on the left and in front, low on the right and behind */
 .hero-tilt {
   position: absolute;
   left: 50%;
-  top: calc(var(--vh) * 54);
+  top: calc(var(--vh) * 43);
   width: 0;
   height: 0;
-  transform: rotateZ(8deg) rotateX(-17deg);
+  transform: rotateZ(11deg) rotateX(9deg);
 }
 .hero-ring {
   animation: ring-turn var(--lap) linear infinite;
@@ -773,7 +772,7 @@
     perspective: calc(var(--u) * 190);
   }
   .hero-tilt {
-    top: calc(var(--vh) * 68);
+    top: calc(var(--vh) * 50);
   }
   .hero-portrait {
     top: calc(var(--vh) * 8);
