@@ -72,12 +72,12 @@ export const HERO_RING = [
  * portrait-sm.webp (760 px wide), light-left.webp and light-right.webp (the edge
  * light that follows the mouse), and, if there is a second pose for the entrance
  * to start from, portrait-front.webp. To switch, change VERSION. robot.webp is
- * what the entrance opens on and the mouse uncovers: a drawn android in the same
- * place and pose, on the same canvas size (1432 x 1790). Its face is nobody's.
+ * what the entrance opens on and the mouse uncovers: the same person as an
+ * android, in the same place and pose, on the same canvas size (1432 x 1790).
  * Phones and tablets get robot-sm.webp (760 px wide).
  */
-const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
-const VERSION = "smile";
+const VERSIONS = { curls: { front: true }, smile: { front: true }, turtleneck: { front: true } };
+const VERSION = "curls";
 
 const file = (name) => `/hero/${VERSION}/${name}.webp`;
 export const PORTRAIT = {
