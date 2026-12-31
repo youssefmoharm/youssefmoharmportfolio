@@ -148,7 +148,7 @@
       --glass-b: rgba(250, 246, 241, 0.92);
     }
   }
-  /* a row of the opening's metal plates; --p goes from 0 to 1 as it crosses the screen */
+  /* a row of metal plates; --p goes from 0 to 1 as it crosses the screen */
   .seam {
     display: grid;
     grid-template-columns: repeat(24, 1fr);

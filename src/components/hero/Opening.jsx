@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { photoFile, ROBOT } from "../../data/heroScreens";
 import { loadPicture, steadyRatio } from "../../lib/glPicture";
 import { introTo, useIntroAt } from "../../lib/intro";
-import { CUES, LENGTH, plateWall } from "../../lib/plateWall";
+import { CUES, LENGTH, portraitFilm } from "../../lib/portraitFilm";
 
 const WAIT = 1500; // ms to wait for the pictures before giving up
 const FADE = 0.5; // seconds at the end in which the page's own portrait takes over
 
-/* The opening film, over the first screen: see src/lib/plateWall.js. It is there
+/* The opening film, over the first screen: see src/lib/portraitFilm.js. It is there
    only until it has played or somebody skips it, and never for people who have
    seen it. */
 export default function Opening() {
@@ -25,9 +25,8 @@ export default function Opening() {
     getting.current = Promise.all([loadPicture(photoFile()), loadPicture(ROBOT.shape)]).then(([person, shape]) => {
       if (!alive) return null;
       const portrait = ref.current.parentElement.querySelector(".hero-portrait");
-      film = plateWall(ref.current, portrait, { person, shape });
-      film?.draw(1.5); // the first frame with everything in it is the slow one
-      film?.draw(0);
+      film = portraitFilm(ref.current, portrait, { person, shape });
+      film?.draw(0); // the first frame is the slow one
       return film;
     });
     getting.current.catch(() => {}); // told below, once it is time to play
@@ -67,7 +66,7 @@ export default function Opening() {
         raf = requestAnimationFrame(frame);
       })
       .catch(end);
-    window.addEventListener("resize", end); // its plates were cut for the old size
+    window.addEventListener("resize", end); // it was set up for the old size
     return () => {
       alive = false;
       clearTimeout(late);

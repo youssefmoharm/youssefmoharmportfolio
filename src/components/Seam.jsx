@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll } from "framer-motion";
 
 const PLATES = Array.from({ length: 24 }, (_, i) => i);
 
-/* Between two parts of the page: a strip of the opening's plates that turn over,
+/* Between two parts of the page: a strip of metal plates that turn over,
    one after another, as it scrolls into view. The look is .seam in index.css. */
 export default function Seam() {
   const ref = useRef(null);

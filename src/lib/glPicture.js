@@ -8,7 +8,7 @@ export function loadPicture(src) {
 }
 
 /** A linked program, already in use, or null if this device cannot build it. */
-export function glProgram(gl, vert, frag) {
+function glProgram(gl, vert, frag) {
   const prog = gl.createProgram();
   for (const [type, src] of [
     [gl.VERTEX_SHADER, vert],
@@ -26,7 +26,7 @@ export function glProgram(gl, vert, frag) {
 }
 
 /** One sampler for each entry of `pictures`, { name: image }. */
-export function glTextures(gl, prog, pictures) {
+function glTextures(gl, prog, pictures) {
   Object.entries(pictures).forEach(([name, img], i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -38,7 +38,7 @@ export function glTextures(gl, prog, pictures) {
 }
 
 /** Match a canvas to its size on the page, at up to `most` pixels per CSS pixel. */
-export function glFit(gl, most) {
+function glFit(gl, most) {
   const { canvas } = gl;
   const ratio = Math.min(window.devicePixelRatio || 1, most);
   const w = Math.round(canvas.clientWidth * ratio);
