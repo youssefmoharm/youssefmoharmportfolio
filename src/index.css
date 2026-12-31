@@ -74,6 +74,13 @@
     .has-cursor button {
       cursor: none;
     }
+    /* full screen shows only its own element, so our ring is not there */
+    .has-cursor :fullscreen {
+      cursor: auto;
+    }
+    .has-cursor :fullscreen :is(a, button) {
+      cursor: pointer;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -193,6 +200,12 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+}
+
+/* these pop-ups are black in both themes, so the light theme's dark gold would
+   vanish on them: use the dark theme's gold */
+:root:has([data-dark-popup]) .cursor-layer {
+  --accent: 208 174 110;
 }
 
 .cursor-ring.is-big {

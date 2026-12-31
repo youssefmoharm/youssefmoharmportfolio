@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { sound } from "../lib/sound";
 
-/** A small trailing ring that swells over anything clickable. Mouse only. */
+/** A small trailing ring that swells over anything clickable. Mouse only.
+ * The real pointer is hidden, so this sits above every pop-up (the game is
+ * z-118) and only the loading screen (z-120) covers it. */
 export default function Cursor() {
   const ring = useRef(null);
   const dot = useRef(null);
@@ -64,7 +66,7 @@ export default function Cursor() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed left-0 top-0 z-[100] hidden [@media(pointer:fine)]:block">
+    <div aria-hidden className="cursor-layer pointer-events-none fixed left-0 top-0 z-[119] hidden [@media(pointer:fine)]:block">
       <div ref={ring} className="cursor-ring absolute -left-[14px] -top-[14px] h-7 w-7 rounded-full border-[1.5px] border-accent/90 transition-[width,height,left,top,background-color,border-color] duration-300 ease-out" />
       <div ref={dot} className="absolute -left-[2px] -top-[2px] h-1 w-1 rounded-full bg-accent" />
     </div>
