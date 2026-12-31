@@ -150,6 +150,7 @@ export default function TrainGame() {
         <motion.div
           role="dialog"
           aria-modal="true"
+          data-dark-popup
           aria-label={t("game.title")}
           className="fixed inset-0 z-[118] flex items-center justify-center bg-black/70 p-3 backdrop-blur-md"
           initial={{ opacity: 0 }}

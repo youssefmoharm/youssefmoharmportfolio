@@ -119,3 +119,12 @@ test("an address that moved leads to a page that exists", () => {
     assert.ok(!paths.includes(source), `${source} would hide a real page`);
   }
 });
+
+test("the drawn cursor sits above every pop-up", () => {
+  const read = (f) => readFileSync(join(root, "src/components", f), "utf8");
+  const layers = (f) => [...read(f).matchAll(/\bz-\[(\d+)\]/g)].map((m) => Number(m[1]));
+  const cursor = Math.max(...layers("Cursor.jsx"));
+  const popups = readdirSync(join(root, "src/components")).filter((f) => f.endsWith(".jsx") && read(f).includes('role="dialog"'));
+  assert.ok(popups.length > 0);
+  for (const f of popups) assert.ok(cursor > Math.max(...layers(f)), f);
+});
