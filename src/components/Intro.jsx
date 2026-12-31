@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { introShouldPlay, loadCritical, markIntroDone } from "../lib/intro";
+import { introShouldPlay, introTo, loadCritical, useIntroAt } from "../lib/intro";
 import { currentPath } from "../lib/router";
-import { HERO_CRITICAL, robotFile } from "../data/heroScreens";
+import { HERO_CRITICAL, photoFile } from "../data/heroScreens";
 import { createCodeIntro, logoBox } from "../lib/codeIntro";
 import { usePrefs } from "../lib/prefs";
 import Logo from "./Logo";
 
 const GIVE_UP = 3500; // ms after which the page opens even if something is still loading
 const HOME = 900; // ms the logo takes to reach its place in the header
-const SKIP = ["pointerdown", "keydown", "wheel", "touchmove"];
 const NOISE = "<>/{}[]=+*01#";
 
 /* Latin letters settle from left to right; Arabic ones join up, so they are left alone. */
@@ -19,8 +18,8 @@ function settle(text, q) {
 
 /* First-visit curtain: code types itself across the screen, its characters fly
    together into the logo as the first screen's pictures and fonts arrive, and
-   the logo then moves to its place in the header while the screen breaks up.
-   Any click, key or scroll goes straight to the page. */
+   the logo then moves to its place in the header while the screen breaks up and
+   the opening film starts behind it. */
 export default function Intro() {
   const { t, lang } = usePrefs();
   const [show, setShow] = useState(introShouldPlay);
@@ -32,6 +31,8 @@ export default function Intro() {
   const count = useRef(null);
   const word = useRef(null);
   const text = useRef({});
+  const leaveNow = useRef(null);
+  const over = useIntroAt("film"); // also when somebody skipped the opening
 
   useEffect(() => {
     text.current = { loading: t("intro.loading"), name: t("intro.name"), joined: lang === "ar" };
@@ -62,7 +63,7 @@ export default function Intro() {
     let left = false;
     let seat = null; // the header's own logo, hidden until this one lands on it
     let move = null;
-    loadCritical(currentPath() === "/" ? [...HERO_CRITICAL, { src: robotFile() }] : [], (f) => (real = f));
+    loadCritical(currentPath() === "/" ? [...HERO_CRITICAL, { src: photoFile() }] : [], (f) => (real = f));
 
     const leave = () => {
       if (left) return;
@@ -70,7 +71,7 @@ export default function Intro() {
       setLeaving(true);
       intro.breakUp();
       root.style.overflow = "";
-      markIntroDone();
+      introTo(currentPath() === "/" ? "film" : "done");
       const el = mark.current;
       el.style.opacity = 1;
       seat = document.querySelector("header a svg");
@@ -106,17 +107,20 @@ export default function Intro() {
     raf = requestAnimationFrame((now) => alive && tick(now));
 
     const onResize = () => window.innerWidth !== width && leave();
-    SKIP.forEach((e) => window.addEventListener(e, leave, { passive: true }));
+    leaveNow.current = leave;
     window.addEventListener("resize", onResize);
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      SKIP.forEach((e) => window.removeEventListener(e, leave));
       window.removeEventListener("resize", onResize);
       root.style.overflow = "";
       if (seat) seat.style.visibility = "";
     };
   }, [show]);
+
+  useEffect(() => {
+    if (over) leaveNow.current?.();
+  }, [over]);
 
   if (!show) return null;
 
@@ -146,11 +150,6 @@ export default function Intro() {
           {t("intro.loading")}
         </p>
       </div>
-      <p
-        className={`absolute bottom-[max(2rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-night/85 px-4 py-2 font-display text-[13px] text-ink/70 transition-opacity duration-150 ${leaving ? "opacity-0" : ""}`}
-      >
-        {t("intro.skip")}
-      </p>
     </div>
   );
 }
