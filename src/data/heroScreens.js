@@ -82,7 +82,7 @@ const pair = (path) => ({
   srcSet: `${path}-sm.webp 760w, ${path}.webp 1432w`,
   sizes: "(max-width: 1023px) 58svh, 90svh",
 });
-const VERSION = "smile";
+const VERSION = "curls";
 export const ROBOT = { ...pair("/hero/android/robot"), shape: "/hero/android/shape.webp" };
 export const PHOTO = pair(`/hero/${VERSION}/portrait`);
 
