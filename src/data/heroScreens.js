@@ -44,7 +44,8 @@ export const HERO_PROJECTS = {
  *
  * Every picture is a real capture of the project. Their dark backgrounds are
  * see-through, and the two light sites (Second Read, Fraud Detection) are shown
- * in dark colours, so the face stays visible behind the glass.
+ * in dark colours. Second Read is shown before it has judged an article, because a
+ * "likely fake" stamp beside the portrait reads as a label on the person.
  */
 export const HERO_RING = [
   [
@@ -53,7 +54,7 @@ export const HERO_RING = [
     ["fraud", "fraud-threshold"],
     ["volingo", "volingo-video"],
     ["nerve", "nerve-collections"],
-    ["second-read", "second-read-home"],
+    ["second-read", "second-read-top"],
     ["sql", "sql-customers"],
   ],
   [
@@ -63,7 +64,7 @@ export const HERO_RING = [
     ["fraud", "fraud-features"],
     ["volingo", "volingo-call"],
     ["examly", "examly-features"],
-    ["second-read", "second-read-verdict"],
+    ["second-read", "second-read-how"],
   ],
 ];
 
