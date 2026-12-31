@@ -3,11 +3,11 @@ import { BURN, grain } from "../../lib/burn";
 import { glPicture, loadPicture, steadyRatio } from "../../lib/glPicture";
 
 /*
- * The robot behind the photo. The mouse, or a finger, burns a hole in the
- * portrait with the robot inside it. The hole trails behind the pointer and then
+ * The photo behind the android. The mouse, or a finger, burns a hole in the
+ * portrait with the other face inside it. The hole trails behind the pointer and then
  * closes, its edge torn and glowing. It is a sum of soft round blobs, one under
  * the pointer and the rest dropped along its way, cut at one level so that near
- * ones melt together. It is drawn over the photo, which is never touched, and only
+ * ones melt together. It is drawn over the portrait, which is never touched, and only
  * while a hole is open.
  */
 const BLOBS = 16;
@@ -19,7 +19,7 @@ const GAP = 0.028; // how far the pointer goes between two drops
 
 const FRAG = `precision highp float;
 varying vec2 uv;
-uniform sampler2D robot, photo;
+uniform sampler2D inner, outer;
 uniform vec3 blobs[${BLOBS}];
 uniform float t, shape;
 ${BURN}void main(){
@@ -38,16 +38,16 @@ ${BURN}void main(){
   float edge = f - .29;
   float open = smoothstep(-.015, .015, edge);
   vec3 burn = fire(edge, p, t) * smoothstep(.02, .12, f);
-  vec4 r = texture2D(robot, uv);
-  float body = max(r.a, texture2D(photo, uv).a);
+  vec4 r = texture2D(inner, uv);
+  float body = max(r.a, texture2D(outer, uv).a);
   vec3 inside = mix(vec3(.035, .034, .036), r.rgb, r.a);
-  // over the photo the glow adds light, so it only covers as much as it shines
+  // over the portrait the glow adds light, so it only covers as much as it shines
   gl_FragColor = vec4(min(inside * open + burn, 1.), max(open, min(burn.r, 1.) * .8)) * body;
 }`;
 
 const ease = (x) => x * x * (3 - 2 * x);
 
-export default function RobotReveal({ robot, photo, off }) {
+export default function HoverReveal({ inside, outside, off }) {
   const ref = useRef(null);
   const gone = useRef(off);
   useEffect(() => {
@@ -168,17 +168,17 @@ export default function RobotReveal({ robot, photo, off }) {
     hero.addEventListener("pointerup", lift);
     hero.addEventListener("pointercancel", leave);
 
-    Promise.all([loadPicture(robot), loadPicture(photo)])
+    Promise.all([loadPicture(inside), loadPicture(outside)])
       .then(([a, b]) => {
         if (!alive) return;
-        stage = glPicture(canvas, FRAG, { robot: a, photo: b, grain: grain() });
+        stage = glPicture(canvas, FRAG, { inner: a, outer: b, grain: grain() });
         if (!stage) return;
         spots = stage.at("blobs");
         time = stage.at("t");
         stage.gl.uniform1f(stage.at("shape"), shape);
         stage.draw(); // empty, but it gets the slow first use out of the way
       })
-      .catch(() => {}); // without its picture the photo simply stays as it is
+      .catch(() => {}); // without its picture the portrait simply stays as it is
 
     return () => {
       alive = false;
@@ -192,7 +192,7 @@ export default function RobotReveal({ robot, photo, off }) {
       hero.removeEventListener("pointercancel", leave);
       stage?.free();
     };
-  }, [robot, photo]);
+  }, [inside, outside]);
 
   return <canvas ref={ref} aria-hidden />;
 }

@@ -68,36 +68,32 @@ export const HERO_RING = [
 ];
 
 /*
- * The portrait. Each folder in public/hero holds one version: portrait.webp,
- * portrait-sm.webp (760 px wide), light-left.webp and light-right.webp (the edge
- * light that follows the mouse), and, if there is a second pose for the entrance
- * to start from, portrait-front.webp. To switch, change VERSION. robot.webp is
- * what the entrance opens on and the mouse uncovers: a drawn android, never a
- * photo, with the same pose, hair, smile and polo, on the same canvas size (1432 x 1790).
- * Phones and tablets get robot-sm.webp (760 px wide).
+ * The two faces in the middle, one over the other on the same canvas size
+ * (1432 x 1790), so that the eyes, mouth and collar of both are in the same place.
+ *
+ * ROBOT is what the page shows. shape.webp says which way each part of it faces
+ * and how near it is, for the light that moves over it (src/lib/androidLight.js).
+ * PHOTO is under it. Each folder in public/hero holds one version of the photo;
+ * to switch, change VERSION. Files ending in -sm are 760 px wide.
  */
-const VERSIONS = { smile: { front: true }, turtleneck: { front: true } };
-const VERSION = "smile";
-
-const file = (name) => `/hero/${VERSION}/${name}.webp`;
-export const PORTRAIT = {
-  src: file("portrait"),
-  small: file("portrait-sm"),
-  front: file(VERSIONS[VERSION].front ? "portrait-front" : "portrait-sm"),
-  robot: "/hero/robot.webp",
-  robotSmall: "/hero/robot-sm.webp",
-  lightLeft: file("light-left"),
-  lightRight: file("light-right"),
-  srcSet: `${file("portrait-sm")} 760w, ${file("portrait")} 1432w`,
+const pair = (path) => ({
+  src: `${path}.webp`,
+  small: `${path}-sm.webp`,
+  srcSet: `${path}-sm.webp 760w, ${path}.webp 1432w`,
   sizes: "(max-width: 1023px) 58svh, 90svh",
-};
+});
+const VERSION = "smile";
+export const ROBOT = { ...pair("/hero/android/robot"), shape: "/hero/android/shape.webp" };
+export const PHOTO = pair(`/hero/${VERSION}/portrait`);
 
-/** The robot picture that suits this screen. */
-export const robotFile = () =>
-  typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches ? PORTRAIT.robotSmall : PORTRAIT.robot;
+const suited = (picture) => (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches ? picture.small : picture.src);
+/** The file of each that suits this screen, for the canvases. */
+export const robotFile = () => suited(ROBOT);
+export const photoFile = () => suited(PHOTO);
 
-/* What the loader waits for: the portrait and the cards nearest the front. */
+/* What the loader waits for, besides robotFile(): the android's shape and the cards
+   nearest the front. */
 export const HERO_CRITICAL = [
-  PORTRAIT,
-  ...new Set([PORTRAIT.small, PORTRAIT.front, ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`)]),
-].map((x) => (x.src ? x : { src: x }));
+  ROBOT.shape,
+  ...HERO_RING.flatMap((row) => row.slice(0, 2)).map(([, image]) => `/hero/screens/${image}.webp`),
+].map((src) => ({ src }));
