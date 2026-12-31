@@ -7,11 +7,18 @@ export function loadPicture(src) {
   return img.decode().then(() => img);
 }
 
-/** A linked program, already in use, or null if this device cannot build it. */
-function glProgram(gl, vert, frag) {
+/**
+ * One WebGL rectangle over the whole canvas, painted by the fragment shader
+ * `frag`, which gets `uv` (from the top left) and one sampler for each entry of
+ * `pictures` ({ name: image }; an ImageData repeats, so its sides must be powers
+ * of two). Null where WebGL is missing.
+ */
+export function glPicture(canvas, frag, pictures) {
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+  if (!gl) return null;
   const prog = gl.createProgram();
   for (const [type, src] of [
-    [gl.VERTEX_SHADER, vert],
+    [gl.VERTEX_SHADER, VERT],
     [gl.FRAGMENT_SHADER, frag],
   ]) {
     const s = gl.createShader(type);
@@ -22,54 +29,33 @@ function glProgram(gl, vert, frag) {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
-  return prog;
-}
-
-/** One sampler for each entry of `pictures`, { name: image }. */
-function glTextures(gl, prog, pictures) {
-  Object.entries(pictures).forEach(([name, img], i) => {
-    gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, img instanceof ImageData ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-    gl.uniform1i(gl.getUniformLocation(prog, name), i);
-  });
-}
-
-/** Match a canvas to its size on the page, at up to `most` pixels per CSS pixel. */
-function glFit(gl, most) {
-  const { canvas } = gl;
-  const ratio = Math.min(window.devicePixelRatio || 1, most);
-  const w = Math.round(canvas.clientWidth * ratio);
-  const h = Math.round(canvas.clientHeight * ratio);
-  if (canvas.width === w && canvas.height === h) return;
-  canvas.width = w;
-  canvas.height = h;
-  gl.viewport(0, 0, w, h);
-}
-
-/**
- * One WebGL rectangle over the whole canvas, painted by the fragment shader
- * `frag`, which gets `uv` (from the top left) and one sampler for each entry of
- * `pictures` ({ name: image }; an ImageData repeats, so its sides must be powers
- * of two). Null where WebGL is missing.
- */
-export function glPicture(canvas, frag, pictures) {
-  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
-  const prog = gl && glProgram(gl, VERT, frag);
-  if (!prog) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const corner = gl.getAttribLocation(prog, "p");
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const at = (name) => gl.getUniformLocation(prog, name);
-  glTextures(gl, prog, pictures);
+  Object.entries(pictures).forEach(([name, img], i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, img instanceof ImageData ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+    gl.uniform1i(at(name), i);
+  });
   return {
     gl,
     at,
-    fit: (most) => glFit(gl, most),
+    /** Match the canvas to its size on the page, at up to `most` pixels per CSS pixel. */
+    fit(most) {
+      const ratio = Math.min(window.devicePixelRatio || 1, most);
+      const w = Math.round(canvas.clientWidth * ratio);
+      const h = Math.round(canvas.clientHeight * ratio);
+      if (canvas.width === w && canvas.height === h) return;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    },
     /** Paint everything, or only the part inside [left, top, right, bottom], in uv. */
     draw(part) {
       if (part) {

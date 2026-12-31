@@ -9,15 +9,15 @@ import { M_STEMS, STROKE, Y_ARMS } from "./monogram.js";
  *
  * It knows nothing about React or real time: call step(seconds, loaded) for each frame.
  */
-// about 3 seconds from the first letter to the film that follows
-const TYPE = 0.8; // seconds for the code to type itself
-const LIFT = 0.5; // when the first characters leave it
-const SPREAD = 0.75; // from the first departure to the last, if everything has loaded
-const FLIGHT = 0.95; // one character's way to the logo
-const READ = 0.12; // the logo stands in letters
-const MELT = 0.4; // the letters become solid strokes
-const HOLD = 0.2; // the finished logo shines
-const BREAK = 0.6; // the screen comes apart
+// about 7 seconds from the first letter to the open page
+const TYPE = 1.6; // seconds for the code to type itself
+const LIFT = 1.1; // when the first characters leave it
+const SPREAD = 1.6; // from the first departure to the last, if everything has loaded
+const FLIGHT = 1.7; // one character's way to the logo
+const READ = 0.5; // the logo stands in letters
+const MELT = 0.7; // the letters become solid strokes
+const HOLD = 0.5; // the finished logo shines
+const BREAK = 0.85; // the screen comes apart
 
 const VIEW = { x: 6, y: 8, w: 52, h: 49 }; // the viewBox of <Logo>
 const NOISE = "01{}[]()<>=+*/&|!?#$%;:_abcdefxyzλΣ";

@@ -44,9 +44,6 @@ export default function HeroWords({ go, play, away }) {
       </div>
       <div className="hero-foot">
         <p aria-hidden className="hero-name">
-          <motion.span {...rise(0.3)} className="hero-role">
-            {t("hero.role")}
-          </motion.span>
           <Kinetic text={t("intro.name")} play={play} lang={lang} delay={AT.words + 0.05} />
         </p>
         <motion.div {...rise(0.55)} className="hero-pills">

@@ -1,38 +1,37 @@
 import { useCallback, useState } from "react";
-import { useReducedMotion } from "framer-motion";
-import { PHOTO, photoFile, ROBOT, robotFile } from "../../data/heroScreens";
+import { motion, useReducedMotion } from "framer-motion";
+import { PORTRAIT, robotFile } from "../../data/heroScreens";
 import { usePrefs } from "../../lib/prefs";
-import HoverReveal from "./HoverReveal";
-import PhotoLight from "./PhotoLight";
+import PortraitReveal from "./PortraitReveal";
+import RobotReveal from "./RobotReveal";
 
-/* The person in the middle of the scene; the mouse or a finger opens the photo onto
-   the android behind it. The files, and how to replace them, are described at PHOTO
-   and ROBOT in src/data/heroScreens.js. */
-export default function CentralPortrait({ ref, play, away, mx, my }) {
+/* The person in the middle of the scene. The photo's files, and how to switch
+   or replace it, are described at PORTRAIT in src/data/heroScreens.js. */
+export default function CentralPortrait({ ref, play, away, lightLeft, lightRight }) {
   const { t } = usePrefs();
   const reduce = useReducedMotion();
-  const [files] = useState(() => ({ robot: robotFile(), photo: photoFile() }));
-  // a finger has no place to light it from until it touches, so phones keep the plain picture
-  const [lit] = useState(() => !reduce && typeof window !== "undefined" && matchMedia("(pointer: fine)").matches);
-  const [live, setLive] = useState(false);
-  const onLive = useCallback(() => setLive(true), []);
+  const [ready, setReady] = useState(reduce);
+  const [robot] = useState(robotFile);
+  const done = useCallback(() => setReady(true), []);
   return (
     <div className="hero-portrait">
-      <div className="hero-photo" data-ready={play ? "" : undefined} data-live={live ? "" : undefined}>
+      {!ready && <PortraitReveal front={PORTRAIT.front} turned={PORTRAIT.small} robot={robot} play={play} onDone={done} />}
+      <div className="hero-photo" data-ready={ready ? "" : undefined}>
         <img
           ref={ref}
-          sizes={PHOTO.sizes}
-          srcSet={PHOTO.srcSet}
-          src={PHOTO.src}
+          sizes={PORTRAIT.sizes}
+          srcSet={PORTRAIT.srcSet}
+          src={PORTRAIT.src}
           width="1432"
-          height="1790"
+          height="1792"
           alt={t("hero.portrait")}
           fetchPriority="high"
           draggable="false"
         />
-        {lit && <PhotoLight mx={mx} my={my} onLive={onLive} />}
+        <motion.img src={PORTRAIT.lightLeft} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightLeft }} />
+        <motion.img src={PORTRAIT.lightRight} alt="" draggable="false" className="mix-blend-screen" style={{ opacity: lightRight }} />
       </div>
-      {!reduce && <HoverReveal inside={files.robot} outside={files.photo} relief={ROBOT.shape} off={away || !play} />}
+      {!reduce && <RobotReveal robot={robot} photo={PORTRAIT.small} off={away || !ready} />}
     </div>
   );
 }

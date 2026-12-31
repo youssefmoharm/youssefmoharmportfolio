@@ -7,7 +7,7 @@ import { PROJECTS_AR, CATEGORY_AR } from "../src/data/ar.js";
 import { CASES } from "../src/data/cases.js";
 import { STRINGS } from "../src/i18n/strings.js";
 import { PLACES } from "../src/lib/worldPlaces.js";
-import { HERO_PROJECTS, HERO_RING, PHOTO, ROBOT } from "../src/data/heroScreens.js";
+import { HERO_PROJECTS, HERO_RING, PORTRAIT } from "../src/data/heroScreens.js";
 import { SCREENS, SIZES, SWING } from "../src/data/swing.js";
 import { STORY, STORY_PHOTOS } from "../src/data/story.js";
 import { SITE, localize, pages, parsePath } from "../src/lib/site.js";
@@ -101,7 +101,7 @@ test("every hero card has its picture, both languages and a working target", () 
     if (p.to) assert.ok(CASES.some((c) => p.to === `/work/${c.id}`), p.to);
     else assert.match(p.href, /^https:\/\//);
   }
-  for (const file of [ROBOT.src, ROBOT.small, ROBOT.shape, PHOTO.src, PHOTO.small]) assert.ok(inPublic(file), file);
+  for (const k of ["src", "small", "front", "robot", "robotSmall", "lightLeft", "lightRight"]) assert.ok(inPublic(PORTRAIT[k]), PORTRAIT[k]);
 });
 
 test("an address that moved leads to a page that exists", () => {
