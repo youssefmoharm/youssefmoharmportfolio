@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import FloatingProjectScene from "../components/hero/FloatingProjectScene";
-import Opening from "../components/hero/Opening";
 import HeroWords from "../components/hero/HeroWords";
 import StoryScene from "../components/hero/StoryScene";
 import StoryWords from "../components/hero/StoryWords";
 import { STORY } from "../data/story";
 import { glass, loadSwing, swing } from "../lib/cameraSwing";
 import { SPRING } from "../lib/heroMotion";
-import { useIntroAt } from "../lib/intro";
+import { useIntroDone } from "../lib/intro";
 import { pick, usePrefs } from "../lib/prefs";
 import { sweep, tiny } from "../lib/skinDots";
 import "./hero.css";
@@ -26,9 +25,7 @@ import "./hero.css";
 export default function CinematicHero({ go }) {
   const { t, lang } = usePrefs();
   const reduce = useReducedMotion();
-  const title = useIntroAt("title");
-  const cast = useIntroAt("cast");
-  const play = useIntroAt("done");
+  const play = useIntroDone();
   const ref = useRef(null);
   const stage = useRef(null);
   const canvas = useRef(null);
@@ -107,7 +104,7 @@ export default function CinematicHero({ go }) {
   // loaded for people who asked for less motion or less data
   useEffect(() => {
     if (!play || reduce || navigator.connection?.saveData) return undefined;
-    const id = setTimeout(() => (move.current = loadSwing()), 1800);
+    const id = setTimeout(() => (move.current = loadSwing()), 4200);
     return () => clearTimeout(id);
   }, [play, reduce]);
 
@@ -127,7 +124,7 @@ export default function CinematicHero({ go }) {
         id = setTimeout(next, 30);
       };
       next();
-    }, 1500);
+    }, 3900);
     return () => clearTimeout(id);
   }, [play, reduce]);
 
@@ -135,8 +132,7 @@ export default function CinematicHero({ go }) {
     const el = ref.current;
     const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-away", !e.isIntersecting));
     io.observe(el);
-    // the film ends on a portrait that stands straight, so the mouse waits for it
-    if (reduce || !play || !matchMedia("(pointer: fine)").matches) return () => io.disconnect();
+    if (reduce || !matchMedia("(pointer: fine)").matches) return () => io.disconnect();
     const move = (e) => {
       px.set(e.clientX / window.innerWidth - 0.5);
       py.set(e.clientY / window.innerHeight - 0.5);
@@ -149,7 +145,7 @@ export default function CinematicHero({ go }) {
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
     };
-  }, [px, py, reduce, play]);
+  }, [px, py, reduce]);
 
   const toScene = (i) => {
     const el = ref.current;
@@ -169,20 +165,18 @@ export default function CinematicHero({ go }) {
         data-scene={scene}
         data-shown={view.part === "swing" ? "swing" : view.step}
         data-part={view.part}
-        data-film={title ? undefined : ""}
         className="hero"
         style={{ "--scenes": STORY.length }}
       >
         <div ref={stage} className="hero-stage">
           <h1 className="sr-only">{t("hero.h1")}</h1>
           <div aria-hidden className="hero-room" />
-          <FloatingProjectScene arrive={cast} play={cast} mx={mx} my={my} scroll={reduce ? still : zoom} away={scene > 0} portrait={portrait} />
-          <Opening />
+          <FloatingProjectScene play={play} mx={mx} my={my} scroll={reduce ? still : zoom} away={scene > 0} portrait={portrait} />
           <StoryScene step={view.step - 1} cards={view.step > 0 && view.part === "rest"} mx={mx} my={my} shoulder={shoulder} hand={hand} />
           <canvas ref={film} aria-hidden className="hero-swing" />
           <canvas ref={canvas} aria-hidden className="hero-dots" />
           <div aria-hidden className="hero-shade" />
-          <HeroWords go={go} play={title} away={scene > 0} />
+          <HeroWords go={go} play={play} away={scene > 0} />
           <StoryWords step={view.step > 0 && view.part === "rest" ? scene - 1 : -1} at={at} toScene={toScene} />
           <nav className="hero-ticks" aria-label={t("story.scenes")}>
             {[{ id: "home", title: t("intro.name") }, ...STORY].map((s, i) => (

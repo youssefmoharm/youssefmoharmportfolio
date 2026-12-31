@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/react";
 import Header from "./components/Header";
 import Cursor from "./components/Cursor";
 import Intro from "./components/Intro";
-import SkipIntro from "./components/SkipIntro";
 import PageCurtain from "./components/PageCurtain";
 import Testimonials from "./sections/Testimonials";
 import { sound } from "./lib/sound";
@@ -16,7 +15,6 @@ import About from "./sections/About";
 import Experience from "./sections/Experience";
 import Notes from "./sections/Notes";
 import Certificates from "./sections/Certificates";
-import Seam from "./components/Seam";
 import Contact from "./sections/Contact";
 import { usePrefs } from "./lib/prefs";
 import { currentLang, currentPath, matchRoute, navigate, usePath } from "./lib/router";
@@ -57,18 +55,12 @@ function Home({ go }) {
     <>
       <CinematicHero go={go} />
       <Reel />
-      <Seam />
       <Work />
-      <Seam />
       <World />
-      <Seam />
       <About />
-      <Seam />
       <Experience />
       <Testimonials />
-      <Seam />
       <Notes />
-      <Seam />
       <Certificates />
     </>
   );
@@ -184,7 +176,6 @@ export default function App() {
       </main>
       <PageCurtain path={path} />
       <Intro />
-      <SkipIntro />
       {[Chat, Terminal, TrainGame].map((Extra, i) => (
         <Guard key={i}>
           <Suspense fallback={null}>

@@ -1,54 +1,38 @@
 import { useSyncExternalStore } from "react";
 
-/*
- * The opening, in order. "loading" is the curtain, "film" the photo coming out
- * of the dark, "title" and "cast" the moments in it when the words and
- * the project cards come in, and "done" the page as it stays. Everything that
- * animates on load asks useIntroAt() whether its moment has come.
- *
- * People see it once. After that, and with reduced motion, the page starts at
- * "done". Adding ?intro to the address plays it again.
- */
-const ORDER = ["loading", "film", "title", "cast", "done"];
+/* The intro curtain plays once per browser session; everything that animates
+   on load waits for it via useIntroDone(). */
+
 const KEY = "ym-intro";
 const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function introShouldPlay() {
   try {
-    if (reduce()) return false;
-    return new URLSearchParams(window.location.search).has("intro") || !localStorage.getItem(KEY);
+    return !reduce() && !sessionStorage.getItem(KEY);
   } catch {
     return false;
   }
 }
 
-let stage = typeof window === "undefined" || !introShouldPlay() ? "done" : "loading";
-const listeners = new Set();
+let done = typeof window === "undefined" ? true : !introShouldPlay();
 
-/** Move on to a later stage; the opening never goes back. */
-export function introTo(next) {
-  if (ORDER.indexOf(next) <= ORDER.indexOf(stage)) return;
-  stage = next;
+export function markIntroDone() {
+  done = true;
   try {
-    localStorage.setItem(KEY, "1");
+    sessionStorage.setItem(KEY, "1");
   } catch {
     /* private mode */
   }
-  listeners.forEach((f) => f());
+  window.dispatchEvent(new Event("ym:intro-done"));
 }
 
-function subscribe(f) {
-  listeners.add(f);
-  return () => listeners.delete(f);
+function subscribe(cb) {
+  window.addEventListener("ym:intro-done", cb);
+  return () => window.removeEventListener("ym:intro-done", cb);
 }
 
-/** Whether the opening has reached `name`. */
-export function useIntroAt(name) {
-  return useSyncExternalStore(
-    subscribe,
-    () => ORDER.indexOf(stage) >= ORDER.indexOf(name),
-    () => true
-  );
+export function useIntroDone() {
+  return useSyncExternalStore(subscribe, () => done, () => true);
 }
 
 /* Loads what the first screen needs and reports how much of it has arrived, as
