@@ -10,12 +10,12 @@ import { glPicture, loadPicture, steadyRatio } from "../../lib/glPicture";
  * ones melt together. It is drawn over the photo, which is never touched, and only
  * while a hole is open.
  */
-const BLOBS = 16;
-const SIZE = 0.19; // the blob under the pointer, as a part of the photo's height
-const LIFE = 620; // ms until a dropped blob has closed
-const TAP = 700; // ms the hole stays after a finger lifts
-const HELD = 220; // ms a still finger waits before the hole opens
-const GAP = 0.028; // how far the pointer goes between two drops
+const BLOBS = 22;
+const SIZE = 0.26; // the blob under the pointer, as a part of the photo's height
+const LIFE = 1100; // ms until a dropped blob has closed
+const TAP = 1500; // ms the hole stays after a finger lifts
+const HELD = 110; // ms a still finger waits before the hole opens
+const GAP = 0.04; // how far the pointer goes between two drops
 
 const FRAG = `precision highp float;
 varying vec2 uv;
@@ -34,9 +34,9 @@ ${BURN}void main(){
   }
   if (f <= .02) discard;
   // smooth under the pointer, torn where the hole is closing behind it
-  f += torn(p, t) * mix(.07, .55, clamp(old / f, 0., 1.)) * smoothstep(.02, .2, f);
+  f += torn(p, t) * mix(.05, .3, clamp(old / f, 0., 1.)) * smoothstep(.02, .2, f);
   float edge = f - .29;
-  float open = smoothstep(-.015, .015, edge);
+  float open = smoothstep(-.035, .035, edge);
   vec3 burn = fire(edge, p, t) * smoothstep(.02, .12, f);
   vec4 r = texture2D(robot, uv);
   float body = max(r.a, texture2D(photo, uv).a);
@@ -70,9 +70,11 @@ export default function RobotReveal({ robot, photo, off }) {
     const shape = 1432 / 1790;
     const to = { x: 0, y: 0 };
     const head = { x: 0, y: 0, r: 0 };
-    const drops = []; // { x, y, r, born }
+    const mark = { x: 0, y: 0 }; // where the last drop fell
+    const drops = []; // { x, y, r, age }
     const data = new Float32Array(BLOBS * 3);
     const ratio = steadyRatio(1.5);
+    let skip = false;
     let spots, time;
 
     const frame = (now) => {
@@ -90,22 +92,40 @@ export default function RobotReveal({ robot, photo, off }) {
       }
       if (gone.current) over = false;
       const pull = 1 - Math.exp(-dt / 48);
-      if (head.r < 0.004) Object.assign(head, to);
+      if (head.r < 0.004) {
+        Object.assign(head, to);
+        Object.assign(mark, to);
+      }
       head.x += (to.x - head.x) * pull;
       head.y += (to.y - head.y) * pull;
       head.r += ((over ? SIZE : 0) - head.r) * (1 - Math.exp(-dt / (gone.current ? 60 : 150)));
 
-      const prev = drops.at(-1);
-      if (over && (!prev || Math.hypot(head.x - prev.x, head.y - prev.y) > GAP)) {
+      // a long trail closes faster, so none of it has to be cut off while it is open
+      const rush = 1 + Math.max(0, drops.length - BLOBS / 2) * 0.35;
+      for (const d of drops) d.age += dt * rush;
+      while (drops.length && (gone.current || drops[0].age > LIFE)) drops.shift();
+      // evenly along the way since the last frame, so a quick stroke leaves no holes
+      const n = over ? Math.min(6, Math.floor(Math.hypot(head.x - mark.x, head.y - mark.y) / GAP)) : 0;
+      for (let i = 1; i <= n; i++) {
         if (drops.length === BLOBS - 1) drops.shift();
-        drops.push({ x: head.x, y: head.y, r: head.r * 0.92, born: now });
+        const k = i / n;
+        drops.push({ x: mark.x + (head.x - mark.x) * k, y: mark.y + (head.y - mark.y) * k, r: head.r * 0.92, age: 0 });
       }
-      while (drops.length && (gone.current || now - drops[0].born > LIFE)) drops.shift();
+      if (n) Object.assign(mark, { x: head.x, y: head.y });
+
+      // under a still pointer only the edge flickers, and half the frames show that
+      // as well; the rest are free for scrolling
+      const still = over && !drops.length && Math.hypot(to.x - head.x, to.y - head.y) < 0.001 && SIZE - head.r < 0.002;
+      skip = still && !skip;
+      if (skip) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
 
       data.fill(0);
       const box = [1, 1, 0, 0];
-      [{ ...head, born: now }, ...drops].forEach((d, i) => {
-        const r = d.r * (1 - ease((now - d.born) / LIFE));
+      [{ ...head, age: 0 }, ...drops].forEach((d, i) => {
+        const r = d.r * (1 - ease(Math.min(1, d.age / LIFE)));
         data.set([d.x, d.y, r], i * 3);
         box[0] = Math.min(box[0], (d.x - r) / shape);
         box[1] = Math.min(box[1], d.y - r);
@@ -135,6 +155,8 @@ export default function RobotReveal({ robot, photo, off }) {
       at = null;
       over = false;
     };
+    // lifting a finger also counts as leaving, and `lift` sees to that
+    const out = (e) => e.pointerType === "mouse" && leave();
     // a finger opens the hole by moving sideways, staying still or tapping, and
     // never by scrolling the page
     const down = (e) => {
@@ -148,7 +170,7 @@ export default function RobotReveal({ robot, photo, off }) {
         const dx = Math.abs(e.clientX - finger.x);
         const dy = Math.abs(e.clientY - finger.y);
         if (dy > 8 && dy >= dx) clearTimeout(held);
-        if (dx < 8 || dy >= dx) return;
+        if (dx < 5 || dy >= dx) return;
         clearTimeout(held);
         finger = null;
       }
@@ -164,7 +186,7 @@ export default function RobotReveal({ robot, photo, off }) {
     };
     hero.addEventListener("pointermove", move, { passive: true });
     hero.addEventListener("pointerdown", down, { passive: true });
-    hero.addEventListener("pointerleave", leave);
+    hero.addEventListener("pointerleave", out);
     hero.addEventListener("pointerup", lift);
     hero.addEventListener("pointercancel", leave);
 
@@ -187,7 +209,7 @@ export default function RobotReveal({ robot, photo, off }) {
       cancelAnimationFrame(raf);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerdown", down);
-      hero.removeEventListener("pointerleave", leave);
+      hero.removeEventListener("pointerleave", out);
       hero.removeEventListener("pointerup", lift);
       hero.removeEventListener("pointercancel", leave);
       stage?.free();

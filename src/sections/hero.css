@@ -74,6 +74,7 @@
   position: absolute;
   inset: 0;
   transform-origin: 50% 45%;
+  will-change: transform;
 }
 .hero-halo {
   position: absolute;
@@ -149,11 +150,12 @@
   left: calc(var(--card) * var(--u) / -2);
   top: calc(var(--card) * var(--u) / -3);
   transform-style: preserve-3d;
+  pointer-events: none; /* only the link inside takes the mouse */
   transition:
     opacity 0.45s,
     visibility 0.45s;
   transform: rotateY(calc(var(--turn) * 360deg))
-    translate3d(0, calc(var(--level) * var(--row) * var(--u)), calc(var(--radius) * var(--u) * (1 + var(--spread, 0) * 0.5)));
+    translate3d(0, calc(var(--level) * var(--row) * var(--u)), calc(var(--radius) * var(--u)));
 }
 .hero-card > .hero-3d,
 .hero-link {
@@ -163,12 +165,25 @@
 }
 .hero-link {
   border-radius: calc(var(--u) * 0.8);
+  pointer-events: auto;
+  animation: ring-reach var(--lap) step-end calc(var(--turn) * var(--lap) * -1) infinite;
+}
+/* a card that has faded out must not catch the mouse over the face */
+@keyframes ring-reach {
+  0%,
+  88% {
+    pointer-events: none;
+  }
+  12% {
+    pointer-events: auto;
+  }
 }
 .hero-link * {
   pointer-events: none;
 }
-/* see-through glass: clearest over the face, faint once it is behind the head.
-   The delay puts each card at its own point of the same lap. */
+/* see-through glass: clearest at the sides, faint once it is behind the head, and
+   gone before it would cross the face (0% is right in front of it). The delay puts
+   each card at its own point of the same lap. */
 .hero-screen {
   --k: calc(var(--u) * 2);
   display: flex;
@@ -189,11 +204,13 @@
 }
 @keyframes ring-fade {
   0%,
+  11%,
+  89%,
   100% {
-    opacity: 0.78;
+    opacity: 0;
   }
-  14%,
-  86% {
+  15.5%,
+  84.5% {
     opacity: 0.95;
   }
   30%,
@@ -806,7 +823,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.hero-ring, .hero-screen, .hero-ticker > div) {
+  :is(.hero-ring, .hero-link, .hero-screen, .hero-ticker > div) {
     animation: none;
+  }
+  /* nothing turns, so the cards that stand in front of the face are left out */
+  .hero-card[data-front] {
+    display: none;
   }
 }

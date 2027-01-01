@@ -162,7 +162,8 @@ export function swing(canvas, stage, pictures, on, done) {
       for (let i = 0; i < 12; i++) {
         const a = ((i % 6) / 6 + (i > 5 ? 1 / 12 : 0)) * Math.PI * 2 + 0.35 + angle;
         const close = Math.cos(a) > 0;
-        if (close === front) pane(l, cards[i % cards.length][t > 0.12 ? "soft" : "sharp"], a, i > 5 ? 0.42 : -0.36, head, 1.3 + angle * 0.16, mix(5.2, 2.7, smooth(0.1, 0.5, t)), show * (close ? 0.95 : 0.55));
+        const clear = close ? smooth(0.55, 0.85, Math.abs(Math.sin(a))) : 1; // none in front of the face
+        if (close === front) pane(l, cards[i % cards.length][t > 0.12 ? "soft" : "sharp"], a, i > 5 ? 0.42 : -0.36, head, 1.3 + angle * 0.16, mix(5.2, 2.7, smooth(0.1, 0.5, t)), show * clear * (close ? 0.95 : 0.55));
       }
       l.restore();
     };

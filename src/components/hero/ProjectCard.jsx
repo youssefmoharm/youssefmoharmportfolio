@@ -19,7 +19,7 @@ export default function ProjectCard({ card, index, play }) {
   };
   const face = <ProjectScreen project={project} image={image} lang={lang} />;
   return (
-    <li className="hero-card" aria-hidden={repeat || undefined} style={{ "--turn": turn, "--level": level }}>
+    <li className="hero-card" data-front={turn < 0.12 || turn > 0.88 ? "" : undefined} aria-hidden={repeat || undefined} style={{ "--turn": turn, "--level": level }}>
       <motion.div
         className="hero-3d"
         initial={reduce ? false : { opacity: 0, z: 260, y: level * 60 }}

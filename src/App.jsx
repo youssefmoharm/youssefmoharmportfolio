@@ -84,7 +84,7 @@ export default function App() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const l = new Lenis({ lerp: 0.09, smoothWheel: true });
+    const l = new Lenis({ lerp: 0.12, smoothWheel: true });
     lenis.current = l;
     let raf = 0;
     const loop = (time) => {
